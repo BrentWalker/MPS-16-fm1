@@ -43,7 +43,7 @@ the step, it moves on by itself:
 2. **PICK A SCALE**: turn K1 to a scale that fits, press PLAY.
 3. **PLAY THE PADS**: the white keys blink. Play a few.
 4. **PLAY THE BASS**: the bright black key is the bass of the chord you just played.
-5. **SHAPE IT**: tap ARP a few times to change how the chords play.
+5. **SHAPE IT**: turn K1 to change how the chords play: CHORD, STRUM, ARP, SEQUENCE.
 6. **BASS OR NOT**: try one of the last four black keys.
 
 **HOME** skips the steps. **HOME + FX** starts them again any time.
@@ -90,7 +90,7 @@ The buttons are named for what they do:
 | EDIT | Pad edit: the window, START and END, with the notes and playhead. SHIFT + EDIT: LOCK |
 | SEQ | What the keys hold: your notes, the scale, the root, the chord type |
 | SEL | LIB: chords and progressions to put on keys |
-| ARP | The RHYTHM of the group played last, one step a tap. SHIFT + ARP: UNDO |
+| ARP | The details of the play type, one step a tap: the arp's direction, the sequence's pattern, the strum's width. SHIFT + ARP: UNDO |
 | ENV | The notes' shape: LENGTH, HUMANIZE, VELOCITY, STRUM |
 | LFO | The groove: SWING, SPEED, INVERSION |
 | FX | SOUND. Held: SETUP. SHIFT + FX: COACH |
@@ -99,8 +99,20 @@ The buttons are named for what they do:
 | GLO | STOP ALL |
 | OCT- / OCT+ | Octave: of the key you hold, else of the group you played last |
 
-The knobs at home are free for now. Hold a key with SELECT, PRESET or ALGO anywhere for its group's sound, START and
-END (section 7).
+The home knobs are quick, with no screens. **Nothing held: they change every key at once. Hold a key: only its
+group.**
+
+| Knob | Does |
+|---|---|
+| K1 | PLAY TYPE: CHORD, STRUM, ARP, SEQUENCE (ARP steps its details) |
+| K2 | SPEED, 50% to 200% (tempo is TAP) |
+| K3 | HUMANIZE |
+| K4 | INVERSION: chord keys invert, progression keys have each bar's chord voiced up or down |
+| SELECT | Every group's sound, or MIDI 1 to 4 |
+| PRESET | Every key's START line, by the same share of each sequence |
+| ALGO | Every key's END line, the same way |
+
+Locked keys are left out.
 
 ## The one rule
 
@@ -170,7 +182,8 @@ These shape how the keys play. Each change goes to the group played last, all se
 while you turn a K knob and it goes to that key alone. The top of EDIT, ENV and LFO shows the notes of the key played
 last with the playhead, brown the lowest note, white the notes sounding now. Press the same button again for home.
 
-**ARP** steps the RHYTHM, no screen: HOLD, STABS, OFFBEAT, 3-3-2, SYNC, ARP UP, ARP DOWN, ARP UP-DN, ARP RANDOM.
+**ARP** steps the details of the play type (home K1), no screen: an ARP's direction (UP, DOWN, UP-DN, RANDOM), a
+SEQUENCE's pattern (STABS, OFFBEAT, 3-3-2, SYNC), a STRUM's width (20 to 150 ms). A CHORD has none.
 
 **EDIT** is pad edit, the window: turn PRESET for START and ALGO for END here without holding a key (section 7).
 
@@ -193,9 +206,10 @@ last with the playhead, brown the lowest note, white the notes sounding now. Pre
 
 ![LFO](img/seed-progedit.png)
 
-The **note keys** sound while you hold them, so only HUMANIZE (ENV K2) applies to them.
+The **note keys** sound while you hold them, so only HUMANIZE (ENV K2) applies to them. EDIT shows them as a
+keyboard, C to C: your scale lit, the last chord's bass brown and its other notes blue, the notes you hold light blue.
 
-![Note keys](img/seed-noteedit.png)
+![Note keys](img/seed-notekb.png)
 
 **SHIFT + EDIT** is **LOCK**: it locks the key you played last, so it stays exactly as it is when the key, type or
 bass mode changes, and group changes leave it out. Again unlocks it. A small corner marks a locked key.
@@ -266,7 +280,7 @@ MIDI goes out over **USB** and **Bluetooth** (the FM-1's TRS jack is MIDI in onl
 | FX | SOUND: every group's sound or MIDI channel. Held: SETUP. HOME + FX: COACH |
 | GLO | STOP ALL, always dim lit |
 | PLAY | The loop: armed, the intro and recording; playing, stop; stopped, play. SHIFT: clear the keys. In SEQ: use the scale. In LIB: hear it |
-| ARP | RHYTHM, a step a tap. HOME + ARP: UNDO (in LOOP: the last layer off) |
+| ARP | The play type's details, a step a tap. HOME + ARP: UNDO (in LOOP: the last layer off) |
 | SEQ | Your notes, the scale (K1), the root (K3), the chord type (K4) |
 | REC | LOOP: open it armed, recording on and off. HOME + REC: clear |
 | SAVE | Save. Held: LOAD |

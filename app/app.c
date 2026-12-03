@@ -292,6 +292,59 @@ static void pfx_default(pfx_t *f)
     f->bm = set.bassm;
 }
 static uint32_t strum_ms(const pfx_t *f) { return f->strum * 5u; }   /* a chord's notes this far apart (ms) */
+/* PLAY TYPE (home K1): CHORD, STRUM, ARP, SEQUENCE; the ARP button steps each one's details */
+enum { PT_CHORD, PT_STRUM, PT_ARP, PT_SEQ, PT_N };
+static const char *const PT_NAME[PT_N] = {"CHORD", "STRUM", "ARP", "SEQUENCE"};
+static const uint8_t STRUM_W[5] = {4, 7, 12, 20, 30};   /* 20, 35, 60, 100, 150 ms */
+static uint32_t ptype(const pfx_t *f)
+{
+    if (f->plays >= RH_ARPUP)
+        return PT_ARP;
+    if (f->plays >= RH_STABS)
+        return PT_SEQ;
+    return f->strum ? PT_STRUM : PT_CHORD;
+}
+static void set_ptype(pfx_t *f, uint32_t t)
+{
+    if (t == PT_CHORD || t == PT_STRUM) {
+        f->plays = RH_HOLD;
+        f->strum = t == PT_STRUM ? (f->strum ? f->strum : 7u) : 0u;
+    } else if (t == PT_ARP) {
+        f->strum = 0;
+        if (f->plays < RH_ARPUP)
+            f->plays = RH_ARPUP;
+    } else {
+        f->strum = 0;
+        if (f->plays < RH_STABS || f->plays > RH_SYNC)
+            f->plays = RH_STABS;
+    }
+}
+static void ptype_next(pfx_t *f)         /* the ARP button: the next detail of its play type */
+{
+    uint32_t t = ptype(f), k;
+    if (t == PT_ARP)
+        f->plays = (uint8_t)(RH_ARPUP + (f->plays - RH_ARPUP + 1u) % 4u);
+    else if (t == PT_SEQ)
+        f->plays = (uint8_t)(RH_STABS + (f->plays - RH_STABS + 1u) % 4u);
+    else if (t == PT_STRUM) {
+        for (k = 0; k < 5u && STRUM_W[k] <= f->strum; k++)
+            ;
+        f->strum = STRUM_W[k % 5u];
+    }
+}
+static void ptype_detail(const pfx_t *f, char *t)   /* "ARP UP", "SEQUENCE: 3-3-2", "STRUM 60 MS", "CHORD" */
+{
+    uint32_t ty = ptype(f);
+    if (ty == PT_STRUM) {
+        str_set(t, "STRUM ", 24);
+        num_text((int32_t)strum_ms(f), t + cs_len(t), 0);
+        text_cat(t, " MS");
+    } else if (ty == PT_SEQ) {
+        str_set(t, "SEQ ", 24);
+        text_cat(t, PLAYS_NAME[f->plays]);
+    } else
+        str_set(t, ty == PT_ARP ? PLAYS_NAME[f->plays] : "CHORD", 24);
+}
 static uint32_t arp_pick(uint32_t dir, uint32_t j, uint32_t n)   /* ARP's j-th note of n, by its direction */
 {
     uint32_t per;
@@ -477,6 +530,34 @@ static void prog_into(uint32_t dst, uint32_t r, uint32_t type, uint32_t plays)
         for (k = 0; k < n; k++)
             prev += (float)v[k];
         prev /= (float)n;
+        {                                /* INVERSION: each bar's chord voiced up or down, the line kept */
+            int32_t inv = dst < NPADS ? pfx[dst].inv : 0;
+            while (inv > 0 && n > 1u) {
+                uint32_t lo_k = 0;
+                for (k = 1; k < n; k++)
+                    if (v[k] < v[lo_k])
+                        lo_k = k;
+                v[lo_k] += 12;
+                inv--;
+            }
+            while (inv < 0 && n > 1u) {
+                uint32_t hi_k = 0;
+                for (k = 1; k < n; k++)
+                    if (v[k] > v[hi_k])
+                        hi_k = k;
+                v[hi_k] -= 12;
+                inv++;
+            }
+            for (k = 1; k < n; k++) {    /* low to high again (STRUM goes up) */
+                int32_t x = v[k];
+                uint32_t q = k;
+                while (q > 0 && v[q - 1u] > x) {
+                    v[q] = v[q - 1u];
+                    q--;
+                }
+                v[q] = x;
+            }
+        }
         if (plays >= RH_STABS && plays <= RH_SYNC) {   /* a rhythm in 16ths; the bass on 1 and 3 */
             uint32_t pat = RH_PAT[plays], j, j2;
             for (j = 0; j < 16u; j++)
@@ -1480,6 +1561,7 @@ static struct {
     uint8_t tap_n;
     uint8_t lib_t, lib_sel;              /* LIB: the type shown (NCTYPES: the progressions), the pick */
     uint8_t grp;                         /* the group played last: G_* */
+    char say_t[32];                      /* a message's title, kept while it shows */
     uint8_t page;                        /* the key pages: PG_SEQ, PG_ENV, PG_LFO */
     uint32_t fx_at;                      /* FX went down then (0 up, all ones: held, done) */
 } ui = {.pad = -1, .lib_t = 1};
@@ -1828,7 +1910,7 @@ static const char *coach_text(uint32_t s)
                                     "TURN K1 TO PICK A SCALE THAT FITS. PRESS PLAY TO USE IT.",
                                     "THE WHITE KEYS: 8 CHORDS, THEN 8 PROGRESSIONS. PLAY A FEW.",
                                     "THE BRIGHT BLACK KEY IS THE BASS OF YOUR CHORD. PLAY ALONG.",
-                                    "ARP CHANGES HOW THEY PLAY. TAP IT A FEW TIMES.",
+                                    "TURN K1 TO CHANGE HOW THEY PLAY: CHORD, STRUM, ARP.",
                                     "THE LAST 4 BLACK KEYS: BASS, NO BASS, NO ROOT, TAP. TRY ONE.",
                                     "THAT'S SEED. HOME + FX ANY TIME FOR THESE STEPS."};
     return T[s % 9u];
@@ -2305,17 +2387,23 @@ buttons:
                     if (m >> j & 1u)
                         r = (int32_t)j;
                 if (r < 0)
-                    app_say("RHYTHM", "PLAY A CHORD OR PROGRESSION KEY");
+                    app_say("ARP", "PLAY A CHORD OR PROGRESSION KEY");
+                else if (ptype(&pfx[r]) == PT_CHORD)   /* the play type's details: a CHORD has none */
+                    edit_say("CHORD", "HOME K1: STRUM, ARP, SEQUENCE");
                 else {
-                    uint8_t nv = (uint8_t)((pfx[r].plays + 1u) % PL_N);
+                    pfx_t v = pfx[r];
+                    char t[24];
+                    ptype_next(&v);
                     for (j = 0; j < NPADS; j++)
-                        if (m >> j & 1u) {
-                            pfx[j].plays = nv;
+                        if ((m >> j & 1u) && ptype(&pfx[j]) == ptype(&v)) {
+                            pfx[j].plays = v.plays;
+                            pfx[j].strum = v.strum;
                             if (pads[j].type == PAD_PROG)
                                 pad_make(j);
                         }
                     set_dirty = 1;
-                    edit_say("RHYTHM", PLAYS_NAME[nv]);
+                    ptype_detail(&v, t);
+                    edit_say("PLAY", t);
                     coach_event(CE_SHAPE);
                 }
             }
@@ -2378,6 +2466,55 @@ buttons:
                 r = (uint32_t)edit_ref();
             if (es && (hp || hn))
                 sel_step(hp ? (r < 8u ? 0u : 1u) : 2u, es);
+            else if (es) {               /* nothing held: every group, the keyboard too, to the one output */
+                uint32_t g, v = (uint32_t)(((int32_t)set.snd[0] + es % (int32_t)NSEL + (int32_t)NSEL) % (int32_t)NSEL);
+                char t[12];
+                for (g = 0; g < NGRP; g++) {
+                    if (set.snd[g] >= NSOUNDS && set.snd[g] != v)
+                        plat_midi_send(0x0Bu | (0xB0u | (set.snd[g] - NSOUNDS)) << 8 | 123u << 16, midi_to());
+                    set.snd[g] = (uint8_t)v;
+                }
+                sel_name(v, t);
+                app_say("EVERY GROUP", t);
+                set_dirty = 1;
+            }
+            if ((ek || ea) && !hp && !hn && !seqp) {   /* nothing held: every key's window, by the same share */
+                static uint32_t at_k2, at_a2;
+                uint32_t now2 = plat_ms(), dtk = now2 - (ek ? at_k2 : at_a2), m = grp_pads(G_CHORD) | grp_pads(G_PROG);
+                int32_t rr = ui.pad >= 0 && (m >> ui.pad & 1u) ? ui.pad : -1;
+                float stpf = shift() ? 1.0f / 1200.0f : dtk < 40u ? 6.0f / 300.0f : dtk < 110u ? 3.0f / 300.0f : 1.0f / 300.0f;
+                for (j = 0; j < NPADS && rr < 0; j++)
+                    if (m >> j & 1u)
+                        rr = (int32_t)j;
+                if (ek)
+                    at_k2 = now2;
+                else
+                    at_a2 = now2;
+                if (rr < 0)
+                    app_say(ek ? "START" : "END", "NO KEYS TO MOVE");
+                else {
+                    float fr = (float)seq_len((uint32_t)rr);
+                    float sh_st = (float)pfx[rr].st / fr + (float)ek * stpf, sh_en = (float)win_end((uint32_t)rr) / fr + (float)ea * stpf;
+                    char t[16];
+                    for (j = 0; j < NPADS; j++)
+                        if (m >> j & 1u) {
+                            int32_t full = seq_len(j), q = full / 4;
+                            int hc = pads[j].type == PAD_CHORD && pfx[j].plays == RH_HOLD;
+                            if (ek)
+                                pfx[j].st = (int16_t)clamp((int32_t)(sh_st * (float)full), -q, hc ? 0 : win_end(j) - 12);
+                            if (ea && !hc) {
+                                int32_t e = clamp((int32_t)(sh_en * (float)full), pfx[j].st + 12, full + q);
+                                pfx[j].sl = (int16_t)(e == full ? 0 : e);
+                            }
+                            cp[j].st = (float)pfx[j].st;
+                            cp[j].wl = (float)pwin_len(j);
+                        }
+                    sec_text(pwin_len((uint32_t)rr), rr, t);
+                    app_say(ek ? "EVERY KEY: START" : "EVERY KEY: END", t);
+                    set_dirty = 1;
+                }
+                ek = ea = 0;
+            }
             if ((ek || ea) && (hp || seqp)) {   /* the window's lines, smooth: tiny steps, bigger the faster you turn */
                 static uint32_t at_k, at_a;
                 uint32_t now2 = plat_ms(), dtk = now2 - (ek ? at_k : at_a);
@@ -2424,8 +2561,6 @@ buttons:
                 }
             } else if ((ek || ea) && !hp)
                 app_say(ek ? "START" : "END", hn ? "NOTE KEYS: n/a" : "HOLD A CHORD OR PROGRESSION KEY");
-            else if (es && !hp && !hn)
-                app_say("SOUND", "HOLD A KEY AND TURN SELECT");
             es = ek = ea = 0;
             ui.redraw = 1;
         }
@@ -2552,7 +2687,7 @@ buttons:
                             f->speed = v.speed;
                         if (f_inv)
                             f->inv = v.inv;
-                        if (remake && pads[j].type == PAD_PROG)
+                        if ((remake || f_inv) && pads[j].type == PAD_PROG)
                             pad_make(j);
                     }
                 if (*what) {
@@ -2616,7 +2751,98 @@ buttons:
                 set_dirty = 1;
             k1 = k2 = k3 = k4 = 0;
         }
-        /* home's knobs, everywhere they're not used */
+        /* home's knobs, quick: K1 PLAY TYPE, K2 SPEED, K3 HUMANIZE, K4 INVERSION. Nothing held: every key; a key
+         * held: its group */
+        if (ui.screen == SCR_HOME && (k1 || k2 || k3 || k4)) {
+            uint32_t hp = held_pads(), hn = held_notes(), m, j, rem;
+            int32_t r = -1;
+            char t[16];
+            const char *who;
+            if (hp) {
+                for (j = 0; !(hp >> j & 1u); j++)
+                    ;
+                m = grp_pads(pad_grp(j)) | hp;
+                r = (int32_t)j;
+                who = pad_grp(j) == G_PROG ? "PROGS" : "CHORDS";
+            } else if (hn) {
+                m = 0;
+                who = "NOTES";
+            } else {
+                m = grp_pads(G_CHORD) | grp_pads(G_PROG);
+                who = "EVERY KEY";
+                if (ui.pad >= 0 && (m >> ui.pad & 1u))
+                    r = ui.pad;
+            }
+            for (j = 0; j < NPADS && r < 0; j++)
+                if (m >> j & 1u)
+                    r = (int32_t)j;
+            t[0] = 0;
+            if (k3 && (hn || !hp)) {     /* the note keys' HUMANIZE goes with it, held or everything */
+                set.nhum = (uint8_t)clamp((hn || r < 0 ? set.nhum : pfx[r].human) + 5 * k3, 0, 50);
+                set_dirty = 1;
+            }
+            if (hn || r < 0) {
+                if (k3) {
+                    num_text(set.nhum * 2, t, 0);
+                    text_cat(t, "%");
+                    app_say(hn ? "NOTES: HUMANIZE" : "HUMANIZE", set.nhum ? t : "OFF");
+                } else
+                    app_say(hn ? "NOTE KEYS" : "NO KEYS", hn ? "K3 HUMANIZE ONLY" : "PLAY A FEW NOTES IN SEQ");
+            } else {
+                pfx_t v = pfx[r];
+                const char *what = "";
+                rem = 0;
+                if (k1) {                /* PLAY TYPE: CHORD, STRUM, ARP, SEQUENCE (ARP: their details) */
+                    uint32_t ty = (uint32_t)clamp((int32_t)ptype(&v) + k1, 0, PT_N - 1);
+                    set_ptype(&v, ty);
+                    what = "PLAY";
+                    str_set(t, PT_NAME[ty], sizeof t);
+                    rem = 1;
+                } else if (k2) {
+                    v.speed = (uint8_t)clamp(v.speed + k2, 0, 6);
+                    what = "SPEED";
+                    num_text(SPEED_PCT[v.speed], t, 0);
+                    text_cat(t, "%");
+                } else if (k3) {
+                    v.human = (uint8_t)clamp(v.human + 5 * k3, 0, 50);
+                    what = "HUMANIZE";
+                    num_text(v.human * 2, t, 0);
+                    text_cat(t, "%");
+                    if (!v.human)
+                        str_set(t, "OFF", sizeof t);
+                } else if (k4) {
+                    v.inv = (int8_t)clamp(v.inv + k4, -3, 3);
+                    what = "INVERSION";
+                    num_text(v.inv, t, 1);
+                }
+                for (j = 0; j < NPADS; j++)
+                    if (m >> j & 1u) {
+                        pfx_t *f = &pfx[j];
+                        if (k1) {
+                            f->plays = v.plays;
+                            f->strum = v.strum;
+                        }
+                        if (k2)
+                            f->speed = v.speed;
+                        if (k3)
+                            f->human = v.human;
+                        if (k4) {
+                            f->inv = v.inv;
+                            if (pads[j].type == PAD_PROG)
+                                rem = 1;
+                        }
+                        if (rem && pads[j].type == PAD_PROG)
+                            pad_make(j);
+                    }
+                str_set(ui.say_t, who, sizeof ui.say_t);
+                text_cat(ui.say_t, ": ");
+                text_cat_n(ui.say_t, what, sizeof ui.say_t);
+                app_say(ui.say_t, t);
+                set_dirty = 1;
+                if (k1)
+                    coach_event(CE_SHAPE);
+            }
+        }
         if (es || k1 || k2 || k3 || k4 || ek || ea)
             ui.redraw = 1;
     }
@@ -2736,8 +2962,6 @@ static void lights(void)
     }
     if (set_dirty)
         btn |= 1u << B_SAVE;
-    if (ui.coach == CS_SHAPE && blink)
-        btn |= 1u << B_ARP;
     if ((lp_rec && (lp_run == LR_PLAY || fast)) || (ui.l_arm && blink))   /* REC: recording, the intro, armed */
         btn |= 1u << B_REC;
     if (lp_run != LR_STOP)
@@ -2871,6 +3095,51 @@ static void bottom_bar(int32_t y, const char *const lbl[4], char val[4][12])
 }
 
 /* the 7 B pads as the web's keyboard shows them: brown the bass, red the root, blue the chord, an outline: muted */
+/* the note keys in EDIT, as a keyboard: C to C, your scale lit, the last chord's bass brown and its other notes
+ * blue, the notes held light blue */
+static void draw_piano(int32_t y)
+{
+    static const uint8_t WPC[8] = {0, 2, 4, 5, 7, 9, 11, 12}, BPC[5] = {1, 3, 6, 8, 10}, BAT[5] = {0, 1, 3, 4, 5};
+    cur_t c = cur_chord();
+    uint32_t i, sc = 0, held = 0, hn = held_notes();
+    const int32_t x0 = 6, kw = 28, kh = 66, bw = 18, bh = 40;
+    for (i = 0; i < 7u; i++) {
+        sc |= 1u << deg_pc((int32_t)i);
+        if (hn >> i & 1u)
+            held |= 1u << deg_pc((int32_t)i);
+    }
+    for (i = 0; i < 8u; i++) {           /* the white keys */
+        uint32_t pc = WPC[i] % 12u;
+        int32_t x = x0 + (int32_t)i * kw;
+        uint16_t f = (held >> pc & 1u) ? AIR_C : c.ok && pc == c.bass ? EARTH_C : c.ok && (c.pcs >> pc & 1u) ? WATER_C
+                   : (sc >> pc & 1u) ? C_WHITE : ES_SLATE;
+        cv_rect(x, y, kw - 2, kh, f);
+        if (sc >> pc & 1u) {
+            char nm[4];
+            uint32_t j;
+            for (j = 0; j < 7u && deg_pc((int32_t)j) != pc; j++)
+                ;
+            deg_name(j % 7u, nm);
+            cv_text(x + (kw - 2 - text_w(&FONT_XS, nm)) / 2, y + kh - 14, &FONT_XS, nm, f == C_WHITE ? ES_INK : C_WHITE);
+        }
+    }
+    for (i = 0; i < 5u; i++) {           /* the black keys, over them */
+        uint32_t pc = BPC[i];
+        int32_t x = x0 + (int32_t)(BAT[i] + 1u) * kw - bw / 2 - 1;
+        uint16_t f = (held >> pc & 1u) ? AIR_C : c.ok && pc == c.bass ? EARTH_C : c.ok && (c.pcs >> pc & 1u) ? WATER_C
+                   : (sc >> pc & 1u) ? LAB_LABEL : ES_INK;
+        cv_rect(x - 1, y, bw + 2, bh + 1, ES_INK);
+        cv_rect(x, y, bw, bh, f);
+        if (sc >> pc & 1u) {
+            char nm[4];
+            uint32_t j;
+            for (j = 0; j < 7u && deg_pc((int32_t)j) != pc; j++)
+                ;
+            deg_name(j % 7u, nm);
+            cv_text(x + (bw - text_w(&FONT_XS, nm)) / 2, y + bh - 13, &FONT_XS, nm, f == LAB_LABEL ? ES_INK : C_WHITE);
+        }
+    }
+}
 static void draw_bpads(int32_t y)
 {
     cur_t c = cur_chord();
@@ -2945,15 +3214,26 @@ static void draw_home_bottom(void)
         cv_text(x + (56 - text_w(&FONT_XS, CN[i])) / 2, 52, &FONT_XS, CN[i], C_WHITE);
     }
     {
-        static const char *const LBL[4] = {"KEY", "TYPE", "RHYTHM", "TAP BPM"};
+        static const char *const LBL[4] = {"K1 PLAY", "K2 SPEED", "K3 HUMAN", "K4 INVERT"};
         char v[4][12];
         int32_t r = edit_ref();
-        spell(set.root, letter_of(set.root, set.scale), v[0]);
-        text_cat(v[0], " ");
-        text_cat_n(v[0], SCALE_SHORT[set.scale], sizeof v[0]);
-        str_set(v[1], CTYPE_NAME[set.type], sizeof v[1]);
-        str_set(v[2], r >= 0 ? PLAYS_NAME[pfx[r].plays % PL_N] : "n/a", sizeof v[2]);
-        num_text((int32_t)tempo, v[3], 0);
+        uint32_t k;
+        if (r < 0 && ui.pad >= 0 && pads[ui.pad].type != PAD_EMPTY)
+            r = ui.pad;
+        if (r >= 0) {
+            const pfx_t *f = &pfx[r];
+            str_set(v[0], PT_NAME[ptype(f)], sizeof v[0]);
+            num_text(SPEED_PCT[f->speed % 7u], v[1], 0);
+            text_cat(v[1], "%");
+            if (f->human) {
+                num_text(f->human * 2, v[2], 0);
+                text_cat(v[2], "%");
+            } else
+                str_set(v[2], "OFF", sizeof v[2]);
+            num_text(f->inv, v[3], f->inv != 0);
+        } else
+            for (k = 0; k < 4u; k++)
+                str_set(v[k], "-", sizeof v[k]);
         bottom_bar(72, LBL, v);
     }
     cv_blit(0, 120);
@@ -3265,8 +3545,13 @@ static void draw_pad(void)               /* EDIT: the group played last (or the 
         text_cat(t, ui.grp == G_CHORD ? "CHORD KEYS" : ui.grp == G_PROG ? "PROG KEYS" : "NOTE KEYS");
     top_bar(t, ui.grp == G_NOTE && !h ? WATER_C : ui.grp == G_PROG || (h && r >= 8) ? AIR_C : EARTH_C);
     if (r < 0) {                         /* the note keys */
-        text_c(34, &FONT_XS, "THE NOTES OF YOUR KEY, ONE A KEY", LAB_LABEL);
-        draw_bpads(52);
+        {
+            char o[24];
+            str_set(o, "YOUR SCALE, C TO C. OCTAVE ", sizeof o);
+            num_text(set.boct, o + cs_len(o), 1);
+            text_c(32, &FONT_XS, o, LAB_LABEL);
+        }
+        draw_piano(46);
         cv_blit(0, 0);
         lab_begin();
         for (k = 0; k < 4u; k++)
@@ -3328,10 +3613,7 @@ static void draw_pad(void)               /* EDIT: the group played last (or the 
                 str_set(v[0], "STRAIGHT", sizeof v[0]);
             num_text(SPEED_PCT[f->speed % 7u], v[1], 0);
             text_cat(v[1], "%");
-            if (pads[r].type == PAD_CHORD)
-                num_text(f->inv, v[2], f->inv != 0);
-            else
-                str_set(v[2], "n/a", sizeof v[2]);
+            num_text(f->inv, v[2], f->inv != 0);
             str_set(v[3], "", sizeof v[3]);
         }
         if (ui.page != PG_SEQ)
