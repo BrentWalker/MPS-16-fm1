@@ -1971,6 +1971,32 @@ static void sel_step(uint32_t g, int32_t d)   /* a group's sound or channel, rou
     set_dirty = 1;
 }
 
+/* a button pressed: its name and its job on the screen (with SHIFT, the shifted job). What it then does may say
+ * more, over it */
+static void btn_say(uint32_t i)
+{
+    static const char *const NM[NB][4] = {
+        /* name, job, SHIFT name, SHIFT job */
+        [B_FX] = {"FX", "SOUND. HOLD: SETUP", "COACH", "THE STEPS"},
+        [B_SEL] = {"SEL", "LIB: CHORDS, PROGS", 0, 0},
+        [B_ENV] = {"ENV", "NOTE SHAPE: K1 TO K4", 0, 0},
+        [B_LFO] = {"LFO", "SWING, SPEED, INVERT", 0, 0},
+        [B_EDIT] = {"EDIT", "PAD EDIT: START, END", "LOCK", "THE LAST KEY PLAYED"},
+        [B_GLO] = {"GLO", "STOP ALL", 0, 0},
+        [B_HOME] = {"HOME", "HOLD: SHIFT", 0, 0},
+        [B_SAVE] = {"SAVE", "HOLD: LOAD", 0, 0},
+        [B_ARP] = {"ARP", "PLAY TYPE DETAILS", "UNDO", "ONE STEP BACK"},
+        [B_SEQ] = {"SEQ", "YOUR NOTES AND KEY", 0, 0},
+        [B_PLAY] = {"PLAY", "LOOP: START, STOP", "CLEAR KEYS", "ARP UNDOES IT"},
+        [B_REC] = {"REC", "LOOP: ARM, RECORD", "CLEAR LOOP", "EVERY LAYER OFF"},
+        [B_OCTDN] = {"OCT -", "OCTAVE DOWN", 0, 0},
+        [B_OCTUP] = {"OCT +", "OCTAVE UP", 0, 0},
+    };
+    int sh = i != B_HOME && shift() && NM[i][2];
+    if (i < NB && NM[i][0])
+        app_say(NM[i][sh ? 2 : 0], NM[i][sh ? 3 : 1]);
+}
+
 /* ================================================================== input === */
 /* the groups: every chord key, every progression key, the note keys. A change goes to the group you played last;
  * hold a key while you make it and it goes to that key alone. LOCKed keys are left out of a group change */
@@ -2181,6 +2207,8 @@ buttons:
     for (i = 0; i < NB; i++) {
         uint32_t bit = 1u << i;
         int down = (btn & bit) && !(ui.btn & bit), up = !(btn & bit) && (ui.btn & bit);
+        if (down && ui.coach != CS_CHOOSE)
+            btn_say(i);
         if (i == B_OCTDN || i == B_OCTUP) {   /* the octave: of the keys held, else the group played last */
             if (down) {
                 int32_t d = i == B_OCTUP ? 1 : -1, o = 0;
@@ -2891,12 +2919,20 @@ buttons:
 void app_input_only(void) { input(); }
 
 /* ================================================================= lights === */
+/* the buttons: every one dim lit, always; the screen you're on dark, a button held dark. On top: what they signal
+ * (bright): REC armed or recording, PLAY the loop running, SAVE unsaved, HOME held (SHIFT), COACH's blinks */
+#define BTN_ALL ((1u << NB) - 1u)
+static void btn_lights(uint32_t sig, uint32_t here, uint32_t keys_b, uint32_t keys_d)
+{
+    uint32_t held = ui.btn & ~(1u << B_HOME), b = sig | (ui.btn & 1u << B_HOME);
+    plat_lights(b, keys_b, BTN_ALL & ~here & ~held & ~b, keys_d, 1);
+}
 static void lights(void)
 {
     uint32_t i, bright = 0, dim = 0, mid = 0, btn = 0, now = plat_ms();
     int blink = (now / 260u) & 1u, fast = (now / 130u) & 1u;
     if (ui.coach == CS_CHOOSE) {
-        plat_lights(blink ? 1u << B_PLAY : 0u, 0, 1u << B_GLO, 0, 1);
+        btn_lights(blink ? 1u << B_PLAY : 0u, 0, 0, 0);
         plat_lights_mid(0, 0);
         return;
     }
@@ -2912,10 +2948,10 @@ static void lights(void)
         if (ui.coach == CS_NOTES && !fd_n && blink)
             for (i = 0; i < NKEYS; i++)
                 dim |= 1u << i;
-        btn = 1u << B_SEQ;
+        btn = 0;
         if (fd_cnt && (ui.coach != CS_SCALE || blink))
             btn |= 1u << B_PLAY;
-        plat_lights(btn | ui.btn, bright, 1u << B_GLO, dim, 1);
+        btn_lights(btn, 1u << B_SEQ, bright, dim);
         plat_lights_mid(0, 0);
         return;
     }
@@ -2966,11 +3002,10 @@ static void lights(void)
         btn |= 1u << B_REC;
     if (lp_run != LR_STOP)
         btn |= 1u << B_PLAY;
-    btn |= 1u << (ui.screen == SCR_LIB ? B_SEL : ui.screen == SCR_PAD ? (ui.page == PG_SEQ ? B_EDIT : ui.page == PG_ENV ? B_ENV : B_LFO)
-                  : ui.screen == SCR_SOUND ? B_FX
-                  : ui.screen == SCR_SETUP ? B_FX : ui.screen == SCR_LOOP ? B_REC : ui.screen == SCR_PICK ? B_SEQ
-                  : B_HOME);
-    plat_lights(btn | ui.btn, bright, 1u << B_GLO, dim, 1);
+    btn_lights(btn, 1u << (ui.screen == SCR_LIB ? B_SEL : ui.screen == SCR_PAD ? (ui.page == PG_SEQ ? B_EDIT : ui.page == PG_ENV ? B_ENV : B_LFO)
+                           : ui.screen == SCR_SOUND ? B_FX
+                           : ui.screen == SCR_SETUP ? B_FX : ui.screen == SCR_LOOP ? B_REC : ui.screen == SCR_PICK ? B_SEQ
+                           : B_HOME), bright, dim);
     plat_lights_mid(0, mid);
 }
 /* ================================================================ drawing === */
