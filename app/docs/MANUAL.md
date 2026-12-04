@@ -82,10 +82,9 @@ the BPM too.
 
 ![Home](img/seed-home.png)
 
-The buttons are named for what they do. Every button is dim lit all the time; the one whose screen you're on goes
-dark, so you always know where you are, and a button you're pressing goes dark while held. Bright means something's
-happening: REC armed (blinking) or recording, PLAY with the loop running, SAVE with changes not saved yet, HOME held
-(SHIFT). Each press shows the button's name and its job along the top; with HOME held, the shifted job.
+The buttons are named for what they do. FX, SEL, ENV, LFO, EDIT, HOME, SAVE, ARP and SEQ are lit full; OCT- and
+OCT+, GLO, PLAY and REC dim. REC goes full when it's armed (blinking) or recording, PLAY while the loop runs. Each
+press shows the button's name and its job along the top; with HOME held, the shifted job.
 
 
 

@@ -2919,13 +2919,15 @@ buttons:
 void app_input_only(void) { input(); }
 
 /* ================================================================= lights === */
-/* the buttons: every one dim lit, always; the screen you're on dark, a button held dark. On top: what they signal
- * (bright): REC armed or recording, PLAY the loop running, SAVE unsaved, HOME held (SHIFT), COACH's blinks */
+/* the buttons, fixed: FX, SEL, ENV, LFO, EDIT, HOME, SAVE, ARP, SEQ full; OCT- / OCT+, GLO, PLAY, REC dim. On top,
+ * full: REC armed (blinking) or recording, PLAY the loop running, COACH's blinks */
 #define BTN_ALL ((1u << NB) - 1u)
+#define BTN_DIM (1u << B_OCTDN | 1u << B_OCTUP | 1u << B_GLO | 1u << B_PLAY | 1u << B_REC)
 static void btn_lights(uint32_t sig, uint32_t here, uint32_t keys_b, uint32_t keys_d)
 {
-    uint32_t held = ui.btn & ~(1u << B_HOME), b = sig | (ui.btn & 1u << B_HOME);
-    plat_lights(b, keys_b, BTN_ALL & ~here & ~held & ~b, keys_d, 1);
+    uint32_t b = (BTN_ALL & ~BTN_DIM) | (sig & BTN_DIM);
+    (void)here;
+    plat_lights(b, keys_b, BTN_DIM & ~b, keys_d, 1);
 }
 static void lights(void)
 {
