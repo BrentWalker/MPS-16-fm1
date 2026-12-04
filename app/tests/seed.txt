@@ -147,25 +147,45 @@ expect src0 1
 tap HOME
 wait 30
 
-# TAP tempo: the 4th C pad, 4 taps 500 ms apart: 120 BPM
-key 25 down
+# TAP tempo: GLO, 4 taps 500 ms apart: 120 BPM
+press GLO
 wait 20
-key 25 up
+release GLO
 wait 480
-key 25 down
+press GLO
 wait 20
-key 25 up
+release GLO
 wait 480
-key 25 down
+press GLO
 wait 20
-key 25 up
+release GLO
 wait 480
-key 25 down
+press GLO
 wait 20
-key 25 up
+release GLO
 wait 100
 expect bpm >117
 expect bpm <123
+# INVERSIONS: the 4th C pad, a step up for the group played last (chords), 0 to 3 and round
+key 25 down
+wait 30
+key 25 up
+wait 30
+expect inv0 1
+key 25 down
+wait 30
+key 25 up
+wait 30
+key 25 down
+wait 30
+key 25 up
+wait 30
+expect inv0 3
+key 25 down
+wait 30
+key 25 up
+wait 30
+expect inv0 0
 # the key pages: ARP the rhythm, ENV the notes' shape, SEQ the window, LFO the groove
 key 2 down
 wait 60
@@ -236,7 +256,9 @@ key 14 down
 wait 900
 shot seed-progedit.png
 key 14 up
-tap GLO
+press GLO
+wait 900
+release GLO
 wait 60
 # a note key: ENV HUMANIZE only
 key 1 down
@@ -333,7 +355,9 @@ key 2 up
 wait 30
 expect st1 0
 # nothing held: SELECT, PRESET, K2, K4 for every key at once
-tap GLO
+press GLO
+wait 900
+release GLO
 wait 60
 turn SELECT 1
 wait 30
@@ -376,7 +400,9 @@ key 14 down
 wait 400
 shot seed-proginv.png
 key 14 up
-tap GLO
+press GLO
+wait 900
+release GLO
 wait 30
 turn K4 -1
 wait 30
@@ -442,7 +468,9 @@ shot seed-len.png
 key 14 up
 tap ENV
 wait 30
-tap GLO
+press GLO
+wait 900
+release GLO
 wait 60
 # OCT: held chord key 2, held progression key 9, a held note key; nothing held: the group played last
 key 2 down
@@ -481,7 +509,9 @@ tap OCT+
 wait 30
 expect padoct8 0
 expect padoct9 0
-tap GLO
+press GLO
+wait 900
+release GLO
 wait 60
 # one progression at a time: pad 10 stops pad 9
 key 14 down
@@ -493,7 +523,9 @@ expect playing8 0
 expect playing9 1
 key 14 up
 key 16 up
-tap GLO
+press GLO
+wait 900
+release GLO
 wait 100
 # SOUND (FX): B pads to BELL, OUT to MIDI only (the FM-1 quiet), back to both
 tap FX
@@ -592,7 +624,9 @@ wait 30
 expect st9 >0
 expect st0 0
 wait 30
-tap GLO
+press GLO
+wait 900
+release GLO
 wait 100
 shot lanes-empty.png
 key 14 down

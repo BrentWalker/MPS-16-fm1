@@ -53,10 +53,10 @@ the step, it moves on by itself:
 ## 3. The keys
 
 - **CHORD KEYS**: white keys 1 to 8, your key's chords (1 to 7, then the first one an octave up).
-- **PROGRESSION KEYS**: white keys 9 to 16, progressions of four bars each. A tap plays it once, START to END, even if you let go; tapping again restarts it. GLO stops it. The LOOP recorder does the looping.
+- **PROGRESSION KEYS**: white keys 9 to 16, progressions of four bars each. A tap plays it once, START to END, even if you let go; tapping again restarts it. Holding GLO stops it. The LOOP recorder does the looping.
   One progression plays at a time: start another and the first stops.
 - **NOTE KEYS**: the first 7 black keys. The notes of your key, from the root up, sounding while you hold them.
-- **C pads**: the last 4 black keys. **BASS**, **NO BASS**, **NO ROOT** and **TAP**.
+- **C pads**: the last 4 black keys. **BASS**, **NO BASS**, **NO ROOT** and **INVERSIONS**. All four are lit full; the bass mode in use is dim, and INVERSIONS dims for a moment when you press it.
 
 The note keys' lights show the chord you played last, so you always know what to play along:
 
@@ -75,8 +75,11 @@ each chord's bottom note and the bass line. NO ROOT drops the root too, as long 
 it goes to the group you played last (all the chord keys, or all the progression keys); **hold a key** while you tap
 it and it goes to that key alone.
 
-**TAP**: tap it on the beat a few times and the BPM follows. Its light flashes on the beat. MIDI clock coming in sets
-the BPM too.
+**INVERSIONS**: each press steps the inversion up, 0, 1, 2, 3, then back to 0. Like the others it goes to the group
+you played last, or hold a key for that key alone. Home's K4 does the same in finer steps.
+
+**TAP** is on **GLO**: tap it on the beat a few times and the BPM follows. GLO blinks on the beat. Hold GLO for
+STOP ALL. MIDI clock coming in sets the BPM too.
 
 ## 4. Home
 
@@ -92,8 +95,11 @@ Each keyboard is one octave, C to C, and lights the notes its group is sounding 
 arp lights one note at a time). On the right of each is that group's sound or MIDI channel. The knobs stay along
 the bottom.
 
+The NOTES keyboard also shows the chords and progressions playing, faint, under your own notes, so you can see what
+fits before you play. A dot marks a note two groups are playing at once.
+
 The buttons are named for what they do. FX, SEL, ENV, LFO, EDIT, HOME, SAVE, ARP and SEQ are lit full; OCT- and
-OCT+, GLO, PLAY and REC dim. REC goes full when it's armed (blinking) or recording, PLAY while the loop runs. Each
+OCT+, GLO, PLAY and REC dim. GLO blinks on the beat. REC goes full when it's armed (blinking) or recording, PLAY while the loop runs. Each
 press shows the button's name and its job along the top; with HOME held, the shifted job.
 
 
@@ -110,7 +116,7 @@ press shows the button's name and its job along the top; with HOME held, the shi
 | FX | SOUND. Held: SETUP. SHIFT + FX: COACH |
 | SAVE | Save. Held: LOAD |
 | PLAY, REC | The looper |
-| GLO | STOP ALL |
+| GLO | TAP tempo, blinking the beat. Held: STOP ALL |
 | OCT- / OCT+ | Octave: of the key you hold, else of the group you played last |
 
 The home knobs are quick, with no screens. **Nothing held: they change every key at once. Hold a key: only its
@@ -251,7 +257,7 @@ The loop plays out on the channels its notes came in on and follows TAP and MIDI
 leave the window; PLAY stops it anywhere. The colours: blue chord keys, light blue progression keys, red note keys,
 white the keyboard and MIDI in.
 
-**GLO** is **STOP ALL**, always dim lit: every key, the loop, all notes off on every channel.
+**Hold GLO** for **STOP ALL**: every key, the loop, all notes off on every channel.
 
 **SHIFT + ARP** outside the loop window is **UNDO**: one step back (a LIB drop, clearing the keys, a LOAD).
 Again goes forward.
@@ -285,14 +291,14 @@ MIDI goes out over **USB** and **Bluetooth** (the FM-1's TRS jack is MIDI in onl
 | Chord keys (white 1 to 8) | Chords. In LIB, take the pick. In REC, pick the key |
 | Progression keys (white 9 to 16) | Progressions, one at a time. A tap plays START to END once |
 | Note keys (black 1 to 7) | The notes of the key, lit by the chord you played |
-| C pads (last 4 black keys) | BASS, NO BASS, NO ROOT (the group, or the key held), TAP |
+| C pads (last 4 black keys) | BASS, NO BASS, NO ROOT, INVERSIONS (the group, or the key held) |
 | HOME | Home. Held: SHIFT. In COACH: skip |
 | EDIT | Pad edit: the window, PRESET START, ALGO END. HOME + EDIT: LOCK |
 | SEL | LIB |
 | ENV | The notes' shape: LENGTH, HUMANIZE, VELOCITY, STRUM |
 | LFO | The groove: SWING, SPEED, INVERSION |
 | FX | SOUND: every group's sound or MIDI channel. Held: SETUP. HOME + FX: COACH |
-| GLO | STOP ALL, always dim lit |
+| GLO | TAP tempo, blinking the beat. Held 0.8 s: STOP ALL |
 | PLAY | The loop: armed, the intro and recording; playing, stop; stopped, play. SHIFT: clear the keys. In SEQ: use the scale. In LIB: hear it |
 | ARP | The play type's details, a step a tap. HOME + ARP: UNDO (in LOOP: the last layer off) |
 | SEQ | Your notes, the scale (K1), the root (K3), the chord type (K4) |

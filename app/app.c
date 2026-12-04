@@ -2,11 +2,11 @@
  * Copyright (C) 2026 BeatSmith Media (BeatSmith). Licence of this file: to be chosen (see README).
  *
  * As MPS-16 ver WEB's SEED. CHORD KEYS (white 1-8), PROGRESSION KEYS (white 9-16), NOTE KEYS (black 1-7), the C pads
- * (BASS, NO BASS, NO ROOT, TAP). A change goes to the group played last; hold a key: that key (SELECT, PRESET, ALGO:
+ * (BASS, NO BASS, NO ROOT, INVERSIONS). A change goes to the group played last; hold a key: that key (SELECT, PRESET, ALGO:
  * its group: sound or MIDI 1-4, the window's START, END). The buttons as they're named: HOME (held: SHIFT), EDIT your
  * pad edit, the window (SHIFT: LOCK); SEQ your notes, scale, root, type; SEL the library; ARP the rhythm (SHIFT: UNDO); ENV the
  * notes' shape; LFO the groove; FX SOUND (held: SETUP; SHIFT: COACH); SAVE (held: LOAD); PLAY and REC the looper;
- * GLO STOP ALL; OCT- / OCT+ octave. MIDI over USB and Bluetooth, clock out and in.
+ * GLO TAP (held: STOP ALL); OCT- / OCT+ octave. MIDI over USB and Bluetooth, clock out and in.
  *
  * Part of the unity build (device/unity.c, host/plat_host.c), after the platform: gfx.c and announce.c are in
  * scope. */
@@ -1578,6 +1578,8 @@ static struct {
     uint8_t l_reload;
     uint8_t peek, peek_pg;               /* the screen (+1) and page to go back to when the held key is let go */                    /* LOAD: the loop to load once its player stopped */
     uint32_t tap[4];                     /* TAP: the last taps */
+    uint32_t glo_at;                     /* GLO went down then (0 up, all ones: held, STOP ALL done) */
+    uint32_t inv_at;                     /* INVERSIONS pressed then: its light dims a moment */
     uint8_t tap_n;
     uint8_t lib_t, lib_sel;              /* LIB: the type shown (NCTYPES: the progressions), the pick */
     uint8_t grp;                         /* the group played last: G_* */
@@ -1931,7 +1933,7 @@ static const char *coach_text(uint32_t s)
                                     "THE WHITE KEYS: 8 CHORDS, THEN 8 PROGRESSIONS. PLAY A FEW.",
                                     "THE BRIGHT BLACK KEY IS THE BASS OF YOUR CHORD. PLAY ALONG.",
                                     "TURN K1 TO CHANGE HOW THEY PLAY: CHORD, STRUM, ARP.",
-                                    "THE LAST 4 BLACK KEYS: BASS, NO BASS, NO ROOT, TAP. TRY ONE.",
+                                    "THE LAST 4 BLACK KEYS: BASS, NO BASS, NO ROOT, INVERT. TRY ONE.",
                                     "THAT'S SEED. HOME + FX ANY TIME FOR THESE STEPS."};
     return T[s % 9u];
 }
@@ -2002,7 +2004,7 @@ static void btn_say(uint32_t i)
         [B_ENV] = {"ENV", "NOTE SHAPE: K1 TO K4", 0, 0},
         [B_LFO] = {"LFO", "SWING, SPEED, INVERT", 0, 0},
         [B_EDIT] = {"EDIT", "PAD EDIT: START, END", "LOCK", "THE LAST KEY PLAYED"},
-        [B_GLO] = {"GLO", "STOP ALL", 0, 0},
+        [B_GLO] = {"GLO", "TAP. HOLD: STOP ALL", 0, 0},
         [B_HOME] = {"HOME", "HOLD: SHIFT", 0, 0},
         [B_SAVE] = {"SAVE", "HOLD: LOAD", 0, 0},
         [B_ARP] = {"ARP", "PLAY TYPE DETAILS", "UNDO", "ONE STEP BACK"},
@@ -2100,6 +2102,26 @@ static void edit_say(const char *what, const char *val)   /* "CHORD KEYS: RHYTHM
     app_say(t, val);
 }
 
+static void tap_tempo(uint32_t now)   /* TAP (GLO): the tempo from the last taps */
+{
+    if (ui.tap_n && now - ui.tap[(ui.tap_n - 1u) % 4u] > 2000u)
+        ui.tap_n = 0;
+    ui.tap[ui.tap_n % 4u] = now;
+    ui.tap_n++;
+    if (ui.tap_n >= 2u) {
+        uint32_t n = ui.tap_n < 4u ? ui.tap_n : 4u, first = ui.tap[(ui.tap_n - n) % 4u];
+        uint32_t avg = (now - first) / (n - 1u);
+        if (avg) {
+            char b[8];
+            set.bpm = (uint8_t)clamp((int32_t)((60000u + avg / 2u) / avg), 40, 240);
+            tempo = set.bpm;
+            set_dirty = 1;
+            num_text(set.bpm, b, 0);
+            app_say("TAP", b);
+        }
+    } else
+        app_say("TAP", "KEEP TAPPING");
+}
 static void input(void)
 {
     uint32_t keys, btn = plat_buttons(), i, now = plat_ms();
@@ -2182,7 +2204,7 @@ static void input(void)
         } else if (!(keys & bit) && (ui.keys & bit))
             notes_off(k);
     }
-    /* the C pads: BASS, NO BASS, NO ROOT, TAP */
+    /* the C pads: BASS, NO BASS, NO ROOT, INVERSIONS */
     for (i = 0; i < 4u; i++) {
         uint32_t bit = 1u << BK[7u + i];
         if ((keys & bit) && !(ui.keys & bit)) {
@@ -2200,24 +2222,29 @@ static void input(void)
                     }
                 set_dirty = 1;
                 edit_say("BASS", BM_NAME[i]);
-            } else {                     /* TAP: the tempo from the last taps */
-                if (ui.tap_n && now - ui.tap[(ui.tap_n - 1u) % 4u] > 2000u)
-                    ui.tap_n = 0;
-                ui.tap[ui.tap_n % 4u] = now;
-                ui.tap_n++;
-                if (ui.tap_n >= 2u) {
-                    uint32_t n = ui.tap_n < 4u ? ui.tap_n : 4u, first = ui.tap[(ui.tap_n - n) % 4u];
-                    uint32_t avg = (now - first) / (n - 1u);
-                    if (avg) {
-                        char b[8];
-                        set.bpm = (uint8_t)clamp((int32_t)((60000u + avg / 2u) / avg), 40, 240);
-                        tempo = set.bpm;
-                        set_dirty = 1;
-                        num_text(set.bpm, b, 0);
-                        app_say("TAP", b);
-                    }
-                } else
-                    app_say("TAP", "KEEP TAPPING");
+            } else {                     /* INVERSIONS: a step up, 0 to 3 and round; the keys held, else the group */
+                uint32_t m = held_pads(), j, r = 0;
+                int32_t v;
+                char t[8];
+                if (!m)
+                    m = ui.grp == G_NOTE ? grp_pads(G_CHORD) | grp_pads(G_PROG) : grp_pads(ui.grp);
+                while (r < NPADS && !(m >> r & 1u))
+                    r++;
+                if (r < NPADS) {
+                    v = pfx[r].inv;
+                    v = v >= 3 || v < 0 ? 0 : v + 1;
+                    undo_snap();
+                    for (j = 0; j < NPADS; j++)
+                        if (m >> j & 1u) {
+                            pfx[j].inv = (int8_t)v;
+                            if (pads[j].type == PAD_PROG)
+                                pad_make(j);
+                        }
+                    set_dirty = 1;
+                    num_text(v, t, v != 0);
+                    edit_say("INVERSION", t);
+                }
+                ui.inv_at = now ? now : 1u;
             }
             coach_event(CE_CPAD);
             ui.redraw = 1;
@@ -2894,12 +2921,23 @@ buttons:
         if (es || k1 || k2 || k3 || k4 || ek || ea)
             ui.redraw = 1;
     }
-    if ((btn & 1u << B_GLO) && !(ui.btn & 1u << B_GLO) && ui.coach != CS_CHOOSE) {   /* GLO: STOP ALL */
-        all_notes_off();
-        loop_send(LC_STOP);
-        ui.l_arm = 0;
-        app_say("STOP ALL", "EVERYTHING OFF");
-        ui.redraw = 1;
+    if (ui.coach != CS_CHOOSE) {         /* GLO: a tap, TAP tempo; held 0.8 s, STOP ALL */
+        if (btn & 1u << B_GLO) {
+            if (!ui.glo_at) {
+                ui.glo_at = now ? now : 1u;
+                tap_tempo(now);
+                ui.redraw = 1;
+            } else if (ui.glo_at != 0xFFFFFFFFu && now - ui.glo_at >= 800u) {
+                ui.glo_at = 0xFFFFFFFFu;
+                ui.tap_n = 0;
+                all_notes_off();
+                loop_send(LC_STOP);
+                ui.l_arm = 0;
+                app_say("STOP ALL", "EVERYTHING OFF");
+                ui.redraw = 1;
+            }
+        } else
+            ui.glo_at = 0;
     }
     {                                    /* FX: a tap, SOUND; held 0.8 s, SETUP; SHIFT + FX, COACH */
         if (btn & 1u << B_FX) {
@@ -3012,14 +3050,16 @@ static void lights(void)
     }
     for (i = 0; i < 4u; i++) {
         uint32_t bit = 1u << BK[7u + i];
-        int on = i < 3u ? cur_bm() == i : (int)((now * (uint32_t)tempo / 60u) % 1000u < 120u);   /* TAP: the beat */
-        if (on || (ui.keys & bit) || (ui.coach == CS_CPADS && blink))
+        int sel = i < 3u ? cur_bm() == i : ui.inv_at && now - ui.inv_at < 300u;   /* the bass mode chosen; INVERSIONS a moment */
+        if ((ui.coach == CS_CPADS && blink) || (ui.keys & bit) || !sel)
             bright |= bit;
         else
             dim |= bit;
     }
     if (set_dirty)
         btn |= 1u << B_SAVE;
+    if ((now * (uint32_t)tempo / 60u) % 1000u < 120u)   /* GLO: TAP, blinking the beat */
+        btn |= 1u << B_GLO;
     if ((lp_rec && (lp_run == LR_PLAY || fast)) || (ui.l_arm && blink))   /* REC: recording, the intro, armed */
         btn |= 1u << B_REC;
     if (lp_run != LR_STOP)
@@ -3256,18 +3296,24 @@ static int32_t lane_key(uint32_t type, int prog)   /* the key of that type sound
             return (int32_t)i;
     return -1;
 }
+static const uint16_t GHOST_W = RGB(0xB4, 0xD2, 0xE4), GHOST_B = RGB(0x55, 0x6E, 0x88);   /* chords, progs, faint */
 static void draw_lane(int32_t oy, uint32_t n)
 {
     static const uint8_t WPC[7] = {0, 2, 4, 5, 7, 9, 11}, BPC[5] = {1, 3, 6, 8, 10}, BAT[5] = {0, 1, 3, 4, 5};
     static const char *const NM[3] = {"NOTES", "CHORDS", "PROGS"};
     const uint16_t col = n == 0u ? FIRE_C : n == 1u ? WATER_C : AIR_C;
     const int32_t y = 29 + (int32_t)n * 54 - oy, ky = y + 16, kw = 32, kh = n == 2u ? 31 : 35, bw = 18, bh = kh * 3 / 5;
-    uint32_t lit = 0, i;
+    uint32_t lit = 0, ghost = 0, dot = 0, i;
     char left[40], right[24];
     int32_t key = -1, x;
     for (i = 0; i < 12u; i++) {
         uint32_t on = n == 0u ? snd_pc[CH_BPADS][i] + snd_pc[CH_KEYS][i] : snd_pc[n == 1u ? CH_PADS1 : CH_PADS2][i];
         lit |= (on ? 1u : 0u) << i;
+        if (n == 0u) {                   /* NOTES: the chords and progressions faint under yours; a dot where two share */
+            uint32_t c = snd_pc[CH_PADS1][i] != 0, q = snd_pc[CH_PADS2][i] != 0;
+            ghost |= (c || q ? 1u : 0u) << i;
+            dot |= ((on != 0) + c + q >= 2u ? 1u : 0u) << i;
+        }
     }
     left[0] = 0;
     grp_snd_name(n == 0u ? CH_BPADS : n == 1u ? CH_PADS1 : CH_PADS2, right);
@@ -3299,12 +3345,18 @@ static void draw_lane(int32_t oy, uint32_t n)
     x = cv_text(6, y + 1, &FONT_XS, NM[n], col);
     cv_text(x + 6, y + 1, &FONT_XS, left, C_WHITE);
     cv_text(234 - text_w(&FONT_XS, right), y + 1, &FONT_XS, right, LAB_LABEL);
-    for (i = 0; i < 7u; i++)
-        cv_rect(8 + (int32_t)i * kw, ky, kw - 2, kh, (lit >> WPC[i] & 1u) ? col : C_WHITE);
+    for (i = 0; i < 7u; i++) {
+        int32_t wx = 8 + (int32_t)i * kw;
+        cv_rect(wx, ky, kw - 2, kh, (lit >> WPC[i] & 1u) ? col : (ghost >> WPC[i] & 1u) ? GHOST_W : C_WHITE);
+        if (dot >> WPC[i] & 1u)
+            cv_rect(wx + (kw - 2) / 2 - 3, ky + kh - 8, 6, 5, ES_INK);
+    }
     for (i = 0; i < 5u; i++) {
         int32_t bx = 8 + (int32_t)(BAT[i] + 1u) * kw - bw / 2 - 1;
         cv_rect(bx - 1, ky, bw + 2, bh + 1, ES_INK);
-        cv_rect(bx, ky, bw, bh, (lit >> BPC[i] & 1u) ? col : ES_INK);
+        cv_rect(bx, ky, bw, bh, (lit >> BPC[i] & 1u) ? col : (ghost >> BPC[i] & 1u) ? GHOST_B : ES_INK);
+        if (dot >> BPC[i] & 1u)
+            cv_rect(bx + bw / 2 - 3, ky + bh - 8, 6, 5, C_WHITE);
     }
     if (n == 2u) {                       /* how far the progression has got */
         float f = key >= 0 ? pl[key].pos / (float)pwin_len((uint32_t)key) : 0.0f;
