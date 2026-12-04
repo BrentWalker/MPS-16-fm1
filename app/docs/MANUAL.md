@@ -53,10 +53,10 @@ the step, it moves on by itself:
 ## 3. The keys
 
 - **CHORD KEYS**: white keys 1 to 8, your key's chords (1 to 7, then the first one an octave up).
-- **PROGRESSION KEYS**: white keys 9 to 16, progressions of four bars each. A tap plays it once, START to END, even if you let go; tapping again restarts it. Holding GLO stops it. The LOOP recorder does the looping.
+- **PROGRESSION KEYS**: white keys 9 to 16, progressions of 1 to 4 bars, some bars with two chords. A tap plays it once, START to END, even if you let go; tapping again restarts it. Holding GLO stops it. The LOOP recorder does the looping.
   One progression plays at a time: start another and the first stops.
 - **NOTE KEYS**: the first 7 black keys. The notes of your key, from the root up, sounding while you hold them.
-- **C pads**: the last 4 black keys. **BASS**, **NO BASS**, **NO ROOT** and **INVERSIONS**. All four are lit full; the bass mode in use is dim, and INVERSIONS dims for a moment when you press it.
+- **C pads**: the last 4 black keys. **BASS**, **NO BASS**, **NO ROOT** and **SHUFFLE**. All four are lit full; the bass mode in use is dim, and SHUFFLE dims for a moment when you press it.
 
 The note keys' lights show the chord you played last, so you always know what to play along:
 
@@ -75,8 +75,11 @@ each chord's bottom note and the bass line. NO ROOT drops the root too, as long 
 it goes to the group you played last (all the chord keys, or all the progression keys); **hold a key** while you tap
 it and it goes to that key alone.
 
-**INVERSIONS**: each press steps the inversion up, 0, 1, 2, 3, then back to 0. Like the others it goes to the group
-you played last, or hold a key for that key alone. Home's K4 does the same in finer steps.
+**SHUFFLE**: new progressions on all 8 progression keys, each starting on a different chord, so even the first bar
+sounds different key to key. Most come from the library of 43 (pop, soul, gospel, jazz and minor moves), turned to
+start where they need to; now and then SEED writes one of its own from the usual chord moves, ending on a chord that
+leads back to the start. Hold a progression key and press SHUFFLE to change that key alone. Don't like them? SHIFT +
+ARP (UNDO) brings the last set back; SAVE keeps the ones you like. A LOCKed or recorded key stays as it is.
 
 **TAP** is on **GLO**: tap it on the beat a few times and the BPM follows. GLO blinks on the beat. Hold GLO for
 STOP ALL. MIDI clock coming in sets the BPM too.
@@ -127,7 +130,7 @@ group.**
 | K1 | PLAY TYPE: CHORD, STRUM, ARP, SEQUENCE (ARP steps its details) |
 | K2 | SPEED, 50% to 200% (tempo is TAP) |
 | K3 | HUMANIZE |
-| K4 | INVERSION: chord keys invert, progression keys have each bar's chord voiced up or down |
+| K4 | INVERSION, -3 to +3. Each step moves the chord's lowest note up an octave and keeps the chord in the same range. With BASS on, a bass note follows the new lowest note (the third under the first inversion, the fifth under the second), on chord keys and progression keys. The CHORDS and PROGS keyboards show the lowest note darker |
 | SELECT | Every group's sound, or MIDI 1 to 4 |
 | PRESET | Every key's START line, by the same share of each sequence |
 | ALGO | Every key's END line, the same way |
@@ -291,7 +294,7 @@ MIDI goes out over **USB** and **Bluetooth** (the FM-1's TRS jack is MIDI in onl
 | Chord keys (white 1 to 8) | Chords. In LIB, take the pick. In REC, pick the key |
 | Progression keys (white 9 to 16) | Progressions, one at a time. A tap plays START to END once |
 | Note keys (black 1 to 7) | The notes of the key, lit by the chord you played |
-| C pads (last 4 black keys) | BASS, NO BASS, NO ROOT, INVERSIONS (the group, or the key held) |
+| C pads (last 4 black keys) | BASS, NO BASS, NO ROOT (the group, or the key held), SHUFFLE (the progression keys, or the one held) |
 | HOME | Home. Held: SHIFT. In COACH: skip |
 | EDIT | Pad edit: the window, PRESET START, ALGO END. HOME + EDIT: LOCK |
 | SEL | LIB |

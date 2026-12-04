@@ -2,7 +2,7 @@
  * Copyright (C) 2026 BeatSmith Media (BeatSmith). Licence of this file: to be chosen (see README).
  *
  * As MPS-16 ver WEB's SEED. CHORD KEYS (white 1-8), PROGRESSION KEYS (white 9-16), NOTE KEYS (black 1-7), the C pads
- * (BASS, NO BASS, NO ROOT, INVERSIONS). A change goes to the group played last; hold a key: that key (SELECT, PRESET, ALGO:
+ * (BASS, NO BASS, NO ROOT, SHUFFLE). A change goes to the group played last; hold a key: that key (SELECT, PRESET, ALGO:
  * its group: sound or MIDI 1-4, the window's START, END). The buttons as they're named: HOME (held: SHIFT), EDIT your
  * pad edit, the window (SHIFT: LOCK); SEQ your notes, scale, root, type; SEL the library; ARP the rhythm (SHIFT: UNDO); ENV the
  * notes' shape; LFO the groove; FX SOUND (held: SETUP; SHIFT: COACH); SAVE (held: LOAD); PLAY and REC the looper;
@@ -107,10 +107,17 @@ static const uint16_t RH_PAT[5] = {0, 0x1041u, 0x4444u, 0x4949u, 0x1489u};   /* 
 #define RH_ARP(r) ((r) >= RH_ARPUP)
 static const char *const BM_NAME[BM_N] = {"BASS", "NO BASS", "NO ROOT"};
 static const char *const CO_NAME[CO_N] = {"OFF", "FIRST TIME", "EVERY START"};
-/* ten four-bar progressions, as scale degrees: pads 9-16 are the first eight */
-#define NPROGS 10u
-static const uint8_t PROGS[NPROGS][4] = {{0, 4, 5, 3}, {1, 4, 0, 0}, {0, 5, 3, 4}, {5, 3, 0, 4}, {0, 3, 4, 3},
-                                         {0, 5, 2, 6}, {0, 3, 4, 0}, {0, 6, 5, 6}, {3, 4, 2, 5}, {0, 2, 3, 4}};
+/* the progressions, as scale degrees: a digit a bar, "." after it half a bar, "+" two bars; 1 to 4 bars. The first
+ * ten are the kit's (pads 9-16 the first eight), the rest for LIB and SHUFFLE */
+static const char *const LIBP[] = {
+    "1564", "2511", "1645", "6415", "1454", "1637", "1451", "1767", "4536", "1345",
+    "1.4.", "2.5.", "6.4.", "4.5.", "1.5.", "6.5.", "4.1.",
+    "1.5.6.4.", "16", "64", "45", "2.5.1.6.", "4.1.5.6.", "6.4.1.5.", "1+4+", "6+4+", "4+5+",
+    "2.5.1+", "4.5.6+", "6.4.1+", "1.6.2.5.1+", "4.5.1+",
+    "1625", "6251", "1436", "4156", "6451", "1465", "2536", "3625", "1.6.4.5.1.6.4.5.", "4.3.2.1.4.3.2.5.",
+    "6.5.4.5.6.5.4.3."};
+#define NLIBP (sizeof LIBP / sizeof LIBP[0])
+#define MAXE 8u                          /* a progression's chords */
 
 #define PPQ 96u                          /* phrase time: 96ths of a beat */
 
@@ -261,7 +268,7 @@ typedef struct {
     char title[16];
 } pad_t;
 /* where a pad came from: rebuilt from this when the key, type or bass mode changes (LOCK: never) */
-enum { SRC_KIT, SRC_LIBC, SRC_LIBP, SRC_REC, SRC_EMPTY };
+enum { SRC_KIT, SRC_LIBC, SRC_LIBP, SRC_REC, SRC_EMPTY, SRC_GEN };   /* GEN: SHUFFLE's own (a: start, seed) */
 typedef struct {
     uint8_t src, a, t, lock;             /* a: the degree (a chord) or the progression; t: the chord type */
 } desc_t;
@@ -502,26 +509,173 @@ static void chord_label(uint32_t d, uint32_t t, char *o)   /* "Am7" */
     text_cat(o, tmp.qual);
 }
 
-/* progression r into slot dst: four bars, a chord a bar, played by its RHYTHM, the bass line by its bass mode */
-static void prog_into(uint32_t dst, uint32_t r, uint32_t type, uint32_t plays)
+/* a progression's chords: degrees d, lengths h in half bars */
+static uint32_t seq_parse(const char *t, uint8_t *d, uint8_t *h)
+{
+    uint32_t n = 0;
+    for (; *t && n < MAXE; t++)
+        if (*t >= '1' && *t <= '7') {
+            d[n] = (uint8_t)(*t - '1');
+            h[n] = 2;
+            if (t[1] == '.' || t[1] == '+')
+                h[n] = *++t == '.' ? 1u : 4u;
+            n++;
+        }
+    return n;
+}
+static uint32_t gen_rnd(uint32_t *r)
+{
+    *r = *r * 1664525u + 1013904223u;
+    return *r >> 16;
+}
+/* SHUFFLE's own: from start a & 7, by the usual moves (V to I or vi, ii to V, IV to V or I ...), 1 to 4 bars, some
+ * bars two chords, the last chord one that leads home */
+static const uint8_t NEXT[7][4] = {{3, 4, 5, 1}, {4, 6, 3, 4}, {5, 3, 5, 3}, {4, 0, 1, 4}, {0, 5, 3, 0}, {3, 1, 4, 3}, {0, 2, 0, 5}};
+static uint32_t gen_seq(uint32_t a, uint8_t *d, uint8_t *h)
+{
+    uint32_t r = (a + 1u) * 2654435761u, bars, b, n = 0, cur = (a & 7u) % 7u, st = cur, k;
+    gen_rnd(&r);
+    bars = 1u + gen_rnd(&r) % 4u;
+    for (b = 0; b < bars; b++) {
+        uint32_t two = bars == 1u || gen_rnd(&r) % 3u == 0u, c;
+        for (c = 0; c < (two ? 2u : 1u); c++) {
+            d[n] = (uint8_t)cur;
+            h[n++] = two ? 1u : 2u;
+            cur = NEXT[cur][gen_rnd(&r) % 4u];
+            if (cur == d[n - 1u])
+                cur = NEXT[cur][0];
+        }
+    }
+    if (n >= 2u) {                       /* the last chord: one that goes back to the first */
+        for (k = 0; k < 4u && NEXT[d[n - 1u]][k] != st; k++)
+            ;
+        if (k == 4u) {
+            uint32_t x;
+            for (x = 0; x < 7u; x++)
+                if (x != d[n - 2u] && x != st && (NEXT[x][0] == st || NEXT[x][1] == st || NEXT[x][2] == st)) {
+                    d[n - 1u] = (uint8_t)x;
+                    break;
+                }
+        }
+    }
+    return n;
+}
+/* key i's progression, from its source: the kit's, LIB's (a: the progression, a >> 6 its turn: started that many
+ * chords in), SHUFFLE's own */
+static uint32_t lib_seq(uint32_t a, uint8_t *d, uint8_t *h)
+{
+    uint8_t d0[MAXE], h0[MAXE];
+    uint32_t n = seq_parse(LIBP[(a & 63u) % NLIBP], d0, h0), k, r = n ? (a >> 6) % n : 0u;
+    for (k = 0; k < n; k++) {
+        d[k] = d0[(k + r) % n];
+        h[k] = h0[(k + r) % n];
+    }
+    return n;
+}
+static uint8_t preview_lib;             /* LIB: the progression heard */
+static uint32_t prog_seq(uint32_t i, uint8_t *d, uint8_t *h)
+{
+    const desc_t *x = &desc[i % NPADS];
+    if (i >= NPADS)
+        return lib_seq(preview_lib, d, h);
+    if (x->src == SRC_GEN)
+        return gen_seq(x->a, d, h);
+    return lib_seq(x->src == SRC_KIT ? i - 8u : x->a, d, h);
+}
+static void seq_title(const uint8_t *d, uint32_t n, char *t, uint32_t max)
+{
+    uint32_t k;
+    char rn[6];
+    uint8_t dim;
+    t[0] = 0;
+    for (k = 0; k < n; k++) {
+        roman_of(d[k], rn, &dim);
+        if (k)
+            text_cat_n(t, " ", max);
+        text_cat_n(t, rn, max);
+    }
+}
+/* an inversion that stays put: up a step, the lowest note an octave up; then all of it an octave down if that's
+ * nearer where it started. Returns the chord's lowest pitch class */
+static void invert_inplace(int32_t *v, uint32_t n, int32_t inv)
+{
+    uint32_t k, q;
+    float m0 = 0.0f, m1 = 0.0f;
+    if (n < 2u || !inv)
+        return;
+    for (k = 0; k < n; k++)
+        m0 += (float)v[k];
+    while (inv) {
+        uint32_t x = 0;
+        for (k = 1; k < n; k++)
+            if (inv > 0 ? v[k] < v[x] : v[k] > v[x])
+                x = k;
+        v[x] += inv > 0 ? 12 : -12;
+        inv += inv > 0 ? -1 : 1;
+    }
+    for (k = 1; k < n; k++) {            /* low to high again (STRUM goes up) */
+        int32_t y = v[k];
+        q = k;
+        while (q > 0 && v[q - 1u] > y) {
+            v[q] = v[q - 1u];
+            q--;
+        }
+        v[q] = y;
+    }
+    for (k = 0; k < n; k++)
+        m1 += (float)v[k];
+    {
+        float up = fm_fabsf(m1 - m0), dn = fm_fabsf(m1 - 12.0f * (float)n - m0), hi = fm_fabsf(m1 + 12.0f * (float)n - m0);
+        int32_t sh = dn < up && dn <= hi ? -12 : hi < up ? 12 : 0;
+        for (k = 0; k < n; k++)
+            v[k] += sh;
+    }
+}
+static int32_t bass_follow(int32_t bass, int32_t low)   /* the bass moved to the chord's lowest note, nearest */
+{
+    int32_t d = ((low % 12) - (bass % 12) + 12) % 12;
+    return bass + (d > 6 ? d - 12 : d);
+}
+
+/* a chord key's notes for its inversion: kept where they were, and with BASS on a bass note an octave under the new
+ * lowest one (the third under the first inversion, the fifth under the second). v has room for one more */
+static uint32_t chord_voice(int32_t *v, uint32_t n, int32_t inv, int bass)
+{
+    uint32_t k;
+    if (!inv || n < 2u)
+        return n;
+    invert_inplace(v, n, inv);
+    if (bass && n < MAXN) {
+        for (k = n; k > 0; k--)
+            v[k] = v[k - 1u];
+        v[0] = v[1] - 12;
+        n++;
+    }
+    return n;
+}
+/* a progression into slot dst: its chords, each held its length, played by its RHYTHM, the bass line by its bass
+ * mode; an inversion keeps each chord where it was and the bass follows its lowest note */
+static void prog_into(uint32_t dst, uint32_t type, uint32_t plays)
 {
     pad_t *p = &pads[dst];
-    const uint8_t *seq = PROGS[r % NPROGS];
-    uint32_t t = type == 2u ? 1u : type, bar, bl = PPQ * 4u, n, k, bm = pfx[dst].bm % BM_N;
+    uint8_t sd[MAXE], sh[MAXE];
+    uint32_t ne = prog_seq(dst, sd, sh), t = type == 2u ? 1u : type, e, o = 0, n, k, bm = pfx[dst].bm % BM_N, hb = 0;
+    int32_t inv = dst < NPADS ? pfx[dst].inv : 0;
     float prev = (float)base_note() + 5.0f;
     int32_t v[6];
     __builtin_memset(p, 0, sizeof *p);
     p->type = PAD_PROG;
-    p->bars = 4;
     p->bm = (uint8_t)bm;
-    p->len = (uint16_t)(4u * bl);
-    p->deg = seq[0];
-    for (bar = 0; bar < 4u; bar++) {
-        uint32_t o = bar * bl, d = seq[bar], rp = deg_pc((int32_t)d);
+    for (e = 0; e < ne; e++)
+        hb += sh[e];
+    p->bars = (uint8_t)((hb + 1u) / 2u);
+    p->len = (uint16_t)(hb * PPQ * 2u);
+    p->deg = ne ? sd[0] : 0u;
+    for (e = 0; e < ne; e++) {
+        uint32_t d = sd[e], rp = deg_pc((int32_t)d), span = sh[e] * PPQ * 2u, j, x;
         int32_t bass = deg_pitch((int32_t)d) - 12;
-        char rn[6];
-        uint8_t dim;
-        p->bar_deg[bar] = (uint8_t)d;
+        if (o % (PPQ * 4u) == 0u && o / (PPQ * 4u) < 4u)
+            p->bar_deg[o / (PPQ * 4u)] = (uint8_t)d;
         n = chord_of(d, t, v);
         if (bm == BM_NOROOT)
             n = chord_bm(v, n, rp, BM_NOROOT);
@@ -530,75 +684,50 @@ static void prog_into(uint32_t dst, uint32_t r, uint32_t type, uint32_t plays)
         for (k = 0; k < n; k++)
             prev += (float)v[k];
         prev /= (float)n;
-        {                                /* INVERSION: each bar's chord voiced up or down, the line kept */
-            int32_t inv = dst < NPADS ? pfx[dst].inv : 0;
-            while (inv > 0 && n > 1u) {
-                uint32_t lo_k = 0;
-                for (k = 1; k < n; k++)
-                    if (v[k] < v[lo_k])
-                        lo_k = k;
-                v[lo_k] += 12;
-                inv--;
-            }
-            while (inv < 0 && n > 1u) {
-                uint32_t hi_k = 0;
-                for (k = 1; k < n; k++)
-                    if (v[k] > v[hi_k])
-                        hi_k = k;
-                v[hi_k] -= 12;
-                inv++;
-            }
-            for (k = 1; k < n; k++) {    /* low to high again (STRUM goes up) */
-                int32_t x = v[k];
-                uint32_t q = k;
-                while (q > 0 && v[q - 1u] > x) {
-                    v[q] = v[q - 1u];
-                    q--;
-                }
-                v[q] = x;
-            }
+        if (inv && n > 1u) {
+            invert_inplace(v, n, inv);
+            bass = bass_follow(bass, v[0]);
+            while (bass >= v[0])
+                bass -= 12;
         }
         if (plays >= RH_STABS && plays <= RH_SYNC) {   /* a rhythm in 16ths; the bass on 1 and 3 */
-            uint32_t pat = RH_PAT[plays], j, j2;
-            for (j = 0; j < 16u; j++)
-                if (pat >> j & 1u) {
-                    uint32_t gap;
-                    for (j2 = j + 1u; j2 < 16u && !(pat >> j2 & 1u); j2++)
+            uint32_t pat = RH_PAT[plays], s16 = span / 24u;
+            for (j = 0; j < s16; j++)
+                if (pat >> ((o / 24u + j) % 16u) & 1u) {
+                    uint32_t j2, gap;
+                    for (j2 = j + 1u; j2 < s16 && !(pat >> ((o / 24u + j2) % 16u) & 1u); j2++)
                         ;
                     gap = (j2 - j) * 24u;
                     for (k = 0; k < n; k++)
-                        ph_note(dst, v[k], o + j * 24u, gap > 48u ? 60u : gap * 3u / 4u, j % 4u ? 88 : 108);
+                        ph_note(dst, v[k], o + j * 24u, gap > 48u ? 60u : gap * 3u / 4u, (o / 24u + j) % 4u ? 88 : 108);
                 }
-            if (bm == BM_BASS) {
-                ph_note(dst, bass, o, 58, 112);
-                ph_note(dst, bass, o + 192u, 72, 100);
-            }
+            if (bm == BM_BASS)
+                for (x = 0; x < span; x += 192u)
+                    ph_note(dst, bass, o + x, x ? 72u : 58u, x ? 100 : 112);
         } else if (RH_ARP(plays)) {      /* arp 8ths by its direction, the bass held */
-            uint32_t j, dir = plays - RH_ARPUP;
-            int32_t e[8];
+            uint32_t dir = plays - RH_ARPUP;
+            int32_t ea[8];
             for (j = 0; j < 8u; j++)
-                e[j] = v[j % n] + (j >= n ? 12 : 0);
-            for (j = 0; j < 8u; j++) {
-                uint32_t q = dir == AR_DOWN ? 7u - j : dir == AR_UPDOWN ? (j <= 4u ? j : 8u - j)
-                           : dir == AR_RANDOM ? arp_pick(AR_RANDOM, j, 8u) : j;
-                ph_note(dst, e[q], o + j * 48u, 43, j % 2u ? 82 : 100);
+                ea[j] = v[j % n] + (j >= n ? 12 : 0);
+            for (j = 0; j * 48u < span; j++) {
+                uint32_t jj = j % 8u, q = dir == AR_DOWN ? 7u - jj : dir == AR_UPDOWN ? (jj <= 4u ? jj : 8u - jj)
+                                        : dir == AR_RANDOM ? arp_pick(AR_RANDOM, j, 8u) : jj;
+                ph_note(dst, ea[q], o + j * 48u, 43, j % 2u ? 82 : 100);
             }
             if (bm == BM_BASS)
-                ph_note(dst, bass, o, bl - 10u, 100);
-        } else {                         /* held a bar, STRUM its time apart, low to high */
+                ph_note(dst, bass, o, span - 10u, 100);
+        } else {                         /* held its length, STRUM its time apart, low to high */
             uint32_t ms = strum_ms(&pfx[dst]), gap = (uint32_t)((float)ms * (float)tempo * 96.0f / 60000.0f + 0.5f);
             for (k = 0; k < n; k++) {
                 uint32_t sk = k * gap > 96u ? 96u : k * gap;
-                ph_note(dst, v[k], o + sk, bl - 10u - sk, 96);
+                ph_note(dst, v[k], o + sk, span - 10u - sk, 96);
             }
             if (bm == BM_BASS)
-                ph_note(dst, bass, o, bl - 10u, 104);
+                ph_note(dst, bass, o, span - 10u, 104);
         }
-        roman_of(d, rn, &dim);
-        if (bar)
-            text_cat_n(p->title, " ", sizeof p->title);
-        text_cat_n(p->title, rn, sizeof p->title);
+        o += span;
     }
+    seq_title(sd, ne, p->title, sizeof p->title);
 }
 
 /* pad i made again from where it came from (a LOCKed or recorded pad stays as it is) */
@@ -610,11 +739,11 @@ static void pad_make(uint32_t i)
     if (d->src == SRC_EMPTY)
         __builtin_memset(&pads[i], 0, sizeof pads[i]);
     else if (d->src == SRC_KIT)
-        i < 8u ? chord_into(&pads[i], i, set.type, pfx[i].bm) : prog_into(i, i - 8u, set.type, pfx[i].plays);
+        i < 8u ? chord_into(&pads[i], i, set.type, pfx[i].bm) : prog_into(i, set.type, pfx[i].plays);
     else if (d->src == SRC_LIBC)
         chord_into(&pads[i], d->a, d->t, pfx[i].bm);
     else
-        prog_into(i, d->a, d->t, pfx[i].plays);
+        prog_into(i, d->t, pfx[i].plays);
 }
 static void kit_build(void)
 {
@@ -754,9 +883,17 @@ static void loop_rec(uint32_t on, uint32_t ch, uint32_t p, uint32_t v);
 /* what each group is sounding, by note name (any octave), for home's three keyboards */
 static volatile uint8_t snd_pc[NGRP][12];
 static volatile uint32_t snd_ver;
+static volatile uint8_t snd_nt[2][128];  /* chords' and progressions' notes, by pitch: the lowest, their bass */
 static void snd_mark(uint32_t on, uint32_t g, uint32_t m)
 {
     volatile uint8_t *c = &snd_pc[g % NGRP][m % 12u];
+    if (g % NGRP < 2u) {
+        volatile uint8_t *x = &snd_nt[g % NGRP][m & 127u];
+        if (on)
+            *x = (uint8_t)(*x < 255u ? *x + 1u : 255u);
+        else if (*x)
+            *x = (uint8_t)(*x - 1u);
+    }
     if (on)
         *c = (uint8_t)(*c < 255u ? *c + 1u : 255u);
     else if (*c)
@@ -1527,23 +1664,9 @@ static void pad_start(uint32_t i, uint32_t vel)
     if (p->type == PAD_CHORD) {
         int32_t v[MAXC];
         uint32_t k, n = p->n < MAXC ? p->n : MAXC;
-        int32_t inv = f->inv;
         for (k = 0; k < n; k++)
             v[k] = p->note[k];
-        while (inv > 0 && n > 1u) {      /* up: the bottom note an octave up */
-            int32_t lo = v[0] + 12;
-            for (k = 0; k + 1u < n; k++)
-                v[k] = v[k + 1u];
-            v[n - 1u] = lo;
-            inv--;
-        }
-        while (inv < 0 && n > 1u) {      /* down: the top note an octave down */
-            int32_t hi = v[n - 1u] - 12;
-            for (k = n - 1u; k > 0; k--)
-                v[k] = v[k - 1u];
-            v[0] = hi;
-            inv++;
-        }
+        n = chord_voice(v, n, f->inv, p->bm == BM_BASS);
         for (k = 0; k < n; k++) {
             cbuf[i][k] = (uint8_t)clamp(v[k] + 12 * f->oct, 0, 127);
         }
@@ -1579,7 +1702,7 @@ static struct {
     uint8_t peek, peek_pg;               /* the screen (+1) and page to go back to when the held key is let go */                    /* LOAD: the loop to load once its player stopped */
     uint32_t tap[4];                     /* TAP: the last taps */
     uint32_t glo_at;                     /* GLO went down then (0 up, all ones: held, STOP ALL done) */
-    uint32_t inv_at;                     /* INVERSIONS pressed then: its light dims a moment */
+    uint32_t inv_at;                     /* SHUFFLE pressed then: its light dims a moment */
     uint8_t tap_n;
     uint8_t lib_t, lib_sel;              /* LIB: the type shown (NCTYPES: the progressions), the pick */
     uint8_t grp;                         /* the group played last: G_* */
@@ -1721,7 +1844,7 @@ static int session_load(void)
     if (gn < 0)
         gn = 0;
     for (i = 0; i < NPADS; i++)
-        if (SS.d[i].src > SRC_EMPTY || SS.d[i].t >= NCTYPES || SS.f[i].plays >= PL_N || SS.f[i].speed > 6u ||
+        if (SS.d[i].src > SRC_GEN || SS.d[i].t >= NCTYPES || SS.f[i].plays >= PL_N || SS.f[i].speed > 6u ||
             SS.f[i].bm >= BM_N || SS.f[i].strum > 40u || SS.f[i].swing > 75u)
             return -1;
     for (i = 0; i < NPADS; i++) {
@@ -1849,10 +1972,18 @@ static cur_t cur_chord(void)
         if (c.bass == c.root && c.bass_on)
             c.root_on = 1;
     } else if (p->type == PAD_PROG && p->bars) {
-        uint32_t bar = pl[ui.pad].on ? (uint32_t)(pl[ui.pad].pos / (float)(PPQ * 4u)) : 0u, d, k, n;
+        uint32_t at = pl[ui.pad].on ? (uint32_t)(pl[ui.pad].pos / (float)(PPQ * 2u)) : 0u, d, k, n, e, ne;
         int32_t v[6];
-        uint32_t t = desc[ui.pad].src == SRC_LIBP ? desc[ui.pad].t : set.type;
-        d = p->bar_deg[bar < p->bars ? bar : 0u];
+        uint32_t t = desc[ui.pad].src == SRC_LIBP || desc[ui.pad].src == SRC_GEN ? desc[ui.pad].t : set.type;
+        uint8_t sd[MAXE], sh[MAXE];
+        d = p->bar_deg[0];
+        if (desc[ui.pad].src != SRC_REC && (ne = prog_seq((uint32_t)ui.pad, sd, sh)) != 0u)   /* the chord at the playhead */
+            for (e = 0, d = sd[0]; e < ne; e++) {
+                d = sd[e];
+                if (at < sh[e])
+                    break;
+                at -= sh[e];
+            }
         n = chord_of(d, t == 2u ? 1u : t, v);
         c.ok = 1;
         c.root = c.bass = (uint8_t)deg_pc((int32_t)d);
@@ -1933,7 +2064,7 @@ static const char *coach_text(uint32_t s)
                                     "THE WHITE KEYS: 8 CHORDS, THEN 8 PROGRESSIONS. PLAY A FEW.",
                                     "THE BRIGHT BLACK KEY IS THE BASS OF YOUR CHORD. PLAY ALONG.",
                                     "TURN K1 TO CHANGE HOW THEY PLAY: CHORD, STRUM, ARP.",
-                                    "THE LAST 4 BLACK KEYS: BASS, NO BASS, NO ROOT, INVERT. TRY ONE.",
+                                    "THE LAST 4 BLACK KEYS: BASS, NO BASS, NO ROOT, SHUFFLE. TRY ONE.",
                                     "THAT'S SEED. HOME + FX ANY TIME FOR THESE STEPS."};
     return T[s % 9u];
 }
@@ -2102,6 +2233,59 @@ static void edit_say(const char *what, const char *val)   /* "CHORD KEYS: RHYTHM
     app_say(t, val);
 }
 
+/* SHUFFLE: the progression keys held, else all of them, new progressions, each starting on its own chord: mostly
+ * LIB's (turned to start there), now and then SHUFFLE's own. A LOCKed or recorded key stays */
+static int lib_pick(uint32_t want, uint32_t not_a, uint32_t *a)
+{
+    uint32_t i, r, seen = 0;
+    for (i = 0; i < NLIBP; i++)
+        for (r = 0; r < 4u; r++) {
+            uint8_t d[MAXE], h[MAXE];
+            uint32_t n = seq_parse(LIBP[i], d, h), x = i | r << 6;
+            if (r < n && d[r] == want && x != not_a && cs_rnd() % ++seen == 0u)
+                *a = x;
+        }
+    return seen != 0u;
+}
+static void prog_shuffle(void)
+{
+    uint32_t m = held_pads() & grp_pads(G_PROG), one = m != 0u, j, k = 0, deal[8];
+    char t[24];
+    if (!m)
+        m = grp_pads(G_PROG);
+    if (!m) {
+        app_say("SHUFFLE", "NO PROGRESSION KEYS");
+        return;
+    }
+    for (j = 0; j < 7u; j++)             /* the starts dealt out: every chord once, then one more */
+        deal[j] = j;
+    deal[7] = cs_rnd() % 7u;
+    for (j = 6; j > 0; j--) {
+        uint32_t q = cs_rnd() % (j + 1u), x = deal[j];
+        deal[j] = deal[q];
+        deal[q] = x;
+    }
+    undo_snap();
+    for (j = 0; j < NPADS; j++)
+        if ((m >> j & 1u) && desc[j].src != SRC_REC) {
+            uint32_t want = one ? (pads[j].deg + 1u + cs_rnd() % 6u) % 7u : deal[k++ % 8u], a = 0;
+            if (cs_rnd() % 4u != 0u && lib_pick(want, desc[j].src == SRC_LIBP ? desc[j].a : 255u, &a)) {
+                desc[j].src = SRC_LIBP;
+                desc[j].a = (uint8_t)a;
+            } else {
+                desc[j].src = SRC_GEN;
+                desc[j].a = (uint8_t)(want | (cs_rnd() % 32u) << 3);
+            }
+            desc[j].t = set.type;
+            pad_make(j);
+            str_set(t, pads[j].title, sizeof t);
+        }
+    set_dirty = 1;
+    if (one)
+        app_say("SHUFFLE", t);
+    else
+        app_say("SHUFFLE", "NEW PROGRESSIONS");
+}
 static void tap_tempo(uint32_t now)   /* TAP (GLO): the tempo from the last taps */
 {
     if (ui.tap_n && now - ui.tap[(ui.tap_n - 1u) % 4u] > 2000u)
@@ -2204,7 +2388,7 @@ static void input(void)
         } else if (!(keys & bit) && (ui.keys & bit))
             notes_off(k);
     }
-    /* the C pads: BASS, NO BASS, NO ROOT, INVERSIONS */
+    /* the C pads: BASS, NO BASS, NO ROOT, SHUFFLE */
     for (i = 0; i < 4u; i++) {
         uint32_t bit = 1u << BK[7u + i];
         if ((keys & bit) && !(ui.keys & bit)) {
@@ -2222,28 +2406,8 @@ static void input(void)
                     }
                 set_dirty = 1;
                 edit_say("BASS", BM_NAME[i]);
-            } else {                     /* INVERSIONS: a step up, 0 to 3 and round; the keys held, else the group */
-                uint32_t m = held_pads(), j, r = 0;
-                int32_t v;
-                char t[8];
-                if (!m)
-                    m = ui.grp == G_NOTE ? grp_pads(G_CHORD) | grp_pads(G_PROG) : grp_pads(ui.grp);
-                while (r < NPADS && !(m >> r & 1u))
-                    r++;
-                if (r < NPADS) {
-                    v = pfx[r].inv;
-                    v = v >= 3 || v < 0 ? 0 : v + 1;
-                    undo_snap();
-                    for (j = 0; j < NPADS; j++)
-                        if (m >> j & 1u) {
-                            pfx[j].inv = (int8_t)v;
-                            if (pads[j].type == PAD_PROG)
-                                pad_make(j);
-                        }
-                    set_dirty = 1;
-                    num_text(v, t, v != 0);
-                    edit_say("INVERSION", t);
-                }
+            } else {                     /* SHUFFLE: new progressions */
+                prog_shuffle();
                 ui.inv_at = now ? now : 1u;
             }
             coach_event(CE_CPAD);
@@ -2401,7 +2565,8 @@ buttons:
                 } else
                 {
                     pfx_default(&pfx[PREVIEW]);
-                    prog_into(PREVIEW, ui.lib_sel, set.type, set.plays);
+                    preview_lib = ui.lib_sel;
+                    prog_into(PREVIEW, set.type, set.plays);
                 }
                 ev_push(QE_PSTART, PREVIEW, 100);
             } else
@@ -2673,7 +2838,7 @@ buttons:
                 ui.lib_sel = 0;
             }
             if (k2)                      /* the pick */
-                ui.lib_sel = (uint8_t)clamp((int32_t)ui.lib_sel + k2, 0, ui.lib_t < NCTYPES ? 6 : (int32_t)NPROGS - 1);
+                ui.lib_sel = (uint8_t)clamp((int32_t)ui.lib_sel + k2, 0, ui.lib_t < NCTYPES ? 6 : (int32_t)NLIBP - 1);
             es = k1 = k2 = 0;
         } else if (ui.screen == SCR_PAD) {   /* the key pages. ENV: K1 LENGTH, K2 HUMANIZE, K3 VELOCITY, K4 STRUM.
                                               * LFO: K1 SWING, K2 SPEED, K3 INVERSION. The group played last, all
@@ -3302,8 +3467,9 @@ static void draw_lane(int32_t oy, uint32_t n)
     static const uint8_t WPC[7] = {0, 2, 4, 5, 7, 9, 11}, BPC[5] = {1, 3, 6, 8, 10}, BAT[5] = {0, 1, 3, 4, 5};
     static const char *const NM[3] = {"NOTES", "CHORDS", "PROGS"};
     const uint16_t col = n == 0u ? FIRE_C : n == 1u ? WATER_C : AIR_C;
+    const uint16_t dark = n == 1u ? RGB(0x3E, 0x6A, 0x86) : RGB(0x5E, 0x8A, 0x9E);   /* the bass: the lowest note */
     const int32_t y = 29 + (int32_t)n * 54 - oy, ky = y + 16, kw = 32, kh = n == 2u ? 31 : 35, bw = 18, bh = kh * 3 / 5;
-    uint32_t lit = 0, ghost = 0, dot = 0, i;
+    uint32_t lit = 0, ghost = 0, dot = 0, low = 99, i;
     char left[40], right[24];
     int32_t key = -1, x;
     for (i = 0; i < 12u; i++) {
@@ -3315,6 +3481,12 @@ static void draw_lane(int32_t oy, uint32_t n)
             dot |= ((on != 0) + c + q >= 2u ? 1u : 0u) << i;
         }
     }
+    if (n)                               /* chords, progressions: the lowest note, darker */
+        for (i = 0; i < 128u; i++)
+            if (snd_nt[n - 1u][i]) {
+                low = i % 12u;
+                break;
+            }
     left[0] = 0;
     grp_snd_name(n == 0u ? CH_BPADS : n == 1u ? CH_PADS1 : CH_PADS2, right);
     if (n == 0u) {
@@ -3347,14 +3519,14 @@ static void draw_lane(int32_t oy, uint32_t n)
     cv_text(234 - text_w(&FONT_XS, right), y + 1, &FONT_XS, right, LAB_LABEL);
     for (i = 0; i < 7u; i++) {
         int32_t wx = 8 + (int32_t)i * kw;
-        cv_rect(wx, ky, kw - 2, kh, (lit >> WPC[i] & 1u) ? col : (ghost >> WPC[i] & 1u) ? GHOST_W : C_WHITE);
+        cv_rect(wx, ky, kw - 2, kh, WPC[i] == low && (lit >> low & 1u) ? dark : (lit >> WPC[i] & 1u) ? col : (ghost >> WPC[i] & 1u) ? GHOST_W : C_WHITE);
         if (dot >> WPC[i] & 1u)
             cv_rect(wx + (kw - 2) / 2 - 3, ky + kh - 8, 6, 5, ES_INK);
     }
     for (i = 0; i < 5u; i++) {
         int32_t bx = 8 + (int32_t)(BAT[i] + 1u) * kw - bw / 2 - 1;
         cv_rect(bx - 1, ky, bw + 2, bh + 1, ES_INK);
-        cv_rect(bx, ky, bw, bh, (lit >> BPC[i] & 1u) ? col : (ghost >> BPC[i] & 1u) ? GHOST_B : ES_INK);
+        cv_rect(bx, ky, bw, bh, BPC[i] == low && (lit >> low & 1u) ? dark : (lit >> BPC[i] & 1u) ? col : (ghost >> BPC[i] & 1u) ? GHOST_B : ES_INK);
         if (dot >> BPC[i] & 1u)
             cv_rect(bx + bw / 2 - 3, ky + bh - 8, 6, 5, C_WHITE);
     }
@@ -3494,19 +3666,13 @@ static void lib_label(uint32_t s, char *t)
         text_cat(t, "  ");
         text_cat(t, r);
     } else {
-        uint32_t k;
-        str_set(t, "", 24);
-        for (k = 0; k < 4u; k++) {
-            roman_of(PROGS[s % NPROGS][k], r, &dim);
-            if (k)
-                text_cat(t, " ");
-            text_cat(t, r);
-        }
+        uint8_t d[MAXE], h[MAXE];
+        seq_title(d, lib_seq(s % NLIBP, d, h), t, 24);
     }
 }
 static void draw_lib(void)
 {
-    uint32_t i, first, n = ui.lib_t < NCTYPES ? 7u : NPROGS;
+    uint32_t i, first, n = ui.lib_t < NCTYPES ? 7u : (uint32_t)NLIBP;
     lab_begin();
     top_bar("LIB", ES_PURPLE);
     {
@@ -3558,24 +3724,10 @@ static void draw_roll(uint32_t i, int32_t x0, int32_t y0, int32_t w, int32_t h)
         float spd = (float)SPEED_PCT[f->speed % 7u] / 100.0f, gap = (float)strum_ms(f) * (float)tempo * 96.0f / 60000.0f;
         uint32_t cn = p->n < MAXC ? p->n : MAXC, j;
         int32_t v[MAXC];
-        int32_t inv = f->inv;
         W = 384.0f;
         for (k = 0; k < cn; k++)
             v[k] = p->note[k];
-        while (inv > 0 && cn > 1u) {
-            int32_t l = v[0] + 12;
-            for (k = 0; k + 1u < cn; k++)
-                v[k] = v[k + 1u];
-            v[cn - 1u] = l;
-            inv--;
-        }
-        while (inv < 0 && cn > 1u) {
-            int32_t t = v[cn - 1u] - 12;
-            for (k = cn - 1u; k > 0; k--)
-                v[k] = v[k - 1u];
-            v[0] = t;
-            inv++;
-        }
+        cn = chord_voice(v, cn, f->inv, p->bm == BM_BASS);
         for (k = 0; k < cn; k++)
             v[k] += 12 * f->oct;
         if (RH_ARP(f->plays) && cn) {
