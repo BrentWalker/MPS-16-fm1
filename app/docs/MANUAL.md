@@ -80,7 +80,17 @@ the BPM too.
 
 ## 4. Home
 
-![Home](img/seed-home.png)
+![Home](img/seed-lanes.png)
+
+Home shows three keyboards, one for each key type, so you can see what all three are playing at once:
+
+- **NOTES** on top: the note keys and the keyboard. The names of the notes sounding are written beside it.
+- **CHORDS**: the chord key playing, its chord and play type.
+- **PROGS**: the progression key playing and its name. The bar under it shows how far the progression has got.
+
+Each keyboard is one octave, C to C, and lights the notes its group is sounding in any octave, as they play (an
+arp lights one note at a time). On the right of each is that group's sound or MIDI channel. The knobs stay along
+the bottom.
 
 The buttons are named for what they do. FX, SEL, ENV, LFO, EDIT, HOME, SAVE, ARP and SEQ are lit full; OCT- and
 OCT+, GLO, PLAY and REC dim. REC goes full when it's armed (blinking) or recording, PLAY while the loop runs. Each

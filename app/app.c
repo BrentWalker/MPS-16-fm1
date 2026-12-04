@@ -751,15 +751,29 @@ static void midi_note(uint32_t on, uint32_t g, uint32_t m, uint32_t v)   /* grou
                    midi_to());
 }
 static void loop_rec(uint32_t on, uint32_t ch, uint32_t p, uint32_t v);
+/* what each group is sounding, by note name (any octave), for home's three keyboards */
+static volatile uint8_t snd_pc[NGRP][12];
+static volatile uint32_t snd_ver;
+static void snd_mark(uint32_t on, uint32_t g, uint32_t m)
+{
+    volatile uint8_t *c = &snd_pc[g % NGRP][m % 12u];
+    if (on)
+        *c = (uint8_t)(*c < 255u ? *c + 1u : 255u);
+    else if (*c)
+        *c = (uint8_t)(*c - 1u);
+    snd_ver++;
+}
 static void out_on(uint32_t m, uint32_t v, uint32_t ch)
 {
     voice_on(m, v, ch % NGRP);
+    snd_mark(1, ch, m);
     midi_note(1, ch, m, v);
     loop_rec(1, ch, m, v);
 }
 static void out_off(uint32_t m, uint32_t ch)
 {
     voice_off(m, ch % NGRP);
+    snd_mark(0, ch, m);
     midi_note(0, ch, m, 0);
     loop_rec(0, ch, m, 0);
 }
@@ -1117,9 +1131,11 @@ static void lp_sound(uint32_t k, int on)   /* loop playback: the FM-1 and MIDI o
     uint32_t g = e->ch < NGRP ? e->ch : CH_KEYS;
     if (on) {
         voice_on(e->p, e->v, g);
+        snd_mark(1, g, e->p);
         midi_note(1, e->ch, e->p, e->v);
     } else {
         voice_off(e->p, g);
+        snd_mark(0, g, e->p);
         midi_note(0, e->ch, e->p, 0);
     }
 }
@@ -1308,12 +1324,16 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         uint32_t e = q_ev[q_r % QN], type = e >> 16 & 255u, a = e >> 8 & 127u, b = e & 127u, g = e >> 24;
         if (type == QE_ON) {
             voice_on(a, b, g);
-            if (g < NGRP)
+            if (g < NGRP) {
+                snd_mark(1, g, a);
                 loop_rec(1, g, a, b);
+            }
         } else if (type == QE_OFF) {
             voice_off(a, g);
-            if (g < NGRP)
+            if (g < NGRP) {
+                snd_mark(0, g, a);
                 loop_rec(0, g, a, 0);
+            }
         } else if (type == QE_LOOP)
             loop_cmd(a);
         else if (type == QE_CSTART && a < NPADS)
@@ -3214,42 +3234,101 @@ static void draw_bpads(int32_t y)
 }
 
 
-/* the bottom half at home: the 16 A pads, the C pads, the knobs */
-static void draw_home_bottom(void)
+/* home: three keyboards, one a group, each lighting the notes its group is sounding (any octave): note keys on
+ * top, then chord keys, then progression keys; drawn in screen y, oy the band's top */
+static void grp_snd_name(uint32_t g, char *t)
+{
+    uint32_t v = set.snd[g % NGRP];
+    if (v < NSOUNDS)
+        str_set(t, SOUNDS[v].name, 12);
+    else {
+        str_set(t, "MIDI ", 12);
+        num_text((int32_t)(v - NSOUNDS + 1u), t + 5, 0);
+    }
+}
+static int32_t lane_key(uint32_t type, int prog)   /* the key of that type sounding: the selected one first */
 {
     uint32_t i;
-    lab_begin();
-    for (i = 0; i < 16u; i++) {
-        int32_t x = 4 + (int32_t)(i % 8u) * 29, y = 2 + (int32_t)(i / 8u) * 23;
-        int on = (int)(ui.keys >> WK[i] & 1u) || pl[i].on || cp[i].on;
-        const pad_t *p = &pads[i];
-        uint16_t bg = p->type == PAD_EMPTY ? ES_INK : p->type == PAD_PROG ? (on ? WATER_C : ES_PURPLE) : (on ? EARTH_C : ES_SLATE);
-        char t[8];
-        cv_rect(x, y, 27, 21, bg);
-        if (p->type == PAD_EMPTY)
-            cv_rect(x, y + 20, 27, 1, ES_SLATE);
-        if ((int32_t)i == ui.pad)
-            cv_rect(x, y + 18, 27, 3, AIR_C);
-        if (desc[i].lock)
-            cv_rect(x + 22, y, 5, 5, AIR_C);
-        if (p->type == PAD_CHORD)
-            str_set(t, p->roman, sizeof t);
-        else if (desc[i].src == SRC_REC)
-            str_set(t, "REC", sizeof t);
-        else if (p->type == PAD_PROG) {
-            t[0] = 'P';
-            num_text(desc[i].src == SRC_LIBP ? desc[i].a + 1 : (int32_t)i - 7, t + 1, 0);
+    if (ui.pad >= 0 && pads[ui.pad].type == type && (prog ? pl[ui.pad].on : cp[ui.pad].on || (ui.keys >> WK[ui.pad] & 1u)))
+        return ui.pad;
+    for (i = 0; i < NPADS; i++)
+        if (pads[i].type == type && (prog ? pl[i].on : cp[i].on || (ui.keys >> WK[i] & 1u)))
+            return (int32_t)i;
+    return -1;
+}
+static void draw_lane(int32_t oy, uint32_t n)
+{
+    static const uint8_t WPC[7] = {0, 2, 4, 5, 7, 9, 11}, BPC[5] = {1, 3, 6, 8, 10}, BAT[5] = {0, 1, 3, 4, 5};
+    static const char *const NM[3] = {"NOTES", "CHORDS", "PROGS"};
+    const uint16_t col = n == 0u ? FIRE_C : n == 1u ? WATER_C : AIR_C;
+    const int32_t y = 29 + (int32_t)n * 54 - oy, ky = y + 16, kw = 32, kh = n == 2u ? 31 : 35, bw = 18, bh = kh * 3 / 5;
+    uint32_t lit = 0, i;
+    char left[40], right[24];
+    int32_t key = -1, x;
+    for (i = 0; i < 12u; i++) {
+        uint32_t on = n == 0u ? snd_pc[CH_BPADS][i] + snd_pc[CH_KEYS][i] : snd_pc[n == 1u ? CH_PADS1 : CH_PADS2][i];
+        lit |= (on ? 1u : 0u) << i;
+    }
+    left[0] = 0;
+    grp_snd_name(n == 0u ? CH_BPADS : n == 1u ? CH_PADS1 : CH_PADS2, right);
+    if (n == 0u) {
+        for (i = 0; i < 12u; i++)
+            if (lit >> i & 1u) {
+                char t[4];
+                pc_name(i, t);
+                if (left[0])
+                    text_cat(left, " ");
+                text_cat_n(left, t, 30);
+            }
+    } else if ((key = lane_key(n == 1u ? PAD_CHORD : PAD_PROG, n == 2u)) >= 0) {
+        const pad_t *p = &pads[key];
+        char t[16];
+        num_text(key % 8 + 1, left, 0);
+        text_cat(left, "  ");
+        if (n == 1u) {
+            spell(p->root_pc, tonic_letter() + p->deg, t);
+            text_cat(left, t);
+            text_cat(left, p->qual);
+            str_set(t, PT_NAME[ptype(&pfx[key])], sizeof t);
+            text_cat(t, "  ");
+            text_cat_n(t, right, sizeof t);
+            str_set(right, t, sizeof right);
         } else
-            t[0] = 0;
-        cv_text(x + (27 - text_w(&FONT_XS, t)) / 2, y + 4, &FONT_XS, t, on ? ES_INK : C_WHITE);
+            text_cat_n(left, p->title, 26);
     }
-    for (i = 0; i < 4u; i++) {           /* the C pads */
-        static const char *const CN[4] = {"BASS", "NO BASS", "NO ROOT", "TAP"};
-        int32_t x = 4 + (int32_t)i * 58;
-        int on = i < 3u && cur_bm() == i;
-        cv_rect(x, 50, 56, 16, on ? EARTH_C : ES_SLATE);
-        cv_text(x + (56 - text_w(&FONT_XS, CN[i])) / 2, 52, &FONT_XS, CN[i], C_WHITE);
+    x = cv_text(6, y + 1, &FONT_XS, NM[n], col);
+    cv_text(x + 6, y + 1, &FONT_XS, left, C_WHITE);
+    cv_text(234 - text_w(&FONT_XS, right), y + 1, &FONT_XS, right, LAB_LABEL);
+    for (i = 0; i < 7u; i++)
+        cv_rect(8 + (int32_t)i * kw, ky, kw - 2, kh, (lit >> WPC[i] & 1u) ? col : C_WHITE);
+    for (i = 0; i < 5u; i++) {
+        int32_t bx = 8 + (int32_t)(BAT[i] + 1u) * kw - bw / 2 - 1;
+        cv_rect(bx - 1, ky, bw + 2, bh + 1, ES_INK);
+        cv_rect(bx, ky, bw, bh, (lit >> BPC[i] & 1u) ? col : ES_INK);
     }
+    if (n == 2u) {                       /* how far the progression has got */
+        float f = key >= 0 ? pl[key].pos / (float)pwin_len((uint32_t)key) : 0.0f;
+        cv_rect(8, ky + kh + 2, 222, 3, ES_SLATE);
+        if (f > 0.0f)
+            cv_rect(8, ky + kh + 2, (int32_t)(222.0f * fm_minf(f, 1.0f)), 3, col);
+    }
+    if (n < 2u)
+        cv_rect(0, y + 53, 240, 1, ES_SLATE);
+}
+static void draw_lanes(int32_t oy)
+{
+    uint32_t n;
+    for (n = 0; n < 3u; n++)
+        draw_lane(oy, n);
+}
+/* the bottom half at home: the keyboards' lower part, the knobs */
+static void draw_home_bottom(void)
+{
+    lab_begin();
+    if (ui.coach)
+        cv_rect(0, 0, 240, 72, ES_INK);
+    else
+        draw_lanes(120);
     {
         static const char *const LBL[4] = {"K1 PLAY", "K2 SPEED", "K3 HUMAN", "K4 INVERT"};
         char v[4][12];
@@ -3271,7 +3350,7 @@ static void draw_home_bottom(void)
         } else
             for (k = 0; k < 4u; k++)
                 str_set(v[k], "-", sizeof v[k]);
-        bottom_bar(72, LBL, v);
+        bottom_bar(73, LBL, v);
     }
     cv_blit(0, 120);
 }
@@ -3291,40 +3370,9 @@ static void pad_heading(char *t)         /* "PAD 3  Em7" */
 }
 static void draw_home_top(void)
 {
-    const pad_t *p = ui.pad >= 0 ? &pads[ui.pad] : 0;
-    int32_t x;
     lab_begin();
     top_bar(lp_rec && lp_run ? "SEED  LOOP REC" : lp_run ? "SEED  LOOP" : "SEED", lp_rec && lp_run ? FIRE_C : EARTH_C);
-    if (p && p->type == PAD_CHORD) {
-        char t[24], r[2], rn[4];
-        const char *acc;
-        int32_t w;
-        spell(p->root_pc, tonic_letter() + p->deg, rn);
-        r[0] = rn[0];
-        r[1] = 0;
-        acc = rn + 1;
-        key_label((uint32_t)ui.pad, t);
-        x = cv_text(8, 32, &FONT_B, t, LAB_LABEL);
-        x = cv_text(x + 10, 32, &FONT_B, p->roman, LAB_LABEL);
-        if (p->dim)
-            deg_sign(x + 1, 34, LAB_LABEL);
-        w = text_w(&FONT_L, r) + text_w(&FONT_B, acc) + text_w(&FONT_B, p->qual) + 4;
-        x = cv_text((240 - w) / 2, 44, &FONT_L, r, C_WHITE);
-        if (*acc)
-            x = cv_text(x, 44, &FONT_B, acc, C_WHITE);
-        cv_text(x + 3, 58, &FONT_B, p->qual, C_WHITE);
-    } else if (p && p->type == PAD_PROG) {
-        char t[24];
-        key_label((uint32_t)ui.pad, t);
-        if (desc[ui.pad].src == SRC_REC)
-            text_cat(t, ", RECORDED");
-        cv_text(8, 32, &FONT_B, t, LAB_LABEL);
-        text_c(56, &FONT_B, p->title, C_WHITE);
-    } else {
-        text_c(40, &FONT_M, "PLAY A KEY", LAB_LABEL);
-        text_c(64, &FONT_XS, "WHITE KEYS: CHORDS, THEN PROGRESSIONS", LAB_LABEL);
-    }
-    draw_bpads(86);
+    draw_lanes(0);
     cv_blit(0, 0);
 }
 
@@ -3922,6 +3970,14 @@ void app_frame(void)
         (ui.screen == SCR_PAD && edit_ref() >= 0 && (pl[edit_ref()].on || cp[edit_ref()].on))) {
         static uint32_t at;
         if (now - at >= (ui.screen == SCR_PAD ? 60u : 100u)) {
+            at = now;
+            ui.redraw = 1;
+        }
+    }
+    {                                    /* home's keyboards follow what's sounding */
+        static uint32_t seen, at;
+        if (ui.screen == SCR_HOME && (seen != snd_ver || on) && now - at >= (seen != snd_ver ? 30u : 100u)) {
+            seen = snd_ver;
             at = now;
             ui.redraw = 1;
         }
