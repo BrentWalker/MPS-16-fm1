@@ -1866,7 +1866,7 @@ static void draw_half(uint32_t h, int32_t ly, int32_t ky, int32_t kh)
         if (lo < 128u)
             low = (int32_t)(lo % 12u);
     }
-    if (h == 1u && plat_ms() < ui.msg_until) {   /* a message: on the top line */
+    if (h == 0u && plat_ms() < ui.msg_until) {   /* a message: on the top line */
         x = T(6, ly, &FONT_XS, ui.msg[0], C_WHITE);
         T(x + 8, ly, &FONT_XS, ui.msg[1], AIR_C);
     } else {
@@ -1939,9 +1939,9 @@ static void draw_play(void)
     uint32_t k, h = ui.h, m = set.mode[h];
     const char *nm[4];
     char val[4][16];
-    draw_half(1, 2, 15, 60);
+    draw_half(0, 2, 15, 60);
     R(0, 77, 240, 1, ES_INK);
-    draw_half(0, 80, 93, 58);
+    draw_half(1, 80, 93, 58);
     draw_knobs(155);
     for (k = 0; k < 4u; k++) {
         nm[k] = KNOBS[m].name[k];
