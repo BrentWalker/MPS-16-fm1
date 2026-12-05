@@ -1773,8 +1773,10 @@ static const uint16_t EARTH_C = RGB(0x7C, 0x5D, 0x48), AIR_C = RGB(0xAD, 0xCF, 0
 static const uint16_t ES_INK = RGB(0x31, 0x30, 0x43), ES_SLATE = RGB(0x42, 0x4C, 0x60), ES_PURPLE = RGB(0x57, 0x55, 0x6F);
 /* only the Earth Science palette: the white keys white, a black key in your scale purple, a key off your scale the
  * background (gone); the sequences EARTH (their names AIR) */
-static const uint16_t LAB_LABEL = RGB(0xA9, 0xA9, 0xB4), KEY_W = C_WHITE, SEQ_C = EARTH_C, SEQ_T = AIR_C;
-static const uint16_t BLK_IN = ES_PURPLE, GHOST_W = LAB_LABEL, GHOST_B = LAB_LABEL;
+/* the keys: white keys white, played AIR; black keys PURPLE, played INK; keys off your scale SLATE, the background,
+ * so they're gone. The other half's notes (on NOTES) WATER; your root an EARTH mark */
+static const uint16_t BG = ES_SLATE, LAB_LABEL = AIR_C, KEY_W = C_WHITE, SEQ_C = EARTH_C, SEQ_T = AIR_C;
+static const uint16_t BLK_IN = ES_PURPLE, GHOST_W = WATER_C, GHOST_B = WATER_C, LIT_W = AIR_C, LIT_B = ES_INK;
 static uint16_t half_col(uint32_t h) { return h ? FIRE_C : WATER_C; }
 static uint16_t half_dark(uint32_t h) { (void)h; return EARTH_C; }   /* the bass: EARTH */
 static int32_t oy;                       /* the band drawn: screen y of the canvas's top */
@@ -1806,21 +1808,21 @@ static void draw_octave(int32_t y, int32_t kh, uint32_t lit, uint32_t ghost, uin
     for (i = 0; i < 7u; i++) {
         uint32_t pc = WPC[i];
         int32_t x = x0 + (int32_t)i * kw;
-        uint16_t c = (lit >> pc & 1u) ? ((int32_t)pc == low ? dark : col) : (held_tint >> pc & 1u) ? tint_w : (ghost >> pc & 1u) ? GHOST_W : (out >> pc & 1u) ? ES_INK : KEY_W;
+        uint16_t c = ((lit | held_tint) >> pc & 1u) ? LIT_W : (out >> pc & 1u) ? BG : (ghost >> pc & 1u) ? GHOST_W : KEY_W;
         R(x, y, kw - 2, kh, c);
         if ((int32_t)pc == root)
-            R(x + 9, y + kh - 11, 13, 7, (lit >> pc & 1u) && (int32_t)pc == low ? ES_INK : EARTH_C);
+            R(x + 9, y + kh - 11, 13, 7, EARTH_C);
         if (dot >> pc & 1u)
-            R(x + 12, y + kh - 20, 7, 6, ES_INK);
+            R(x + 12, y + kh - 20, 7, 6, ES_PURPLE);
     }
     for (i = 0; i < 5u; i++) {
         uint32_t pc = BPC[i];
         int32_t x = x0 + (int32_t)(BAT[i] + 1u) * kw - bw / 2 - 1;
-        uint16_t c = (lit >> pc & 1u) ? ((int32_t)pc == low ? dark : col) : (held_tint >> pc & 1u) ? tint_b : (ghost >> pc & 1u) ? GHOST_B : (out && !(out >> pc & 1u)) ? BLK_IN : ES_INK;
-        R(x - 1, y, bw + 2, bh + 1, ES_INK);
+        uint16_t c = ((lit | held_tint) >> pc & 1u) ? LIT_B : (out >> pc & 1u) ? BG : (ghost >> pc & 1u) ? GHOST_B : BLK_IN;
+        R(x - 1, y, bw + 2, bh + 1, BG);
         R(x, y, bw, bh, c);
         if ((int32_t)pc == root)
-            R(x + 4, y + bh - 9, 12, 6, (lit >> pc & 1u) && (int32_t)pc == low ? ES_INK : EARTH_C);
+            R(x + 4, y + bh - 9, 12, 6, EARTH_C);
         if (dot >> pc & 1u)
             R(x + 7, y + bh - 16, 6, 5, KEY_W);
     }
@@ -1843,7 +1845,7 @@ static void draw_half(uint32_t h, int32_t ly, int32_t ky, int32_t kh)
     if (mode >= M_SCALE)                 /* the note modes: the other half faint under yours, its whole chord */
         ghost = pcs_of(h ^ 1u) | held[h ^ 1u];
     held_tint = mode < M_SCALE ? held[h] : 0u;   /* ARP, the patterns: the chord stays shown between its notes */
-    tint_w = tint_b = AIR_C;
+    tint_w = tint_b = LIT_W;
     if (mode < M_SCALE)
         for (i = 0; i < 128u; i++)
             if (snd_nt[h][i]) {
@@ -1889,7 +1891,7 @@ static void draw_slots(int32_t y, const char *const nm[4], char val[4][16], uint
     uint32_t k;
     for (k = 0; k < 4u; k++) {
         int32_t x = 2 + (int32_t)k * 59;
-        R(x, y, 57, 31, ES_SLATE);
+        R(x, y, 57, 31, ES_INK);
         if (nm[k] && nm[k][0]) {
             Tc(x, 57, y + 3, &FONT_XS, nm[k], col);
             Tc(x, 57, y + 17, &FONT_XS, val[k], C_WHITE);
@@ -1924,7 +1926,7 @@ static void draw_play(void)
     const char *nm[4];
     char val[4][16];
     draw_half(1, 2, 15, 60);
-    R(0, 77, 240, 1, ES_SLATE);
+    R(0, 77, 240, 1, ES_INK);
     draw_half(0, 80, 93, 58);
     draw_knobs(155);
     for (k = 0; k < 4u; k++) {
@@ -1953,7 +1955,7 @@ static void draw_scale(void)
         text_cat(t, " ");
         text_cat(t, SCALE_NAME[e & 15u]);
         if (sel)
-            R(4, y - 1, 232, 13, ES_SLATE);
+            R(4, y - 1, 232, 13, ES_INK);
         T(10, y, &FONT_XS, t, sel ? C_WHITE : LAB_LABEL);
     }
     {
@@ -1978,7 +1980,7 @@ static void draw_sound(void)
         int32_t y = 20 + (int32_t)p * 25;
         if (p == NPARTS) {               /* the metronome */
             if (ui.part == NPARTS)
-                R(4, y - 3, 232, 24, ES_SLATE);
+                R(4, y - 3, 232, 24, ES_INK);
             T(10, y + 3, &FONT_XS, "CLICK", AIR_C);
             T(70, y + 1, &FONT_B, set.metro ? "ON" : "OFF", C_WHITE);
             num_text(set.click_vol, t, 0);
@@ -1987,7 +1989,7 @@ static void draw_sound(void)
         }
         uint16_t c = p < 2u ? half_col(p) : SEQ_T;
         if (p == ui.part)
-            R(4, y - 3, 232, 24, ES_SLATE);
+            R(4, y - 3, 232, 24, ES_INK);
         part_name(p, t);
         T(10, y + 3, &FONT_XS, t, c);
         snd_name(p, t);
@@ -2025,7 +2027,7 @@ static void draw_seq(void)
     for (k = 0; k < 3u; k++) {
         int32_t y = 24 + (int32_t)k * 46;
         if (k == ui.sq)
-            R(4, y - 4, 232, 42, ES_SLATE);
+            R(4, y - 4, 232, 42, ES_INK);
         str_set(t, "SEQ ", 16);
         num_text((int32_t)k + 1, t + 4, 0);
         T(10, y, &FONT_B, t, SEQ_T);
@@ -2053,7 +2055,7 @@ static void draw_screen(void)
     uint32_t band;
     for (band = 0; band < 2u; band++) {
         oy = (int32_t)band * 120;
-        cv_begin(240, 120, ES_INK);
+        cv_begin(240, 120, BG);
         if (ui.screen == SCR_SCALE)
             draw_scale();
         else if (ui.screen == SCR_SOUND)
@@ -2071,7 +2073,7 @@ static void lights(void)                 /* buttons with a job lit, dim while he
                                           * empty, lit with notes, dim armed, pulsing playing; the halves' keys dim,
                                           * bright the root or the chord's bass, off a key SCALE won't play */
 {
-    uint32_t now = plat_ms(), b, bd, kb = 0, kd = 0, k, beat = m_ph < SR * 0.15f;
+    uint32_t b, bd, kb = 0, kd = 0, k, beat = m_ph < SR * 0.15f;
     uint32_t used = ((1u << NB) - 1u) & ~(1u << B_ENV | 1u << B_LFO | 1u << B_FX | 1u << B_PLAY);
     uint32_t held = ui.btn & used;
     b = used & ~held;
