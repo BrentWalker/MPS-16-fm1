@@ -1771,10 +1771,12 @@ void app_input_only(void) { input(); }
 static const uint16_t EARTH_C = RGB(0x7C, 0x5D, 0x48), AIR_C = RGB(0xAD, 0xCF, 0xDE), FIRE_C = RGB(0xDC, 0x7B, 0x78),
                       WATER_C = RGB(0x7E, 0xB3, 0xD2);
 static const uint16_t ES_INK = RGB(0x31, 0x30, 0x43), ES_SLATE = RGB(0x42, 0x4C, 0x60), ES_PURPLE = RGB(0x57, 0x55, 0x6F);
-static const uint16_t LAB_LABEL = RGB(0xA9, 0xA9, 0xB4), KEY_W = RGB(0xE8, 0xE6, 0xDF), SEQ_C = RGB(0xC9, 0x77, 0x4A);
-static const uint16_t BLK_IN = RGB(0x6B, 0x7A, 0x92), GHOST_W = RGB(0xC4, 0xC2, 0xBE), GHOST_B = RGB(0x5C, 0x5A, 0x6E);
+/* only the Earth Science palette: the white keys white, a black key in your scale purple, a key off your scale the
+ * background (gone); the sequences EARTH (their names AIR) */
+static const uint16_t LAB_LABEL = RGB(0xA9, 0xA9, 0xB4), KEY_W = C_WHITE, SEQ_C = EARTH_C, SEQ_T = AIR_C;
+static const uint16_t BLK_IN = ES_PURPLE, GHOST_W = LAB_LABEL, GHOST_B = LAB_LABEL;
 static uint16_t half_col(uint32_t h) { return h ? FIRE_C : WATER_C; }
-static uint16_t half_dark(uint32_t h) { return h ? RGB(0xA8, 0x55, 0x52) : RGB(0x3E, 0x6A, 0x86); }
+static uint16_t half_dark(uint32_t h) { (void)h; return EARTH_C; }   /* the bass: EARTH */
 static int32_t oy;                       /* the band drawn: screen y of the canvas's top */
 static void R(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c) { cv_rect(x, y - oy, w, h, c); }
 static int32_t T(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint16_t c) { return cv_text(x, y - oy, f, s, c); }
@@ -1804,10 +1806,10 @@ static void draw_octave(int32_t y, int32_t kh, uint32_t lit, uint32_t ghost, uin
     for (i = 0; i < 7u; i++) {
         uint32_t pc = WPC[i];
         int32_t x = x0 + (int32_t)i * kw;
-        uint16_t c = (lit >> pc & 1u) ? ((int32_t)pc == low ? dark : col) : (held_tint >> pc & 1u) ? tint_w : (ghost >> pc & 1u) ? GHOST_W : (out >> pc & 1u) ? ES_PURPLE : KEY_W;
+        uint16_t c = (lit >> pc & 1u) ? ((int32_t)pc == low ? dark : col) : (held_tint >> pc & 1u) ? tint_w : (ghost >> pc & 1u) ? GHOST_W : (out >> pc & 1u) ? ES_INK : KEY_W;
         R(x, y, kw - 2, kh, c);
         if ((int32_t)pc == root)
-            R(x + 9, y + kh - 11, 13, 7, SEQ_C);
+            R(x + 9, y + kh - 11, 13, 7, (lit >> pc & 1u) && (int32_t)pc == low ? ES_INK : EARTH_C);
         if (dot >> pc & 1u)
             R(x + 12, y + kh - 20, 7, 6, ES_INK);
     }
@@ -1818,7 +1820,7 @@ static void draw_octave(int32_t y, int32_t kh, uint32_t lit, uint32_t ghost, uin
         R(x - 1, y, bw + 2, bh + 1, ES_INK);
         R(x, y, bw, bh, c);
         if ((int32_t)pc == root)
-            R(x + 4, y + bh - 9, 12, 6, SEQ_C);
+            R(x + 4, y + bh - 9, 12, 6, (lit >> pc & 1u) && (int32_t)pc == low ? ES_INK : EARTH_C);
         if (dot >> pc & 1u)
             R(x + 7, y + bh - 16, 6, 5, KEY_W);
     }
@@ -1841,8 +1843,7 @@ static void draw_half(uint32_t h, int32_t ly, int32_t ky, int32_t kh)
     if (mode >= M_SCALE)                 /* the note modes: the other half faint under yours, its whole chord */
         ghost = pcs_of(h ^ 1u) | held[h ^ 1u];
     held_tint = mode < M_SCALE ? held[h] : 0u;   /* ARP, the patterns: the chord stays shown between its notes */
-    tint_w = h ? RGB(0xEE, 0xC0, 0xBE) : RGB(0xC2, 0xDB, 0xEA);
-    tint_b = h ? RGB(0x8A, 0x58, 0x60) : RGB(0x50, 0x70, 0x8A);
+    tint_w = tint_b = AIR_C;
     if (mode < M_SCALE)
         for (i = 0; i < 128u; i++)
             if (snd_nt[h][i]) {
@@ -1937,7 +1938,7 @@ static void draw_scale(void)
 {
     char t[24];
     uint32_t i, picks = ui.picks;
-    T(6, 4, &FONT_XS, "YOUR SCALE", SEQ_C);
+    T(6, 4, &FONT_XS, "YOUR SCALE", SEQ_T);
     Tr(234, 4, &FONT_XS, picks ? "HOME: PLAY" : "PLAY A FEW NOTES", LAB_LABEL);
     note_name(set.root, t);
     text_cat(t, " ");
@@ -1963,7 +1964,7 @@ static void draw_scale(void)
         note_name(set.root, val[1]);
         str_set(val[2], SCALE_NAME[set.scale], 16);
         val[3][0] = 0;
-        draw_slots(176, NM, val, SEQ_C);
+        draw_slots(176, NM, val, SEQ_T);
     }
     draw_map(216);
 }
@@ -1971,7 +1972,7 @@ static void draw_sound(void)
 {
     uint32_t p;
     char t[16];
-    T(6, 4, &FONT_XS, "SOUNDS", SEQ_C);
+    T(6, 4, &FONT_XS, "SOUNDS", SEQ_T);
     Tr(234, 4, &FONT_XS, "TOUCH A PART, OR SELECT", LAB_LABEL);
     for (p = 0; p <= NPARTS; p++) {
         int32_t y = 20 + (int32_t)p * 25;
@@ -1984,7 +1985,7 @@ static void draw_sound(void)
             Tr(200, y + 3, &FONT_XS, t, LAB_LABEL);
             continue;
         }
-        uint16_t c = p < 2u ? half_col(p) : SEQ_C;
+        uint16_t c = p < 2u ? half_col(p) : SEQ_T;
         if (p == ui.part)
             R(4, y - 3, 232, 24, ES_SLATE);
         part_name(p, t);
@@ -2002,7 +2003,7 @@ static void draw_sound(void)
         if (ui.part == NPARTS) {
             val[0][0] = val[2][0] = val[3][0] = 0;
             num_text(set.click_vol, val[1], 0);
-            draw_slots(176, NC, val, SEQ_C);
+            draw_slots(176, NC, val, SEQ_T);
             draw_map(216);
             return;
         }
@@ -2010,7 +2011,7 @@ static void draw_sound(void)
         num_text(set.vol[ui.part % NPARTS], val[1], 0);
         num_text(set.pan[ui.part % NPARTS], val[2], set.pan[ui.part % NPARTS] != 0);
         val[3][0] = 0;
-        draw_slots(176, NM, val, SEQ_C);
+        draw_slots(176, NM, val, SEQ_T);
     }
     draw_map(216);
 }
@@ -2019,7 +2020,7 @@ static void draw_seq(void)
     static const char *const ST[5] = {"EMPTY", "ARMED: PLAY", "RECORDING", "STOPPED", "PLAYING"};
     uint32_t k;
     char t[16];
-    T(6, 4, &FONT_XS, "SEQUENCES", SEQ_C);
+    T(6, 4, &FONT_XS, "SEQUENCES", SEQ_T);
     Tr(234, 4, &FONT_XS, "TOUCH ONE", LAB_LABEL);
     for (k = 0; k < 3u; k++) {
         int32_t y = 24 + (int32_t)k * 46;
@@ -2027,7 +2028,7 @@ static void draw_seq(void)
             R(4, y - 4, 232, 42, ES_SLATE);
         str_set(t, "SEQ ", 16);
         num_text((int32_t)k + 1, t + 4, 0);
-        T(10, y, &FONT_B, t, SEQ_C);
+        T(10, y, &FONT_B, t, SEQ_T);
         T(80, y + 3, &FONT_XS, ST[sq_state[k] % 5u], C_WHITE);
         if (SQ.q[k].n) {
             num_text(SQ.q[k].bars, t, 0);
@@ -2043,7 +2044,7 @@ static void draw_seq(void)
         char val[4][16];
         str_set(val[0], set.once[ui.sq % 3u] ? "ONCE" : "LOOP", 16);
         val[1][0] = val[2][0] = val[3][0] = 0;
-        draw_slots(176, NM, val, SEQ_C);
+        draw_slots(176, NM, val, SEQ_T);
     }
     draw_map(216);
 }

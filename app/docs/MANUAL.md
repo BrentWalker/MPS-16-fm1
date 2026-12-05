@@ -29,7 +29,7 @@ its own sound or MIDI channel, and its own octave.
 - **K1 to K4** change the four settings of the half you played last. The small knobs and the four boxes show them.
 - **OCT- / OCT+** move the half you played last.
 
-The screen: the right half on top, the left half under it, each lighting the notes it is sounding (any octave). Keys off your scale are greyed, and your root has an orange mark. On the chord modes the chord of the key you hold stays shown in a light tint, so an arp or a pattern shows its whole chord with each note lighting as it plays. The
+The screen: the right half on top, the left half under it, each lighting the notes it is sounding (any octave). Keys off your scale disappear (the background color), and your root has a small EARTH mark. On the chord modes the chord of the key you hold stays shown in a light tint, so an arp or a pattern shows its whole chord with each note lighting as it plays. The
 oval map at the bottom is the FM-1's keyboard: blue the left half, red the right, orange the sequences.
 
 ## 3. The modes
