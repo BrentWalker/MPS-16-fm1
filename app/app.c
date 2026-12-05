@@ -101,7 +101,7 @@ static const quality_t QUAL[] = {
 
 /* ============================================================== the modes === */
 enum { M_CHORDS, M_STRUM, M_ARP, M_CPAT, M_NPAT, M_SCALE, M_CHROM, NMODES };
-static const char *const MODE_NAME[NMODES] = {"CHORDS", "STRUM", "ARP", "CHORD PAT", "NOTE PAT", "SCALE", "CHROMATIC"};
+static const char *const MODE_NAME[NMODES] = {"CHORDS", "STRUM", "ARP", "CHORD PAT", "NOTE PAT", "NOTES", "CHROMATIC"};
 #define MODE_CHORDAL(m) ((m) <= M_CPAT)
 
 /* the chord styles: the chord's notes as steps of your scale above the key's note (7: the octave) */
@@ -469,7 +469,7 @@ static void seq_finish(uint32_t k)       /* recording stopped: its length in bar
         sq_left[k][i] = 0.0f;
     }
     sq_pos[k] = 0.0f;
-    sq_state[k] = SQ_PLAY;
+    sq_state[k] = SQ_STOP;               /* ready: it plays while you hold its key */
 }
 static void seq_tick(uint32_t k, float adv)
 {
@@ -974,6 +974,8 @@ static struct {
     uint8_t screen, redraw, h;           /* h: the half played last (its knobs) */
     uint8_t part, sq;                    /* SEL: the part shown; SEQ: the sequence shown */
     uint8_t alt[2];                      /* STRUM ALT: this press up or down */
+    uint8_t latch[3], sq_tap;            /* a sequence latched (held + PLAY); its key's press stopped it */
+    uint16_t kpcs[24];                   /* each key held: its chord's notes (pitch classes) */
     uint8_t shift_used, rec_used;
     char chord[2][16];                   /* what each half played last */
     char msg[2][24];
@@ -1245,6 +1247,9 @@ static void half_key(uint32_t k, uint32_t vel)
     for (i = 0; i < n; i++)
         if (v[i] >= 0 && v[i] < 128)
             c.note[c.n++] = (uint8_t)v[i];
+    ui.kpcs[k] = 0;
+    for (i = 0; i < c.n; i++)
+        ui.kpcs[k] |= (uint16_t)(1u << (c.note[i] % 12u));
     if (c.n)
         cmd_push(&c);
 }
@@ -1484,13 +1489,25 @@ static void seq_key(uint32_t k, uint32_t now)   /* a sequence key: record, stop,
         app_say(t, "HOLD REC, TAP TO RECORD");
     else if (st == SQ_ARMED || st == SQ_REC)
         app_say(t, "REC STOPS IT");
-    else if (st == SQ_STOP) {
+    else if (st == SQ_STOP) {            /* it plays while held; held + PLAY: it stays on */
         seq_cmd(C_SEQPLAY, k);
-        app_say(t, set.once[k] ? "PLAY ONCE" : "LOOP");
-    } else {
+        ui.latch[k] = 0;
+        app_say(t, "HOLD, OR HOLD + PLAY: LATCH");
+    } else {                             /* latched: a tap lets it go */
         seq_cmd(C_SEQHALT, k);
+        ui.latch[k] = 0;
+        ui.sq_tap |= (uint8_t)(1u << k);
         app_say(t, "STOPPED");
     }
+}
+static void seq_key_up(uint32_t k)       /* let go: it stops, unless latched */
+{
+    if (ui.sq_tap >> k & 1u) {
+        ui.sq_tap &= (uint8_t)~(1u << k);
+        return;
+    }
+    if (ui.screen == SCR_PLAY && !ui.latch[k] && sq_state[k] == SQ_PLAY)
+        seq_cmd(C_SEQHALT, k);
 }
 static uint8_t sq_was[3];
 static void input(void)
@@ -1538,7 +1555,11 @@ static void input(void)
                 ui.part = ui.h;
             half_key(i, vel);
             ui.redraw = 1;
+        } else if (!(keys & bit) && (ui.keys & bit) && i >= K_SEQ0) {
+            seq_key_up(i - K_SEQ0);
         } else if (!(keys & bit) && (ui.keys & bit) && i < K_SEQ0) {
+            ui.kpcs[i] = 0;
+            ui.redraw = 1;
             if (ui.screen == SCR_SCALE) {
                 cmd_t c;
                 __builtin_memset(&c, 0, sizeof c);
@@ -1551,7 +1572,7 @@ static void input(void)
         }
     }
     for (i = 0; i < 3u; i++)             /* a recording finished: the sequence takes its half's sound */
-        if (sq_was[i] == SQ_REC && sq_state[i] == SQ_PLAY) {
+        if (sq_was[i] == SQ_REC && sq_state[i] == SQ_STOP) {
             set.snd[P_SEQ1 + i] = set.snd[SQ.q[i].from % 2u];
             set_dirty = 1;
         }
@@ -1612,6 +1633,7 @@ static void input(void)
                 ui.redraw = 1;
             } else if (up && ui.glo_at) {
                 ui.glo_at = 0;
+                ui.latch[0] = ui.latch[1] = ui.latch[2] = 0;
                 all_off();
                 app_say("STOP ALL", "EVERYTHING OFF");
             }
@@ -1642,9 +1664,16 @@ static void input(void)
         case B_SAVE:
             app_say("SAVE", save_all() ? "FAILED" : "SAVED");
             break;
-        case B_PLAY:
-            app_say("PLAY", "THE LOOPER: COMING NEXT");
+        case B_PLAY: {                   /* a sequence key held: it latches */
+            uint32_t k, n = 0;
+            for (k = 0; k < 3u; k++)
+                if ((keys >> (K_SEQ0 + k) & 1u) && sq_state[k] == SQ_PLAY) {
+                    ui.latch[k] = 1;
+                    n++;
+                }
+            app_say("PLAY", n ? "LATCHED: TAP IT TO STOP" : "THE LOOPER: COMING NEXT");
             break;
+        }
         case B_OCTDN:
         case B_OCTUP: {
             char t[8];
@@ -1765,6 +1794,8 @@ static void dial_ring(int32_t cx, int32_t cy, int32_t r, uint16_t c)
 /* one octave as the halves have it: F to E. lit: the pitch classes sounding; ghost: the other half's; out: not in
  * your scale (greyed); root: your scale's root (a tab); low: the lowest sounding, darker */
 static const uint8_t WPC[7] = {5, 7, 9, 11, 0, 2, 4}, BPC[5] = {6, 8, 10, 1, 3}, BAT[5] = {0, 1, 2, 4, 5};
+static uint32_t held_tint;               /* the chord of the keys held: drawn light, under what's sounding */
+static uint16_t tint_w, tint_b;
 static void draw_octave(int32_t y, int32_t kh, uint32_t lit, uint32_t ghost, uint32_t out, int32_t root, int32_t low,
                         uint16_t col, uint16_t dark)
 {
@@ -1773,7 +1804,7 @@ static void draw_octave(int32_t y, int32_t kh, uint32_t lit, uint32_t ghost, uin
     for (i = 0; i < 7u; i++) {
         uint32_t pc = WPC[i];
         int32_t x = x0 + (int32_t)i * kw;
-        uint16_t c = (lit >> pc & 1u) ? ((int32_t)pc == low ? dark : col) : (ghost >> pc & 1u) ? GHOST_W : (out >> pc & 1u) ? ES_PURPLE : KEY_W;
+        uint16_t c = (lit >> pc & 1u) ? ((int32_t)pc == low ? dark : col) : (held_tint >> pc & 1u) ? tint_w : (ghost >> pc & 1u) ? GHOST_W : (out >> pc & 1u) ? ES_PURPLE : KEY_W;
         R(x, y, kw - 2, kh, c);
         if ((int32_t)pc == root)
             R(x + 9, y + kh - 11, 13, 7, SEQ_C);
@@ -1783,7 +1814,7 @@ static void draw_octave(int32_t y, int32_t kh, uint32_t lit, uint32_t ghost, uin
     for (i = 0; i < 5u; i++) {
         uint32_t pc = BPC[i];
         int32_t x = x0 + (int32_t)(BAT[i] + 1u) * kw - bw / 2 - 1;
-        uint16_t c = (lit >> pc & 1u) ? ((int32_t)pc == low ? dark : col) : (ghost >> pc & 1u) ? GHOST_B : (out && !(out >> pc & 1u)) ? BLK_IN : ES_INK;
+        uint16_t c = (lit >> pc & 1u) ? ((int32_t)pc == low ? dark : col) : (held_tint >> pc & 1u) ? tint_b : (ghost >> pc & 1u) ? GHOST_B : (out && !(out >> pc & 1u)) ? BLK_IN : ES_INK;
         R(x - 1, y, bw + 2, bh + 1, ES_INK);
         R(x, y, bw, bh, c);
         if ((int32_t)pc == root)
@@ -1801,15 +1832,17 @@ static uint32_t pcs_of(uint32_t part)
 }
 static void draw_half(uint32_t h, int32_t ly, int32_t ky, int32_t kh)
 {
-    uint32_t mode = set.mode[h], lit = pcs_of(h), ghost = 0, out = 0, i;
-    int32_t root = -1, low = -1, x;
+    uint32_t mode = set.mode[h], lit = pcs_of(h), ghost = 0, out = ~scale_mask() & 0xFFFu, i, held[2] = {0, 0};
+    int32_t root = set.root, low = -1, x;
     char t[16];
-    if (mode >= M_SCALE)                 /* the note modes: the other half faint under yours */
-        ghost = pcs_of(h ^ 1u);
-    if (mode == M_SCALE) {
-        out = ~scale_mask() & 0xFFFu;
-        root = set.root;
-    }
+    for (i = 0; i < 24u; i++)            /* the chords of the keys held, each half */
+        if (ui.keys >> i & 1u)
+            held[i / 12u] |= ui.kpcs[i];
+    if (mode >= M_SCALE)                 /* the note modes: the other half faint under yours, its whole chord */
+        ghost = pcs_of(h ^ 1u) | held[h ^ 1u];
+    held_tint = mode < M_SCALE ? held[h] : 0u;   /* ARP, the patterns: the chord stays shown between its notes */
+    tint_w = h ? RGB(0xEE, 0xC0, 0xBE) : RGB(0xC2, 0xDB, 0xEA);
+    tint_b = h ? RGB(0x8A, 0x58, 0x60) : RGB(0x50, 0x70, 0x8A);
     if (mode < M_SCALE)
         for (i = 0; i < 128u; i++)
             if (snd_nt[h][i]) {
@@ -1821,7 +1854,7 @@ static void draw_half(uint32_t h, int32_t ly, int32_t ky, int32_t kh)
         T(x + 8, ly, &FONT_XS, ui.msg[1], AIR_C);
     } else {
         x = T(6, ly, &FONT_XS, MODE_NAME[mode], half_col(h));
-        if (ui.chord[h][0] && lit)
+        if (ui.chord[h][0] && (lit || held[h]))
             T(x + 8, ly, &FONT_XS, ui.chord[h], C_WHITE);
         snd_name(h, t);
         if (set.oct[h]) {

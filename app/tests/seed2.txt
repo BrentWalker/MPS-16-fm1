@@ -101,21 +101,37 @@ key 11 up
 wait 200
 tap REC
 wait 60
-expect sqstate0 4
+expect sqstate0 3
 expect sqn0 >1
 expect sqbars0 1
 expect snd2 1
+# it plays while held
+key 24 down
 wait 400
+expect sqstate0 4
 shot s2-seq-playing.png
+key 24 up
+wait 60
+expect sqstate0 3
+# held + PLAY: latched, it plays on after you let go; a tap stops it
+key 24 down
+wait 100
+tap PLAY
+wait 30
+key 24 up
+wait 300
+expect sqstate0 4
 key 24 down
 wait 30
 key 24 up
 wait 60
 expect sqstate0 3
+# latched again, then GLO tapped: STOP ALL
 key 24 down
-wait 30
-key 24 up
 wait 60
+tap PLAY
+key 24 up
+wait 100
 expect sqstate0 4
 tap GLO
 wait 60

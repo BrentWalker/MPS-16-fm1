@@ -29,7 +29,7 @@ its own sound or MIDI channel, and its own octave.
 - **K1 to K4** change the four settings of the half you played last. The small knobs and the four boxes show them.
 - **OCT- / OCT+** move the half you played last.
 
-The screen: the right half on top, the left half under it, each lighting the notes it is sounding (any octave). The
+The screen: the right half on top, the left half under it, each lighting the notes it is sounding (any octave). Keys off your scale are greyed, and your root has an orange mark. On the chord modes the chord of the key you hold stays shown in a light tint, so an arp or a pattern shows its whole chord with each note lighting as it plays. The
 oval map at the bottom is the FM-1's keyboard: blue the left half, red the right, orange the sequences.
 
 ## 3. The modes
@@ -41,7 +41,7 @@ oval map at the bottom is the FM-1's keyboard: blue the left half, red the right
 | ARP | STYLE | DIR | RATE | RANGE (octaves) |
 | CHORD PAT | PATTERN | STYLE | SPEED | SWING |
 | NOTE PAT | PATTERN | SPEED | RANGE | HUMAN |
-| SCALE | FIT (all, chord notes, follow) | VOICE (poly, mono) | SLIDE | OFF-KEY (silent, snap) |
+| NOTES | FIT (all, chord notes, follow) | VOICE (poly, mono) | SLIDE | OFF-KEY (silent, snap) |
 | CHROMATIC | VOICE | SLIDE | VELOCITY (played, fixed) | HUMAN |
 
 - **STYLE**: the chord library: triad, 7th, 9th, sus2, sus4, add9, 6th, shell, rootless 9, 11th, 13th, cluster,
@@ -50,7 +50,7 @@ oval map at the bottom is the FM-1's keyboard: blue the left half, red the right
 - **INVERT**: which note is at the bottom, the chord kept in the same range.
 - **LOOSE**: each note a little early or late and a little softer or harder, like a hand.
 - **NOTE PAT** plays a figure from the key you press, once: runs, grace notes, turns, trills, gospel runs, flares.
-- **SCALE** greys out the keys that aren't in your scale and marks the root. FIT CHORD plays the nearest note of the
+- **NOTES** plays single notes of your scale; the keys off your scale are silent (or SNAP to the nearest). FIT CHORD plays the nearest note of the
   chord on the other half; FOLLOW plays the other half's bass note. MONO with SLIDE makes a bass line.
 - The note modes show the other half's notes faint under yours, and a dot where both play the same note.
 
@@ -63,12 +63,13 @@ the same, on its own part (sound or MIDI).
 
 - **Hold REC and tap one**: it's armed and flashes. It records from the instant you play your first note, at your
   tempo, on 16ths.
-- **Press REC again**: it stops recording, rounds to whole bars, and plays.
-- **Tap a sequence key**: it plays; tap it again and it stops.
+- **Press REC again**: it stops recording and rounds to whole bars.
+- **Hold a sequence key**: it plays while you hold it.
+- **Hold it and tap PLAY**: it latches and plays on after you let go. **Tap it** again to stop it.
 - **HOME + tap**: clear it.
 - **SEQ**: the sequences page: K1 sets the one you touch to LOOP or ONCE.
 
-PLAY and REC are kept for the looper (coming next); REC's only other job is recording a sequence.
+PLAY and REC are otherwise kept for the looper (coming next).
 
 A new sequence takes the sound of the half it was played on.
 
@@ -95,7 +96,7 @@ The sixth row, **CLICK**, is the metronome (speaker only): turn **SELECT** to re
 - **Sequence keys**: dark empty, lit with something on them, dim armed and recording, pulsing with the beat while
   playing.
 - **The halves' keys**: dim, bright the root (the note modes) or the bass of the chord sounding (the chord modes),
-  bright while you press them; on SCALE a key off your scale is dark (it plays nothing).
+  bright while you press them; on NOTES a key off your scale is dark (it plays nothing).
 
 ## 7. The rest
 
