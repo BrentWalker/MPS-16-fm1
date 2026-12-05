@@ -16,7 +16,7 @@ uses the first. Play a note again to take it out.
 | K2 | the root |
 | K3 | the scale, by name |
 
-Press **HOME** to play. **GLO** brings this page back at any time.
+Press **HOME** to play. **Hold GLO** to come back to this page at any time.
 
 ## 2. Play: two halves
 
@@ -61,12 +61,14 @@ oval map at the bottom is the FM-1's keyboard: blue the left half, red the right
 The last three keys (F5, F#5, G5) are three sequences. Each records exactly what the halves play and plays it back
 the same, on its own part (sound or MIDI).
 
-- **Tap an empty one**: it blinks. Play: it records from your first note, on 16ths.
-- **Tap it again**: it stops recording, rounds to whole bars, and plays.
-- **Tap a stopped one**: it plays. **Tap a playing one**: it stops.
-- **Hold REC and tap one**: record over it. **HOME + tap**: clear it.
-- **PLAY**: stops the sequences playing, or plays them all. **HOME + PLAY**: STOP ALL.
+- **Hold REC and tap one**: it's armed and flashes. It records from the instant you play your first note, at your
+  tempo, on 16ths.
+- **Press REC again**: it stops recording, rounds to whole bars, and plays.
+- **Tap a sequence key**: it plays; tap it again and it stops.
+- **HOME + tap**: clear it.
 - **SEQ**: the sequences page: K1 sets the one you touch to LOOP or ONCE.
+
+PLAY and REC are kept for the looper (coming next); REC's only other job is recording a sequence.
 
 A new sequence takes the sound of the half it was played on.
 
@@ -88,6 +90,7 @@ A part on MIDI sends its notes out over USB and Bluetooth and plays no sound.
 
 | Control | Does |
 |---|---|
+| GLO | a tap: STOP ALL (every sound and sequence off). Held: your scale |
 | EDIT | TAP tempo; it blinks on the beat |
 | SELECT | the tempo, a BPM a step |
 | SAVE | saves your settings and the sequences |

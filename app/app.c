@@ -4,8 +4,8 @@
  * The keyboard in two halves, F3-E4 (LEFT) and F4-E5 (RIGHT), each with its own play mode (PRESET: the left's, ALGO:
  * the right's): CHORDS, STRUM, ARP, CHORD PATTERN, NOTE PATTERN, SCALE NOTES, CHROMATIC; K1-K4 the mode's four
  * settings, for the half played last; OCT- / OCT+ its octave. The last three keys (F5, F#5, G5) are SEQUENCES: tap an
- * empty one, play, tap it again: it plays back what you played (loop or once: SEQ). GLO: your scale (play a few notes,
- * pick one). SEL: the five parts' sounds or MIDI 1-16. EDIT: TAP tempo. HOME held: SHIFT. SAVE. MIDI over USB and
+ * REC held + one: armed, it records from your first note; REC again: it plays back what you played (loop or once:
+ * SEQ); a tap: play, stop. GLO: a tap STOP ALL; held, your scale (play a few notes, pick one). SEL: the five parts' sounds or MIDI 1-16. EDIT: TAP tempo. HOME held: SHIFT. SAVE. MIDI over USB and
  * Bluetooth, clock out and in.
  *
  * Part of the unity build (device/unity.c, host/plat_host.c), after the platform: gfx.c and announce.c are in
@@ -952,6 +952,7 @@ static struct {
     uint32_t knob_at;                    /* a knob turned then: its name shows */
     uint8_t knob_k;
     uint32_t tap[4];
+    uint32_t glo_at;                     /* GLO went down then (0: up, or held past) */
     uint8_t tap_n;
     uint16_t picks;                      /* GLO: the notes played */
     uint8_t first_pick, sc_sel, sc_n;
@@ -1444,19 +1445,17 @@ static void seq_key(uint32_t k, uint32_t now)   /* a sequence key: record, stop,
         app_say(t, "CLEARED");
         return;
     }
-    if (btn_now >> B_REC & 1u) {         /* REC held: record over it */
+    if (btn_now >> B_REC & 1u) {         /* REC held: armed, it records from your first note */
         ui.rec_used = 1;
         seq_cmd(C_SEQARM, k);
         app_say(t, "PLAY TO RECORD");
         return;
     }
-    if (st == SQ_EMPTY) {
-        seq_cmd(C_SEQARM, k);
-        app_say(t, "PLAY TO RECORD");
-    } else if (st == SQ_ARMED || st == SQ_REC) {
-        seq_cmd(C_SEQSTOP, k);
-        app_say(t, st == SQ_REC ? "RECORDED" : "NOTHING PLAYED");
-    } else if (st == SQ_STOP) {
+    if (st == SQ_EMPTY)
+        app_say(t, "HOLD REC, TAP TO RECORD");
+    else if (st == SQ_ARMED || st == SQ_REC)
+        app_say(t, "REC STOPS IT");
+    else if (st == SQ_STOP) {
         seq_cmd(C_SEQPLAY, k);
         app_say(t, set.once[k] ? "PLAY ONCE" : "LOOP");
     } else {
@@ -1544,22 +1543,40 @@ static void input(void)
             }
             continue;
         }
-        if (i == B_REC) {
-            if (down)
+        if (i == B_REC) {                /* REC: a sequence recording, stopped; held + a sequence key: armed */
+            if (down) {
                 ui.rec_used = 0;
+                if (sq_rec >= 0) {
+                    char t[12] = "SEQ ";
+                    uint32_t k = (uint32_t)sq_rec;
+                    num_text((int32_t)k + 1, t + 4, 0);
+                    seq_cmd(C_SEQSTOP, k);
+                    app_say(t, sq_state[k] == SQ_REC ? "RECORDED" : "NOTHING PLAYED");
+                    ui.rec_used = 1;
+                }
+            }
             if (up && !ui.rec_used)
                 app_say("REC", "HOLD IT, TAP A SEQ KEY");
+            continue;
+        }
+        if (i == B_GLO) {                /* GLO: a tap, STOP ALL; held, your scale */
+            if (down)
+                ui.glo_at = now ? now : 1u;
+            else if ((btn & bit) && ui.glo_at && now - ui.glo_at >= 600u) {
+                ui.glo_at = 0;
+                ui.screen = SCR_SCALE;
+                ui.picks = 0, ui.sc_n = 0;
+                ui.redraw = 1;
+            } else if (up && ui.glo_at) {
+                ui.glo_at = 0;
+                all_off();
+                app_say("STOP ALL", "EVERYTHING OFF");
+            }
             continue;
         }
         if (!down)
             continue;
         switch (i) {
-        case B_GLO:
-            ui.screen = ui.screen == SCR_SCALE ? SCR_PLAY : SCR_SCALE;
-            if (ui.screen == SCR_SCALE)
-                ui.picks = 0, ui.sc_n = 0;
-            ui.redraw = 1;
-            break;
         case B_SEL:
             ui.screen = ui.screen == SCR_SOUND ? SCR_PLAY : SCR_SOUND;
             ui.part = ui.h;
@@ -1586,20 +1603,7 @@ static void input(void)
             app_say("SAVE", save_all() ? "FAILED" : "SAVED");
             break;
         case B_PLAY:
-            if (shift()) {
-                all_off();
-                app_say("STOP ALL", "EVERYTHING OFF");
-            } else {
-                uint32_t k, any = 0;
-                for (k = 0; k < 3u; k++)
-                    any |= sq_state[k] == SQ_PLAY;
-                for (k = 0; k < 3u; k++)
-                    if (any)
-                        seq_cmd(C_SEQHALT, k);
-                    else if (sq_state[k] == SQ_STOP)
-                        seq_cmd(C_SEQPLAY, k);
-                app_say("SEQUENCES", any ? "STOPPED" : "PLAYING");
-            }
+            app_say("PLAY", "THE LOOPER: COMING NEXT");
             break;
         case B_OCTDN:
         case B_OCTUP: {
