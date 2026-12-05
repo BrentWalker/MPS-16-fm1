@@ -85,6 +85,12 @@ jobs:
           rm -rf "$RUNNER_TEMP/v/$VERSION"
           mkdir -p "$RUNNER_TEMP/v/$VERSION"
           cp -r app/build/site/. "$RUNNER_TEMP/v/$VERSION/"
+          # SEED 2 (the seed2 branch): SEED stays at the top of the site; this build goes only to v/VERSION
+          if [ -d "$RUNNER_TEMP/old" ]; then
+            rm -rf app/build/site && mkdir -p app/build/site
+            cp -r "$RUNNER_TEMP/old/." app/build/site/
+            rm -rf app/build/site/.git
+          fi
           mkdir -p app/build/site/v
           cp -r "$RUNNER_TEMP/v/." app/build/site/v/
           cd app/build/site
@@ -92,6 +98,6 @@ jobs:
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add -A
-          git commit -q -m "Site for MPS-16 ver FM1 $VERSION (from ${GITHUB_SHA::7})"
+          git commit -q -m "Site: SEED 2 $VERSION added at v/$VERSION (from ${GITHUB_SHA::7})"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
           echo "pushed the site to gh-pages"

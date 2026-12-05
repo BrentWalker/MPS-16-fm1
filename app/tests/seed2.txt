@@ -1,0 +1,157 @@
+# SEED 2 in the host simulator: from the repository, ./build.sh --host, then from base/:
+#   ../app/build/host/mps-16_host ../app/tests/seed2.txt ../app/build/host
+wait 600
+# it starts on your scale: play C, Eb, G
+expect screen 1
+shot s2-scale-empty.png
+key 7 down
+wait 30
+key 7 up
+key 10 down
+wait 30
+key 10 up
+key 14 down
+wait 30
+key 14 up
+wait 60
+expect root 0
+expect scale 0
+shot s2-scale.png
+tap HOME
+wait 60
+expect screen 0
+expect mode0 1
+expect mode1 5
+# the left half: STRUM, a chord from C
+key 7 down
+wait 400
+expect players 1
+expect voices >2
+expect pc0_0 1
+expect pc0_3 1
+expect pc0_7 1
+# the right half at once: SCALE, G
+key 14 down
+wait 200
+key 19 down
+wait 200
+expect pc1_0 1
+shot s2-play.png
+key 19 up
+key 14 up
+key 7 up
+wait 300
+expect players 0
+# SCALE: a key off your scale is silent
+key 20 down
+wait 100
+expect players 0
+key 20 up
+# a knob: the right half's (played last) FIT
+turn K4 1
+wait 30
+expect par13 1
+key 20 down
+wait 100
+expect players 1
+key 20 up
+wait 60
+# PRESET: the left half's mode, to ARP
+turn PRESET 1
+wait 30
+expect mode0 2
+expect half 0
+key 7 down
+wait 600
+expect players 1
+key 7 up
+wait 100
+expect players 0
+turn PRESET -1
+wait 30
+# CHORDS (the left half's mode turned back once more)
+turn PRESET -1
+wait 30
+expect mode0 0
+key 9 down
+wait 200
+expect voices >2
+key 9 up
+wait 100
+# a sequence: tap it, play, tap it again: it plays back
+key 24 down
+wait 30
+key 24 up
+wait 30
+expect sqstate0 1
+key 7 down
+wait 300
+key 7 up
+wait 200
+key 11 down
+wait 300
+key 11 up
+wait 200
+key 24 down
+wait 30
+key 24 up
+wait 60
+expect sqstate0 4
+expect sqn0 >1
+expect sqbars0 1
+expect snd2 1
+wait 400
+shot s2-seq-playing.png
+tap PLAY
+wait 60
+expect sqstate0 3
+# SEL: the sounds, the right half's to MIDI 1
+tap SEL
+wait 60
+expect screen 2
+key 14 down
+wait 30
+key 14 up
+turn K1 3
+wait 30
+expect snd1 10
+shot s2-sound.png
+key 14 down
+wait 60
+expect midi_ch 0
+key 14 up
+tap SEL
+wait 60
+expect screen 0
+# SEQ: the sequences
+tap SEQ
+wait 60
+expect screen 3
+turn K1 1
+wait 30
+shot s2-seq.png
+tap HOME
+wait 60
+expect screen 0
+# OCT on the half played last, TAP tempo on EDIT
+tap OCT+
+wait 30
+tap EDIT
+wait 440
+tap EDIT
+wait 440
+tap EDIT
+wait 60
+expect bpm >100
+expect bpm <140
+# SHIFT + a sequence key: cleared
+press HOME
+key 24 down
+wait 30
+key 24 up
+release HOME
+wait 60
+expect sqstate0 0
+tap SAVE
+wait 60
+shot s2-end.png

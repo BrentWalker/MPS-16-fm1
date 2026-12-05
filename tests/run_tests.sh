@@ -5,7 +5,7 @@ set -eu
 cd "$(dirname "$0")/.."
 ./build.sh --host
 cd base
-for t in seed; do
+for t in seed2; do
     out=$(../app/build/host/mps-16_host "../app/tests/$t.txt" ../app/build/host 2>&1)
     echo "$out" | grep -E "FAIL|host:" || true
     if echo "$out" | grep -q "FAIL\|EXPECTATIONS FAILED"; then
