@@ -86,7 +86,16 @@ Five parts: LEFT, RIGHT, SEQ 1, SEQ 2, SEQ 3. Touch a part (any key of a half, o
 
 A part on MIDI sends its notes out over USB and Bluetooth and plays no sound.
 
-## 6. The rest
+## 6. The lights
+
+- **Buttons**: lit when they have a job, dim while you hold them. EDIT blinks the tempo. ENV, LFO, FX and PLAY stay
+  dark until they do something.
+- **Sequence keys**: dark empty, lit with something on them, dim armed and recording, pulsing with the beat while
+  playing.
+- **The halves' keys**: dim, bright the root (the note modes) or the bass of the chord sounding (the chord modes),
+  bright while you press them; on SCALE a key off your scale is dark (it plays nothing).
+
+## 7. The rest
 
 | Control | Does |
 |---|---|

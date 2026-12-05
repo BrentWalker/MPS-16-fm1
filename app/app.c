@@ -1966,39 +1966,58 @@ static void draw_screen(void)
 }
 
 /* ================================================================= lights === */
-static void lights(void)
+static void lights(void)                 /* buttons with a job lit, dim while held (EDIT: the beat); sequences dark
+                                          * empty, lit with notes, dim armed, pulsing playing; the halves' keys dim,
+                                          * bright the root or the chord's bass, off a key SCALE won't play */
 {
-    uint32_t now = plat_ms(), b = 0, bd = 0, kb = 0, kd = 0, k, beat = (now * (uint32_t)tempo / 60u) % 1000u < 120u;
-    uint32_t dimb = 1u << B_OCTDN | 1u << B_OCTUP | 1u << B_PLAY | 1u << B_REC | 1u << B_EDIT;
-    b = ((1u << NB) - 1u) & ~dimb;
-    bd = dimb;
-    if (beat)
-        b |= 1u << B_EDIT;               /* TAP: the beat */
+    uint32_t now = plat_ms(), b, bd, kb = 0, kd = 0, k, beat = (now * (uint32_t)tempo / 60u) % 1000u < 150u;
+    uint32_t used = ((1u << NB) - 1u) & ~(1u << B_ENV | 1u << B_LFO | 1u << B_FX | 1u << B_PLAY);
+    uint32_t held = ui.btn & used;
+    b = used & ~held;
+    bd = held;
+    if (!beat && !(held >> B_EDIT & 1u)) {   /* EDIT, TAP: on the beat */
+        b &= ~(1u << B_EDIT);
+        bd |= 1u << B_EDIT;
+    }
     for (k = 0; k < 3u; k++) {
         uint32_t bit = 1u << (K_SEQ0 + k), st = sq_state[k];
-        if (st == SQ_PLAY) {
-            if (beat || (now / 250u) % 2u)
+        if (st == SQ_ARMED || st == SQ_REC)
+            kd |= bit;
+        else if (st == SQ_STOP)
+            kb |= bit;
+        else if (st == SQ_PLAY) {
+            if (beat)
                 kb |= bit;
             else
                 kd |= bit;
-            b |= 1u << B_PLAY;
-        } else if (st == SQ_ARMED) {
-            if ((now / 120u) % 2u)
+        }
+    }
+    {
+        int32_t bass[2] = {-1, -1};
+        uint32_t h, i;
+        for (h = 0; h < 2u; h++)
+            for (i = 0; i < 128u; i++)
+                if (snd_nt[h][i]) {
+                    bass[h] = (int32_t)(i % 12u);
+                    break;
+                }
+        for (k = 0; k < 24u; k++) {
+            uint32_t mode = set.mode[k / 12u], pc = (uint32_t)(53 + k) % 12u, bit = 1u << k;
+            h = k / 12u;
+            if (ui.screen != SCR_PLAY) {
+                if (pc == set.root)
+                    kb |= bit;
+                else
+                    kd |= bit;
+            } else if (mode == M_SCALE && !in_scale(pc))
+                ;                        /* off: SCALE plays nothing there */
+            else if ((mode >= M_NPAT && pc == set.root) || (mode < M_NPAT && (int32_t)pc == bass[h]))
                 kb |= bit;
-        } else if (st == SQ_REC) {
-            kb |= bit;
-            b |= 1u << B_REC;
-        } else if (st == SQ_STOP)
-            kb |= bit;
-        else
-            kd |= bit;
+            else
+                kd |= bit;
+        }
     }
-    for (k = 0; k < 24u; k++) {          /* SCALE: your scale's keys glow */
-        uint32_t h = k / 12u;
-        if (ui.screen == SCR_PLAY && set.mode[h] == M_SCALE && in_scale((uint32_t)(53 + k)))
-            kd |= 1u << k;
-    }
-    kb |= ui.keys & ((1u << 24) - 1u);
+    kb |= ui.keys & ((1u << 24) - 1u);   /* the keys held: bright */
     plat_lights(b, kb, bd & ~b, kd & ~kb, 1);
 }
 
