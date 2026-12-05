@@ -1699,7 +1699,7 @@ static void Tc(int32_t x, int32_t w, int32_t y, const felucca_font_t *f, const c
     T(x + (w - text_w(f, s)) / 2, y, f, s, c);
 }
 static void Tr(int32_t xr, int32_t y, const felucca_font_t *f, const char *s, uint16_t c) { T(xr - text_w(f, s), y, f, s, c); }
-static void ring(int32_t cx, int32_t cy, int32_t r, uint16_t c)
+static void dial_ring(int32_t cx, int32_t cy, int32_t r, uint16_t c)
 {
     int32_t a;
     for (a = 0; a < 44; a++) {
@@ -1791,7 +1791,7 @@ static void draw_knobs(int32_t y)        /* the four knobs, small, at the right;
     for (k = 0; k < 4u; k++) {
         int32_t cx = 158 + (int32_t)k * 22, cy = y + 9, n = KNOBS[m].n[k] > 1u ? KNOBS[m].n[k] - 1 : 1;
         float f = (float)set.par[h][m][k] / (float)n, a = (-135.0f + 270.0f * f) * 0.0174533f;   /* from straight up */
-        ring(cx, cy, 7, BLK_IN);
+        dial_ring(cx, cy, 7, BLK_IN);
         cv_line(cx, cy - oy, cx + (int32_t)(6.0f * fm_sinf(a)), cy - oy - (int32_t)(6.0f * fm_cosf(a)), half_col(h));
     }
 }
