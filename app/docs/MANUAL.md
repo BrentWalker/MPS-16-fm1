@@ -76,7 +76,7 @@ A new sequence takes the sound of the half it was played on.
 
 ![Sounds](img/seed2-sound.png)
 
-Five parts: LEFT, RIGHT, SEQ 1, SEQ 2, SEQ 3. Touch a part (any key of a half, or a sequence key), then:
+Five parts: LEFT, RIGHT, SEQ 1, SEQ 2, SEQ 3. Touch a part (any key of a half, or a sequence key), or turn SELECT through them, then:
 
 | Knob | Does |
 |---|---|
@@ -86,9 +86,11 @@ Five parts: LEFT, RIGHT, SEQ 1, SEQ 2, SEQ 3. Touch a part (any key of a half, o
 
 A part on MIDI sends its notes out over USB and Bluetooth and plays no sound.
 
+The sixth row, **CLICK**, is the metronome (speaker only): turn **SELECT** to reach it, K2 its volume.
+
 ## 6. The lights
 
-- **Buttons**: lit when they have a job, dim while you hold them. EDIT blinks the tempo. ENV, LFO, FX and PLAY stay
+- **Buttons**: lit when they have a job, dim while you hold them. EDIT shows the beat (and the metronome, as above). ENV, LFO, FX and PLAY stay
   dark until they do something.
 - **Sequence keys**: dark empty, lit with something on them, dim armed and recording, pulsing with the beat while
   playing.
@@ -100,7 +102,7 @@ A part on MIDI sends its notes out over USB and Bluetooth and plays no sound.
 | Control | Does |
 |---|---|
 | GLO | a tap: STOP ALL (every sound and sequence off). Held: your scale |
-| EDIT | TAP tempo; it blinks on the beat |
+| EDIT | a tap: TAP tempo. Held: the metronome on (held again: off), beat 1 higher. Its light flashes on with the beat when the metronome is off, and goes dark on the beat when it's on. While a sequence is armed or recording the metronome clicks by itself, its bar starting at your first note |
 | SELECT | the tempo, a BPM a step |
 | SAVE | saves your settings and the sequences |
 | ENV, LFO, FX | coming next |

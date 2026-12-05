@@ -181,13 +181,14 @@ static const char *const FIT_NAME[3] = {"ALL", "CHORD", "FOLLOW"};
 /* ================================================================ settings === */
 /* the five parts: the two halves and the three sequences, each a sound or a MIDI channel */
 enum { P_LEFT, P_RIGHT, P_SEQ1, P_SEQ2, P_SEQ3, NPARTS };
+#define P_CLICK NPARTS                   /* the metronome: speaker only */
 #define NSOUNDS 10u
 #define NSEL (NSOUNDS + 16u)             /* SEL's list: the sounds, then MIDI 1-16 */
-#define SET_MAGIC 0x31413253u            /* "S2A1" */
+#define SET_MAGIC 0x32413253u            /* "S2A2" */
 typedef struct {
     uint32_t magic;
     uint8_t root, scale, bpm, ble;
-    uint8_t clk_out, clk_in, rsv0, rsv1;
+    uint8_t clk_out, clk_in, metro, click_vol;   /* the metronome (EDIT held), its volume (SEL: CLICK) */
     uint8_t mode[2];
     int8_t oct[2];
     uint8_t par[2][NMODES][4];           /* each half's settings, mode by mode */
@@ -209,6 +210,7 @@ static void settings_defaults(void)
     set.ble = 1;
     set.clk_out = 1;
     set.clk_in = 1;
+    set.click_vol = 6;
     set.mode[0] = M_STRUM;
     set.mode[1] = M_SCALE;
     for (h = 0; h < 2u; h++)
@@ -226,7 +228,7 @@ static void settings_defaults(void)
 static int settings_ok(void)
 {
     uint32_t h, m, k;
-    if (set.magic != SET_MAGIC || set.root > 11u || set.scale >= NSCALES || set.bpm < 40u || set.bpm > 240u)
+    if (set.magic != SET_MAGIC || set.click_vol > 10u || set.root > 11u || set.scale >= NSCALES || set.bpm < 40u || set.bpm > 240u)
         return 0;
     for (h = 0; h < 2u; h++) {
         if (set.mode[h] >= NMODES || set.oct[h] < -3 || set.oct[h] > 3)
@@ -258,7 +260,8 @@ typedef struct {
     uint8_t wave;
     float det, fm, fc, fc_vel, fc_env, att, sus, dec, rel, gain;
 } sound_t;
-static const sound_t SOUNDS[NSOUNDS] = {
+#define SND_CLICK NSOUNDS
+static const sound_t SOUNDS[NSOUNDS + 1u] = {
     {"WARM", W_SAW2, 1.0058f, 0, 700, 2600, 1800, 0.0045f, 0.62f, 0.00012f, 0.99975f, 1.0f},
     {"KEYS", W_FM, 1.0f, 1.6f, 9000, 0, 0, 0.02f, 0.0f, 0.00005f, 0.9993f, 1.4f},
     {"ORGAN", W_ORGAN, 1.0f, 0, 9000, 0, 0, 0.01f, 1.0f, 0.001f, 0.9993f, 0.75f},
@@ -268,7 +271,8 @@ static const sound_t SOUNDS[NSOUNDS] = {
     {"BELL", W_FM, 3.5f, 2.4f, 9000, 0, 0, 0.03f, 0.0f, 0.000025f, 0.99985f, 1.3f},
     {"LEAD", W_SQR2, 1.004f, 0, 1300, 3000, 1500, 0.01f, 0.8f, 0.0002f, 0.9995f, 0.8f},
     {"PAD", W_SAW2, 1.009f, 0, 700, 900, 500, 0.00004f, 0.9f, 0.0002f, 0.99995f, 1.0f},
-    {"BRASS", W_SAW2, 1.002f, 0, 450, 2400, 2600, 0.004f, 0.75f, 0.0003f, 0.9993f, 0.9f}};
+    {"BRASS", W_SAW2, 1.002f, 0, 450, 2400, 2600, 0.004f, 0.75f, 0.0003f, 0.9993f, 0.9f},
+    {"CLICK", W_FM, 2.0f, 0.5f, 9000, 0, 0, 0.1f, 0.0f, 0.0008f, 0.999f, 1.0f}};
 typedef struct {
     int8_t note;
     uint8_t gate, part, snd, stage;
@@ -278,8 +282,8 @@ typedef struct {
 static voice_t vo[NVOICES];
 static uint32_t vo_clock;
 static float gain_now;
-static uint8_t part_snd[NPARTS], part_mono[NPARTS];
-static float part_glide[NPARTS], part_gl[NPARTS], part_gr[NPARTS];
+static uint8_t part_snd[NPARTS + 1u], part_mono[NPARTS + 1u];
+static float part_glide[NPARTS + 1u], part_gl[NPARTS + 1u], part_gr[NPARTS + 1u];
 static float sinp(float p)
 {
     float u = 2.0f * p - 1.0f, y = 4.0f * u * (1.0f - fm_fabsf(u));
@@ -290,7 +294,7 @@ static void voice_on(uint32_t note, uint32_t vel, uint32_t part)
 {
     uint32_t i, best = 0, oldest = 0xFFFFFFFFu;
     float inc = 440.0f * fm_exp2f((float)((int32_t)note - 69) / 12.0f) / SR;
-    if (part >= NPARTS || part_snd[part] >= NSOUNDS)   /* this part goes out as MIDI */
+    if (part > P_CLICK || (part < NPARTS && part_snd[part] >= NSOUNDS))   /* this part goes out as MIDI */
         return;
     if (part_mono[part])                 /* mono: the part's one voice moves to the new note */
         for (i = 0; i < NVOICES; i++)
@@ -386,6 +390,9 @@ typedef struct {
 } seqs_t;
 static PLAT_POOL seqs_t SQ;
 enum { SQ_EMPTY, SQ_ARMED, SQ_REC, SQ_STOP, SQ_PLAY };
+static volatile float m_ph;             /* the metronome: samples into the beat */
+static volatile uint32_t m_beat;         /* beats since its bar began (beat 1: m_beat % 4 == 0) */
+static volatile uint8_t m_reset;         /* a recording began: the bar starts now */
 static volatile uint8_t sq_state[3];
 static volatile int8_t sq_rec = -1;      /* the one recording (armed, then recording) */
 static volatile float sq_pos[3];         /* ticks: playing, into the sequence; recording, since its first note */
@@ -406,6 +413,7 @@ static void seq_rec(uint32_t on, uint32_t part, uint32_t m, uint32_t v)   /* a h
             return;
         sq_state[k] = SQ_REC;
         sq_pos[k] = 0.0f;
+        m_reset = 1;
         q->n = 0;
         q->from = (uint8_t)part;
     }
@@ -804,6 +812,27 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         part_gl[i] = vl * (1.0f - pn) * 1.4142f;
         part_gr[i] = vl * pn * 1.4142f;
     }
+    part_snd[P_CLICK] = SND_CLICK;
+    part_gl[P_CLICK] = part_gr[P_CLICK] = (float)set.click_vol / 6.0f;
+    {                                    /* the metronome: EDIT held, or a sequence armed or recording; beat 1 higher */
+        float spb = SR * 60.0f / (float)tempo;
+        int on = set.metro || sq_rec >= 0;
+        if (m_reset) {
+            m_reset = 0;
+            m_ph = 0.0f;
+            m_beat = 0;
+            if (on)
+                voice_on(96, 120, P_CLICK);
+        } else {
+            m_ph += (float)n;
+            if (m_ph >= spb) {
+                m_ph -= spb;
+                m_beat++;
+                if (on)
+                    voice_on(m_beat % 4u ? 84u : 96u, m_beat % 4u ? 90u : 120u, P_CLICK);
+            }
+        }
+    }
     for (i = 0; i < 2u; i++) {           /* mono and slide: SCALE and CHROMATIC's VOICE, SLIDE */
         uint32_t m = set.mode[i], mono = 0, sl = 0;
         if (m == M_SCALE) {
@@ -847,10 +876,10 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         float fc, c, g, gl, gr;
         if (!x->stage)
             continue;
-        S = &SOUNDS[x->snd % NSOUNDS];
+        S = &SOUNDS[x->snd % (NSOUNDS + 1u)];
         g = x->vel * S->gain;
-        gl = g * part_gl[x->part % NPARTS];
-        gr = g * part_gr[x->part % NPARTS];
+        gl = g * part_gl[x->part % (NPARTS + 1u)];
+        gr = g * part_gr[x->part % (NPARTS + 1u)];
         fc = S->fc + S->fc_vel * x->vel * x->vel + S->fc_env * x->env;
         c = fm_minf(0.95f, 6.2831853f * fc / SR);
         for (i = 0; i < n; i++) {
@@ -952,7 +981,7 @@ static struct {
     uint32_t knob_at;                    /* a knob turned then: its name shows */
     uint8_t knob_k;
     uint32_t tap[4];
-    uint32_t glo_at;                     /* GLO went down then (0: up, or held past) */
+    uint32_t glo_at, edit_at;            /* GLO, EDIT went down then (0: up, or held past) */
     uint8_t tap_n;
     uint16_t picks;                      /* GLO: the notes played */
     uint8_t first_pick, sc_sel, sc_n;
@@ -1559,6 +1588,20 @@ static void input(void)
                 app_say("REC", "HOLD IT, TAP A SEQ KEY");
             continue;
         }
+        if (i == B_EDIT) {               /* EDIT: a tap, TAP tempo; held, the metronome on or off */
+            if (down) {
+                ui.edit_at = now ? now : 1u;
+                tap_tempo(now);
+            } else if ((btn & bit) && ui.edit_at && now - ui.edit_at >= 600u) {
+                ui.edit_at = 0;
+                ui.tap_n = 0;
+                set.metro ^= 1u;
+                set_dirty = 1;
+                app_say("METRONOME", set.metro ? "ON" : "OFF");
+            } else if (up)
+                ui.edit_at = 0;
+            continue;
+        }
         if (i == B_GLO) {                /* GLO: a tap, STOP ALL; held, your scale */
             if (down)
                 ui.glo_at = now ? now : 1u;
@@ -1585,9 +1628,6 @@ static void input(void)
         case B_SEQ:
             ui.screen = ui.screen == SCR_SEQ ? SCR_PLAY : SCR_SEQ;
             ui.redraw = 1;
-            break;
-        case B_EDIT:
-            tap_tempo(now);
             break;
         case B_ARP:
             set.mode[ui.h] = M_ARP;
@@ -1622,6 +1662,11 @@ static void input(void)
     {                                    /* the knobs */
         int32_t es = plat_enc(EN_SELECT), ep = plat_enc(EN_PRESET), ea = plat_enc(EN_ALGO), kd[4];
         kd[0] = plat_enc(EN_K1), kd[1] = plat_enc(EN_K2), kd[2] = plat_enc(EN_K3), kd[3] = plat_enc(EN_K4);
+        if (es && ui.screen == SCR_SOUND) {   /* SEL: SELECT steps through the parts (CLICK the last) */
+            ui.part = (uint8_t)clamp((int32_t)ui.part + es, 0, NPARTS);
+            ui.redraw = 1;
+            es = 0;
+        }
         if (es) {                        /* SELECT: the tempo */
             char b[8];
             set.bpm = (uint8_t)clamp((int32_t)set.bpm + es, 40, 240);
@@ -1654,6 +1699,12 @@ static void input(void)
                     set.scale = (uint8_t)(((int32_t)set.scale + kd[i] % (int32_t)NSCALES + (int32_t)NSCALES) % (int32_t)NSCALES);
                     set_dirty = 1;
                 }
+                continue;
+            }
+            if (ui.screen == SCR_SOUND && ui.part == NPARTS) {   /* CLICK: its volume */
+                if (i == 1u)
+                    set.click_vol = (uint8_t)clamp((int32_t)set.click_vol + kd[i], 0, 10);
+                set_dirty = 1;
                 continue;
             }
             if (ui.screen == SCR_SOUND) {
@@ -1888,12 +1939,21 @@ static void draw_sound(void)
     uint32_t p;
     char t[16];
     T(6, 4, &FONT_XS, "SOUNDS", SEQ_C);
-    Tr(234, 4, &FONT_XS, "TOUCH A PART", LAB_LABEL);
-    for (p = 0; p < NPARTS; p++) {
-        int32_t y = 22 + (int32_t)p * 28;
+    Tr(234, 4, &FONT_XS, "TOUCH A PART, OR SELECT", LAB_LABEL);
+    for (p = 0; p <= NPARTS; p++) {
+        int32_t y = 20 + (int32_t)p * 25;
+        if (p == NPARTS) {               /* the metronome */
+            if (ui.part == NPARTS)
+                R(4, y - 3, 232, 24, ES_SLATE);
+            T(10, y + 3, &FONT_XS, "CLICK", AIR_C);
+            T(70, y + 1, &FONT_B, set.metro ? "ON" : "OFF", C_WHITE);
+            num_text(set.click_vol, t, 0);
+            Tr(200, y + 3, &FONT_XS, t, LAB_LABEL);
+            continue;
+        }
         uint16_t c = p < 2u ? half_col(p) : SEQ_C;
         if (p == ui.part)
-            R(4, y - 3, 232, 26, ES_SLATE);
+            R(4, y - 3, 232, 24, ES_SLATE);
         part_name(p, t);
         T(10, y + 3, &FONT_XS, t, c);
         snd_name(p, t);
@@ -1904,8 +1964,15 @@ static void draw_sound(void)
         Tr(230, y + 3, &FONT_XS, set.pan[p] ? t : "C", LAB_LABEL);
     }
     {
-        static const char *const NM[4] = {"SOUND", "VOLUME", "PAN", ""};
+        static const char *const NM[4] = {"SOUND", "VOLUME", "PAN", ""}, *const NC[4] = {"", "VOLUME", "", ""};
         char val[4][16];
+        if (ui.part == NPARTS) {
+            val[0][0] = val[2][0] = val[3][0] = 0;
+            num_text(set.click_vol, val[1], 0);
+            draw_slots(176, NC, val, SEQ_C);
+            draw_map(216);
+            return;
+        }
         snd_name(ui.part, val[0]);
         num_text(set.vol[ui.part % NPARTS], val[1], 0);
         num_text(set.pan[ui.part % NPARTS], val[2], set.pan[ui.part % NPARTS] != 0);
@@ -1970,14 +2037,18 @@ static void lights(void)                 /* buttons with a job lit, dim while he
                                           * empty, lit with notes, dim armed, pulsing playing; the halves' keys dim,
                                           * bright the root or the chord's bass, off a key SCALE won't play */
 {
-    uint32_t now = plat_ms(), b, bd, kb = 0, kd = 0, k, beat = (now * (uint32_t)tempo / 60u) % 1000u < 150u;
+    uint32_t now = plat_ms(), b, bd, kb = 0, kd = 0, k, beat = m_ph < SR * 0.15f;
     uint32_t used = ((1u << NB) - 1u) & ~(1u << B_ENV | 1u << B_LFO | 1u << B_FX | 1u << B_PLAY);
     uint32_t held = ui.btn & used;
     b = used & ~held;
     bd = held;
-    if (!beat && !(held >> B_EDIT & 1u)) {   /* EDIT, TAP: on the beat */
+    if (!(held >> B_EDIT & 1u)) {       /* EDIT: the beat; the metronome off: flashing on, on: flashing off */
+        int lit = set.metro ? !beat : beat;
         b &= ~(1u << B_EDIT);
-        bd |= 1u << B_EDIT;
+        if (lit)
+            b |= 1u << B_EDIT;
+        else if (!set.metro)
+            bd |= 1u << B_EDIT;
     }
     for (k = 0; k < 3u; k++) {
         uint32_t bit = 1u << (K_SEQ0 + k), st = sq_state[k];
@@ -2126,6 +2197,12 @@ int app_expect(const char *what, int *got)
         *got = (int)tempo;
     else if (!strcmp(what, "half"))
         *got = ui.h;
+    else if (!strcmp(what, "metro"))
+        *got = set.metro;
+    else if (!strcmp(what, "clickvol"))
+        *got = set.click_vol;
+    else if (!strcmp(what, "beat"))
+        *got = (int)m_beat;
     else if (!strcmp(what, "picks"))
         *got = ui.picks;
     else if (!strcmp(what, "midi_ch"))

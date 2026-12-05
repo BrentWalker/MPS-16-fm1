@@ -143,9 +143,28 @@ key 14 down
 wait 60
 expect midi_ch 0
 key 14 up
+turn SELECT 5
+wait 30
+turn K2 2
+wait 30
+expect clickvol 8
+shot s2-sound-click.png
 tap SEL
 wait 60
 expect screen 0
+# EDIT held: the metronome on, held again: off
+press EDIT
+wait 700
+release EDIT
+wait 30
+expect metro 1
+wait 1400
+expect beat >1
+press EDIT
+wait 700
+release EDIT
+wait 30
+expect metro 0
 # SEQ: the sequences
 tap SEQ
 wait 60
