@@ -976,6 +976,7 @@ static struct {
     uint8_t alt[2];                      /* STRUM ALT: this press up or down */
     uint8_t latch[3], sq_tap;            /* a sequence latched (held + PLAY); its key's press stopped it */
     uint16_t kpcs[24];                   /* each key held: its chord's notes (pitch classes) */
+    uint8_t klow[24];                    /* and its lowest note: the bass */
     uint8_t shift_used, rec_used;
     char chord[2][16];                   /* what each half played last */
     char msg[2][24];
@@ -1248,8 +1249,12 @@ static void half_key(uint32_t k, uint32_t vel)
         if (v[i] >= 0 && v[i] < 128)
             c.note[c.n++] = (uint8_t)v[i];
     ui.kpcs[k] = 0;
-    for (i = 0; i < c.n; i++)
+    ui.klow[k] = 127;
+    for (i = 0; i < c.n; i++) {
         ui.kpcs[k] |= (uint16_t)(1u << (c.note[i] % 12u));
+        if (c.note[i] < ui.klow[k])
+            ui.klow[k] = c.note[i];
+    }
     if (c.n)
         cmd_push(&c);
 }
@@ -1810,8 +1815,10 @@ static void draw_octave(int32_t y, int32_t kh, uint32_t lit, uint32_t ghost, uin
         int32_t x = x0 + (int32_t)i * kw;
         uint16_t c = ((lit | held_tint) >> pc & 1u) ? LIT_W : (out >> pc & 1u) ? BG : (ghost >> pc & 1u) ? GHOST_W : KEY_W;
         R(x, y, kw - 2, kh, c);
+        if ((int32_t)pc == low)          /* the bass: a FIRE bar across the bottom */
+            R(x, y + kh - 5, kw - 2, 5, FIRE_C);
         if ((int32_t)pc == root)
-            R(x + 9, y + kh - 11, 13, 7, EARTH_C);
+            R(x + 9, y + kh - 15, 13, 7, EARTH_C);
         if (dot >> pc & 1u)
             R(x + 12, y + kh - 20, 7, 6, ES_PURPLE);
     }
@@ -1821,8 +1828,10 @@ static void draw_octave(int32_t y, int32_t kh, uint32_t lit, uint32_t ghost, uin
         uint16_t c = ((lit | held_tint) >> pc & 1u) ? LIT_B : (out >> pc & 1u) ? BG : (ghost >> pc & 1u) ? GHOST_B : BLK_IN;
         R(x - 1, y, bw + 2, bh + 1, BG);
         R(x, y, bw, bh, c);
+        if ((int32_t)pc == low)
+            R(x, y + bh - 4, bw, 4, FIRE_C);
         if ((int32_t)pc == root)
-            R(x + 4, y + bh - 9, 12, 6, EARTH_C);
+            R(x + 4, y + bh - 12, 12, 6, EARTH_C);
         if (dot >> pc & 1u)
             R(x + 7, y + bh - 16, 6, 5, KEY_W);
     }
@@ -1846,12 +1855,17 @@ static void draw_half(uint32_t h, int32_t ly, int32_t ky, int32_t kh)
         ghost = pcs_of(h ^ 1u) | held[h ^ 1u];
     held_tint = mode < M_SCALE ? held[h] : 0u;   /* ARP, the patterns: the chord stays shown between its notes */
     tint_w = tint_b = LIT_W;
-    if (mode < M_SCALE)
-        for (i = 0; i < 128u; i++)
-            if (snd_nt[h][i]) {
-                low = (int32_t)(i % 12u);
-                break;
-            }
+    if (mode < M_SCALE) {                /* the bass: the lowest note of the chords held, else of what's sounding */
+        uint32_t lo = 128;
+        for (i = h * 12u; i < h * 12u + 12u; i++)
+            if ((ui.keys >> i & 1u) && ui.kpcs[i] && ui.klow[i] < lo)
+                lo = ui.klow[i];
+        for (i = 0; i < 128u && lo == 128u; i++)
+            if (snd_nt[h][i])
+                lo = i;
+        if (lo < 128u)
+            low = (int32_t)(lo % 12u);
+    }
     if (h == 1u && plat_ms() < ui.msg_until) {   /* a message: on the top line */
         x = T(6, ly, &FONT_XS, ui.msg[0], C_WHITE);
         T(x + 8, ly, &FONT_XS, ui.msg[1], AIR_C);

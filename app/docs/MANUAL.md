@@ -29,7 +29,7 @@ its own sound or MIDI channel, and its own octave.
 - **K1 to K4** change the four settings of the half you played last. The small knobs and the four boxes show them.
 - **OCT- / OCT+** move the half you played last.
 
-The screen: the right half on top, the left half under it, each lighting the notes it is sounding (any octave). White keys are white and light AIR when they play; black keys are PURPLE and go INK when they play. Keys off your scale are SLATE, the background, so they disappear. Your root has a small EARTH mark. On the chord modes the whole chord of the key you hold stays lit, so an arp or a pattern keeps showing its chord. On NOTES the other half's notes show in WATER, with a small mark where both play the same note. The
+The screen: the right half on top, the left half under it, each lighting the notes it is sounding (any octave). White keys are white and light AIR when they play; black keys are PURPLE and go INK when they play. Keys off your scale are SLATE, the background, so they disappear. Your root has a small EARTH mark, and the bass note of the chord a FIRE bar across the bottom of its key. On the chord modes the whole chord of the key you hold stays lit, so an arp or a pattern keeps showing its chord. On NOTES the other half's notes show in WATER, with a small mark where both play the same note. The
 oval map at the bottom is the FM-1's keyboard: blue the left half, red the right, orange the sequences.
 
 ## 3. The modes
