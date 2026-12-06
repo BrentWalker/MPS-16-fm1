@@ -2090,7 +2090,8 @@ static void draw_screen(void)
 /* ================================================================= lights === */
 static void lights(void)                 /* buttons with a job lit, dim while held (EDIT: the beat); sequences dark
                                           * empty, lit with notes, dim armed, pulsing playing; the halves' keys dim,
-                                          * bright the root or the chord's bass, off a key SCALE won't play */
+                                          * the bass the only bright one (a note half: the other half's), off a key
+                                          * NOTES won't play */
 {
     uint32_t b, bd, kb = 0, kd = 0, k, beat = m_ph < SR * 0.15f;
     uint32_t used = ((1u << NB) - 1u) & ~(1u << B_ENV | 1u << B_LFO | 1u << B_FX | 1u << B_PLAY);
@@ -2134,13 +2135,12 @@ static void lights(void)                 /* buttons with a job lit, dim while he
                     kd |= bit;
             } else if (mode == M_SCALE && !in_scale(pc))
                 ;                        /* off: SCALE plays nothing there */
-            else if ((mode >= M_NPAT && (pc == set.root || (int32_t)pc == bass[h ^ 1u])) || (mode < M_NPAT && (int32_t)pc == bass[h]))
+            else if ((int32_t)pc == (mode >= M_NPAT ? bass[h ^ 1u] : bass[h]))   /* the bass: the only bright key */
                 kb |= bit;
             else
                 kd |= bit;
         }
     }
-    kb |= ui.keys & ((1u << 24) - 1u);   /* the keys held: bright */
     plat_lights(b, kb, bd & ~b, kd & ~kb, 1);
 }
 

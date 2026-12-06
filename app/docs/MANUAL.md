@@ -95,8 +95,9 @@ The sixth row, **CLICK**, is the metronome (speaker only): turn **SELECT** to re
   dark until they do something.
 - **Sequence keys**: dark empty, lit with something on them, dim armed and recording, pulsing with the beat while
   playing.
-- **The halves' keys**: dim, bright the root (the note modes) or the bass of the chord sounding (the chord modes),
-  bright while you press them; on NOTES a key off your scale is dark (it plays nothing).
+- **The halves' keys**: dim. The bass note of the chord playing is the only bright key, and it moves as the chords,
+  arps and patterns change; on NOTES and CHROMATIC the other half's bass is the bright one. On NOTES a key off your
+  scale is dark (it plays nothing). Keys don't light up when you press them.
 
 ## 7. The rest
 
