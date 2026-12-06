@@ -29,7 +29,7 @@ its own sound or MIDI channel, and its own octave.
 - **K1 to K4** change the four settings of the half you played last. The small knobs and the four boxes show them.
 - **OCT- / OCT+** move the half you played last.
 
-The screen: the left half on top, the right half under it, each lighting the notes it is sounding (any octave). White keys are white and turn AIR when they play; black keys are INK and turn WATER when they play. Every note of your scale has a small dot (the root's is EARTH). The bass note of the chord has a FIRE line across the bottom of its key. On the chord modes the whole chord of the key you hold stays lit, so an arp or a pattern keeps showing its chord. On NOTES and CHROMATIC, the other half's notes have a WATER line across the top, and the bass of the chord it plays (CHORDS, STRUM, ARP, the patterns) gets the FIRE line, so you can see the bass to play over; its key lights bright on the FM-1 too.
+The screen: the left half on top, the right half under it, each lighting the notes it is sounding (any octave). White keys are white and turn AIR when they play; black keys are INK and turn WATER when they play. Every note of your scale has a small dot (the root's is EARTH). The bass note of the chord has a FIRE line across the bottom of its key. On the chord modes the whole chord of the key you hold stays lit, so an arp or a pattern keeps showing its chord. On NOTES and CHROMATIC the keys follow the other half's chord, the way SEED's note keys followed the chords: its bass is EARTH, its other notes WATER, so you see what to play over it; your own notes are AIR.
 oval map at the bottom is the FM-1's keyboard: blue the left half, red the right, orange the sequences.
 
 ## 3. The modes
@@ -96,9 +96,9 @@ The sixth row, **CLICK**, is the metronome (speaker only): turn **SELECT** to re
   dark until they do something.
 - **Sequence keys**: dark empty, lit with something on them, dim armed and recording, pulsing with the beat while
   playing.
-- **The halves' keys**: dim. The bass note of the chord playing is the only bright key, and it moves as the chords,
-  arps and patterns change; on NOTES and CHROMATIC the other half's bass is the bright one. On NOTES a key off your
-  scale is dark (it plays nothing). Keys don't light up when you press them.
+- **The halves' keys**: on a NOTES or CHROMATIC half they follow the other half's chord, as SEED's note keys did: the
+  bass bright, the chord's other notes half lit, the rest of your scale dim (on NOTES the keys off your scale are
+  dark). On a chord half the keys you play are bright, the rest dim.
 
 ## 7. The rest
 

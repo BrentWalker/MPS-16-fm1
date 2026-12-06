@@ -1803,6 +1803,7 @@ static void dial_ring(int32_t cx, int32_t cy, int32_t r, uint16_t c)
  * your scale (greyed); root: your scale's root (a tab); low: the lowest sounding, darker */
 static const uint8_t WPC[7] = {5, 7, 9, 11, 0, 2, 4}, BPC[5] = {6, 8, 10, 1, 3}, BAT[5] = {0, 1, 2, 4, 5};
 static uint32_t held_tint;               /* the chord of the keys held: drawn light, under what's sounding */
+static uint8_t follow;                   /* a note half: its keys follow the other half's chord, as SEED's note keys did */
 static uint16_t tint_w, tint_b;
 static void draw_octave(int32_t y, int32_t kh, uint32_t lit, uint32_t ghost, uint32_t out, int32_t root, int32_t low,
                         uint16_t col, uint16_t dark)
@@ -1815,24 +1816,26 @@ static void draw_octave(int32_t y, int32_t kh, uint32_t lit, uint32_t ghost, uin
     for (i = 0; i < 7u; i++) {
         uint32_t pc = WPC[i];
         int32_t x = x0 + (int32_t)i * kw;
-        R(x, y, kw - 2, kh, ((lit | held_tint) >> pc & 1u) ? AIR_C : C_WHITE);
-        if (ghost >> pc & 1u)
-            R(x, y, kw - 2, 4, WATER_C);
+        if (follow)                      /* yours AIR, the other half's bass EARTH, its chord WATER */
+            R(x, y, kw - 2, kh, (lit >> pc & 1u) ? AIR_C : (int32_t)pc == low ? EARTH_C : (ghost >> pc & 1u) ? WATER_C : C_WHITE);
+        else
+            R(x, y, kw - 2, kh, ((lit | held_tint) >> pc & 1u) ? AIR_C : C_WHITE);
         if (out && !(out >> pc & 1u))
             R(x + 12, y + kh - 16, 7, 7, (int32_t)pc == root ? EARTH_C : ES_PURPLE);
-        if ((int32_t)pc == low)
+        if ((int32_t)pc == low && !follow)
             R(x, y + kh - 5, kw - 2, 5, FIRE_C);
     }
     for (i = 0; i < 5u; i++) {
         uint32_t pc = BPC[i];
         int32_t x = x0 + (int32_t)(BAT[i] + 1u) * kw - bw / 2 - 1;
         R(x - 1, y, bw + 2, bh + 1, BG);
-        R(x, y, bw, bh, ((lit | held_tint) >> pc & 1u) ? WATER_C : ES_INK);
-        if (ghost >> pc & 1u)
-            R(x, y, bw, 3, WATER_C);
+        if (follow)
+            R(x, y, bw, bh, (lit >> pc & 1u) ? AIR_C : (int32_t)pc == low ? EARTH_C : (ghost >> pc & 1u) ? WATER_C : ES_INK);
+        else
+            R(x, y, bw, bh, ((lit | held_tint) >> pc & 1u) ? WATER_C : ES_INK);
         if (out && !(out >> pc & 1u))
             R(x + 7, y + bh - 13, 6, 6, (int32_t)pc == root ? EARTH_C : AIR_C);
-        if ((int32_t)pc == low)
+        if ((int32_t)pc == low && !follow)
             R(x, y + bh - 4, bw, 4, FIRE_C);
     }
 }
@@ -1866,10 +1869,13 @@ static void draw_half(uint32_t h, int32_t ly, int32_t ky, int32_t kh)
         ghost = pcs_of(h ^ 1u) | held[h ^ 1u];
     held_tint = mode < M_SCALE ? held[h] : 0u;   /* ARP, the patterns: the chord stays shown between its notes */
     tint_w = tint_b = AIR_C;
+    follow = mode >= M_SCALE;            /* NOTES, CHROMATIC: the other half's chord on your keys */
     if (mode < M_SCALE)                  /* the bass: yours; on NOTES and CHROMATIC, the other half's chord's */
         low = half_bass(h);
     else if (set.mode[h ^ 1u] < M_SCALE)
         low = half_bass(h ^ 1u);
+    else
+        ghost = 0;
     if (h == 0u && plat_ms() < ui.msg_until) {   /* a message: on the top line */
         x = T(6, ly, &FONT_XS, ui.msg[0], C_WHITE);
         T(x + 8, ly, &FONT_XS, ui.msg[1], AIR_C);
@@ -2092,7 +2098,7 @@ static void lights(void)                 /* buttons with a job lit, dim while he
                                           * the bass the only bright one (a note half: the other half's), off a key
                                           * NOTES won't play */
 {
-    uint32_t b, bd, kb = 0, kd = 0, k, beat = m_ph < SR * 0.15f;
+    uint32_t b, bd, kb = 0, kd = 0, km = 0, k, beat = m_ph < SR * 0.15f;
     uint32_t used = ((1u << NB) - 1u) & ~(1u << B_ENV | 1u << B_LFO | 1u << B_FX | 1u << B_PLAY);
     uint32_t held = ui.btn & used;
     b = used & ~held;
@@ -2124,23 +2130,36 @@ static void lights(void)                 /* buttons with a job lit, dim while he
         for (h = 0; h < 2u; h++)         /* a chord half's bass (the note modes light the other half's too) */
             bass[h] = set.mode[h] < M_SCALE ? half_bass(h) : -1;
         (void)i;
-        for (k = 0; k < 24u; k++) {
-            uint32_t mode = set.mode[k / 12u], pc = (uint32_t)(53 + k) % 12u, bit = 1u << k;
+        uint32_t chord[2] = {0, 0};      /* each half's chord: the keys held, and what's sounding */
+        for (k = 0; k < 24u; k++)
+            if (ui.keys >> k & 1u)
+                chord[k / 12u] |= ui.kpcs[k];
+        for (h = 0; h < 2u; h++)
+            for (i = 0; i < 12u; i++)
+                chord[h] |= (snd_pc[h][i] ? 1u : 0u) << i;
+        for (k = 0; k < 24u; k++) {      /* as SEED's note keys: a note half follows the other half's chord: its
+                                          * bass bright, its other notes half, your scale dim; a chord half: the
+                                          * keys playing bright */
+            uint32_t mode = set.mode[k / 12u], pc = (uint32_t)(53 + k) % 12u, bit = 1u << k, o;
             h = k / 12u;
-            if (ui.screen != SCR_PLAY) {
-                if (pc == set.root)
-                    kb |= bit;
-                else
-                    kd |= bit;
-            } else if (mode == M_SCALE && !in_scale(pc))
-                ;                        /* off: SCALE plays nothing there */
-            else if ((int32_t)pc == (mode >= M_NPAT ? bass[h ^ 1u] : bass[h]))   /* the bass: the only bright key */
+            o = h ^ 1u;
+            if (ui.keys & bit)
                 kb |= bit;
-            else
+            else if (ui.screen != SCR_PLAY)
+                kd |= bit;
+            else if (mode >= M_SCALE) {
+                if ((int32_t)pc == bass[o])
+                    kb |= bit;
+                else if (set.mode[o] < M_SCALE && (chord[o] >> pc & 1u))
+                    km |= bit;
+                else if (mode == M_CHROM || in_scale(pc))
+                    kd |= bit;
+            } else
                 kd |= bit;
         }
     }
-    plat_lights(b, kb, bd & ~b, kd & ~kb, 1);
+    plat_lights(b, kb, bd & ~b, kd & ~kb & ~km, 1);
+    plat_lights_mid(0, km & ~kb);
 }
 
 /* ================================================================== frame === */
