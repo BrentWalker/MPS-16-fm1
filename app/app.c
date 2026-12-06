@@ -1844,6 +1844,17 @@ static uint32_t pcs_of(uint32_t part)
         m |= (snd_pc[part][i] ? 1u : 0u) << i;
     return m;
 }
+static int32_t half_bass(uint32_t h)     /* a half's bass: the lowest note of its chords held, else of what's sounding */
+{
+    uint32_t lo = 128, i;
+    for (i = h * 12u; i < h * 12u + 12u; i++)
+        if ((ui.keys >> i & 1u) && ui.kpcs[i] && ui.klow[i] < lo)
+            lo = ui.klow[i];
+    for (i = 0; i < 128u && lo == 128u; i++)
+        if (snd_nt[h][i])
+            lo = i;
+    return lo < 128u ? (int32_t)(lo % 12u) : -1;
+}
 static void draw_half(uint32_t h, int32_t ly, int32_t ky, int32_t kh)
 {
     uint32_t mode = set.mode[h], lit = pcs_of(h), ghost = 0, out = ~scale_mask() & 0xFFFu, i, held[2] = {0, 0};
@@ -1856,17 +1867,10 @@ static void draw_half(uint32_t h, int32_t ly, int32_t ky, int32_t kh)
         ghost = pcs_of(h ^ 1u) | held[h ^ 1u];
     held_tint = mode < M_SCALE ? held[h] : 0u;   /* ARP, the patterns: the chord stays shown between its notes */
     tint_w = tint_b = AIR_C;
-    if (mode < M_SCALE) {                /* the bass: the lowest note of the chords held, else of what's sounding */
-        uint32_t lo = 128;
-        for (i = h * 12u; i < h * 12u + 12u; i++)
-            if ((ui.keys >> i & 1u) && ui.kpcs[i] && ui.klow[i] < lo)
-                lo = ui.klow[i];
-        for (i = 0; i < 128u && lo == 128u; i++)
-            if (snd_nt[h][i])
-                lo = i;
-        if (lo < 128u)
-            low = (int32_t)(lo % 12u);
-    }
+    if (mode < M_SCALE)                  /* the bass: yours; on NOTES and CHROMATIC, the other half's chord's */
+        low = half_bass(h);
+    else if (set.mode[h ^ 1u] < M_SCALE)
+        low = half_bass(h ^ 1u);
     if (h == 0u && plat_ms() < ui.msg_until) {   /* a message: on the top line */
         x = T(6, ly, &FONT_XS, ui.msg[0], C_WHITE);
         T(x + 8, ly, &FONT_XS, ui.msg[1], AIR_C);
@@ -2117,12 +2121,9 @@ static void lights(void)                 /* buttons with a job lit, dim while he
     {
         int32_t bass[2] = {-1, -1};
         uint32_t h, i;
-        for (h = 0; h < 2u; h++)
-            for (i = 0; i < 128u; i++)
-                if (snd_nt[h][i]) {
-                    bass[h] = (int32_t)(i % 12u);
-                    break;
-                }
+        for (h = 0; h < 2u; h++)         /* a chord half's bass (the note modes light the other half's too) */
+            bass[h] = set.mode[h] < M_SCALE ? half_bass(h) : -1;
+        (void)i;
         for (k = 0; k < 24u; k++) {
             uint32_t mode = set.mode[k / 12u], pc = (uint32_t)(53 + k) % 12u, bit = 1u << k;
             h = k / 12u;
@@ -2133,7 +2134,7 @@ static void lights(void)                 /* buttons with a job lit, dim while he
                     kd |= bit;
             } else if (mode == M_SCALE && !in_scale(pc))
                 ;                        /* off: SCALE plays nothing there */
-            else if ((mode >= M_NPAT && pc == set.root) || (mode < M_NPAT && (int32_t)pc == bass[h]))
+            else if ((mode >= M_NPAT && (pc == set.root || (int32_t)pc == bass[h ^ 1u])) || (mode < M_NPAT && (int32_t)pc == bass[h]))
                 kb |= bit;
             else
                 kd |= bit;
