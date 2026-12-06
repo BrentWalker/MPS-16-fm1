@@ -1781,7 +1781,7 @@ static const uint16_t ES_INK = RGB(0x31, 0x30, 0x43), ES_SLATE = RGB(0x42, 0x4C,
 /* the keys: white keys white, played AIR; black keys PURPLE, played INK; keys off your scale SLATE, the background,
  * so they're gone. The other half's notes (on NOTES) WATER; your root an EARTH mark */
 static const uint16_t BG = ES_SLATE, LAB_LABEL = AIR_C, KEY_W = C_WHITE, SEQ_C = EARTH_C, SEQ_T = AIR_C;
-static const uint16_t BLK_IN = ES_PURPLE, GHOST_W = WATER_C, GHOST_B = WATER_C, LIT_W = AIR_C, LIT_B = ES_INK;
+static const uint16_t BLK_IN = ES_PURPLE;
 static uint16_t half_col(uint32_t h) { return h ? FIRE_C : WATER_C; }
 static uint16_t half_dark(uint32_t h) { (void)h; return EARTH_C; }   /* the bass: EARTH */
 static int32_t oy;                       /* the band drawn: screen y of the canvas's top */
@@ -1808,32 +1808,33 @@ static uint16_t tint_w, tint_b;
 static void draw_octave(int32_t y, int32_t kh, uint32_t lit, uint32_t ghost, uint32_t out, int32_t root, int32_t low,
                         uint16_t col, uint16_t dark)
 {
+    /* white keys white (played: AIR), black keys INK (played: WATER); a dot on each note of your scale (the root's
+     * EARTH), a FIRE line across the bottom of the bass, a WATER line across the top of the other half's notes */
     const int32_t kw = 33, x0 = 4, bw = 20, bh = kh * 3 / 5;
-    uint32_t i, dot = lit & ghost;
+    uint32_t i;
+    (void)col, (void)dark;
     for (i = 0; i < 7u; i++) {
         uint32_t pc = WPC[i];
         int32_t x = x0 + (int32_t)i * kw;
-        uint16_t c = ((lit | held_tint) >> pc & 1u) ? LIT_W : (out >> pc & 1u) ? BG : (ghost >> pc & 1u) ? GHOST_W : KEY_W;
-        R(x, y, kw - 2, kh, c);
-        if ((int32_t)pc == low)          /* the bass: a FIRE bar across the bottom */
+        R(x, y, kw - 2, kh, ((lit | held_tint) >> pc & 1u) ? AIR_C : C_WHITE);
+        if (ghost >> pc & 1u)
+            R(x, y, kw - 2, 4, WATER_C);
+        if (out && !(out >> pc & 1u))
+            R(x + 12, y + kh - 16, 7, 7, (int32_t)pc == root ? EARTH_C : ES_PURPLE);
+        if ((int32_t)pc == low)
             R(x, y + kh - 5, kw - 2, 5, FIRE_C);
-        if ((int32_t)pc == root)
-            R(x + 9, y + kh - 15, 13, 7, EARTH_C);
-        if (dot >> pc & 1u)
-            R(x + 12, y + kh - 20, 7, 6, ES_PURPLE);
     }
     for (i = 0; i < 5u; i++) {
         uint32_t pc = BPC[i];
         int32_t x = x0 + (int32_t)(BAT[i] + 1u) * kw - bw / 2 - 1;
-        uint16_t c = ((lit | held_tint) >> pc & 1u) ? LIT_B : (out >> pc & 1u) ? BG : (ghost >> pc & 1u) ? GHOST_B : BLK_IN;
         R(x - 1, y, bw + 2, bh + 1, BG);
-        R(x, y, bw, bh, c);
+        R(x, y, bw, bh, ((lit | held_tint) >> pc & 1u) ? WATER_C : ES_INK);
+        if (ghost >> pc & 1u)
+            R(x, y, bw, 3, WATER_C);
+        if (out && !(out >> pc & 1u))
+            R(x + 7, y + bh - 13, 6, 6, (int32_t)pc == root ? EARTH_C : AIR_C);
         if ((int32_t)pc == low)
             R(x, y + bh - 4, bw, 4, FIRE_C);
-        if ((int32_t)pc == root)
-            R(x + 4, y + bh - 12, 12, 6, EARTH_C);
-        if (dot >> pc & 1u)
-            R(x + 7, y + bh - 16, 6, 5, KEY_W);
     }
 }
 static uint32_t pcs_of(uint32_t part)
@@ -1854,7 +1855,7 @@ static void draw_half(uint32_t h, int32_t ly, int32_t ky, int32_t kh)
     if (mode >= M_SCALE)                 /* the note modes: the other half faint under yours, its whole chord */
         ghost = pcs_of(h ^ 1u) | held[h ^ 1u];
     held_tint = mode < M_SCALE ? held[h] : 0u;   /* ARP, the patterns: the chord stays shown between its notes */
-    tint_w = tint_b = LIT_W;
+    tint_w = tint_b = AIR_C;
     if (mode < M_SCALE) {                /* the bass: the lowest note of the chords held, else of what's sounding */
         uint32_t lo = 128;
         for (i = h * 12u; i < h * 12u + 12u; i++)
