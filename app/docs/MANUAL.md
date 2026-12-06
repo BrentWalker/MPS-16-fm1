@@ -44,6 +44,7 @@ oval map at the bottom is the FM-1's keyboard: blue the left half, red the right
 | NOTES | FIT (all, chord notes, follow) | VOICE (poly, mono) | SLIDE | OFF-KEY (silent, snap) |
 | CHROMATIC | VOICE | SLIDE | VELOCITY (played, fixed) | HUMAN |
 
+- **Every chord is in your scale.** A key off your scale plays the chord of the nearest note in it.
 - **STYLE**: the chord library: triad, 7th, 9th, sus2, sus4, add9, 6th, shell, rootless 9, 11th, 13th, cluster,
   quartal, power, open 5th, gospel 9. Every chord is built from your scale, from the key you press.
 - **SPREAD**: how wide the chord opens: close, drop 2, open, wide, two octaves.

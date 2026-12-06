@@ -213,3 +213,20 @@ expect sqstate0 0
 tap SAVE
 wait 60
 shot s2-end.png
+# the chord modes: every key, in your scale or not, plays only notes of your scale (C minor: no C#, E, F#, A, B)
+key 1 down
+wait 250
+expect pc0_1 0
+expect pc0_4 0
+expect pc0_6 0
+expect pc0_9 0
+expect pc0_11 0
+key 1 up
+wait 200
+key 4 down
+wait 250
+expect pc0_1 0
+expect pc0_4 0
+expect pc0_9 0
+key 4 up
+wait 200

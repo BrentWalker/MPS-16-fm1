@@ -1059,16 +1059,15 @@ static void sort_up(int32_t *v, uint32_t n)
             v[j - 1u] = t;
         }
 }
-/* key m's chord of style s: built along your scale from m (a key off the scale: the chord below it, moved up) */
+/* key m's chord of style s: built along your scale from m, so every note is in your scale (a key off the scale:
+ * the chord of the nearest note that's in it) */
 static uint32_t build_chord(int32_t m, uint32_t s, int32_t *v)
 {
     const style_t *S = &STYLES[s % NSTYLES];
-    int32_t base = m, up = 0;
+    int32_t base = snap(m);
     uint32_t i;
-    while (!in_scale((uint32_t)(base + 120)) && up < 3)
-        base--, up++;
     for (i = 0; i < S->n; i++)
-        v[i] = step_pitch(base, S->st[i]) + up;
+        v[i] = step_pitch(base, S->st[i]);
     sort_up(v, S->n);
     return S->n;
 }
@@ -1166,7 +1165,7 @@ static void half_key(uint32_t k, uint32_t vel)
             invert(v, n, (int32_t)p[2] - 3);
             spread(v, n, p[1]);
         }
-        chord_name(v, n, m - (in_scale((uint32_t)(m + 120)) ? 0 : 0), STYLES[st % NSTYLES].name, ui.chord[h]);
+        chord_name(v, n, snap(m), STYLES[st % NSTYLES].name, ui.chord[h]);
         for (i = 0; i < n; i++) {
             uint32_t ms = 0;
             if (mode == M_CHORDS && p[3]) {   /* LOOSE: each note a little early or late, a little softer or harder */
