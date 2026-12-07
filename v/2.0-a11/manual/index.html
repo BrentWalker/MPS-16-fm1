@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MPS-16: SEED 2</title>
+<meta name="description" content="SEED 2 for MPS-16, a firmware for the M-VAVE FM-1.">
+<style>
+/* paper and ink: warm white paper, ink-blue type, vermilion for what is played, mustard for asides; a shade of the
+   paper for code and callouts (CTL-1's; a firmware may restyle its site) */
+:root {
+  --paper: #fbf8f1; --sheet: #efe9dc; --rule: #ddd4c2; --ink: #1e2b5a; --muted: #5d6585;
+  --hot: #e5482e; --hot-t: #f8d3c9; --cool: #d9a21b; --cool-t: #f5e4b8;
+  --hot-ink: #c23a22;                                 /* the vermilion as text: 4.5:1 on the paper */
+  color-scheme: light;
+}
+body {
+  background: var(--paper); color: var(--ink); margin: 0;
+  font: 400 17px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  padding-inline: 16px; padding-block: 32px 64px;
+}
+main { max-width: 46rem; margin: 0 auto; }
+.page > .site { max-width: 46rem; margin-inline: auto; }
+main:focus { outline: none; }
+h1, h2, h3 { font-family: inherit; text-wrap: balance; line-height: 1.2; }
+h1 { font-size: 2.2rem; font-weight: 700; margin: 0 0 .4rem; letter-spacing: .02em; }
+h2 { font-size: 1.3rem; font-weight: 700; margin: 3rem 0 .8rem; padding-top: .8rem; border-top: 2px solid var(--ink); }
+h2 .num { color: var(--hot); margin-right: .5em; font-variant-numeric: tabular-nums; }
+h3 { font-size: 1.1rem; font-weight: 700; margin: 2rem 0 .5rem; }
+p, li { max-width: 65ch; }
+p { margin: 0 0 1rem; }
+ul, ol { padding-left: 1.3rem; margin: 0 0 1rem; }
+li { margin: .2rem 0; }
+li::marker { color: var(--hot); }
+strong { font-weight: 700; }
+a { color: var(--ink); text-decoration-color: var(--hot); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:hover { background: var(--hot-t); }
+:focus-visible { outline: 3px solid var(--hot-ink); outline-offset: 2px; }
+.skip { position: absolute; left: 16px; top: -100px; background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 0 0 6px 6px; z-index: 1; }
+.skip:focus { top: 0; }
+code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .86em; }
+code { background: var(--sheet); padding: .08em .35em; border-radius: 3px; }
+pre { background: var(--sheet); border-radius: 6px; padding: 14px 16px; overflow-x: auto; line-height: 1.45; margin: 0 0 1.2rem; }
+pre code { background: none; padding: 0; font-size: inherit; }
+hr { display: none; }
+.table { overflow-x: auto; margin: 0 0 1.3rem; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: .45rem .7rem .45rem 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: .78rem; color: var(--muted); border-bottom: 2px solid var(--ink); }
+td:first-child { white-space: nowrap; }
+.lede { margin-bottom: 1.6rem; }
+.status { background: var(--sheet); border-radius: 6px; padding: 12px 16px; }
+.status p { margin: 0; }
+.site { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.2rem; margin: 0 0 1.6rem; padding-bottom: .5rem; border-bottom: 2px solid var(--ink); }
+.site .home { font-size: 1.1rem; font-weight: 700; letter-spacing: .04em; color: var(--ink); text-decoration: none; }
+.site .home:hover { color: var(--hot-ink); background: none; }
+.site nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .92rem; }
+.site nav a { color: var(--ink); text-underline-offset: 3px; }
+.site nav a[aria-current] { text-decoration: none; color: var(--hot-ink); }
+a.home { color: inherit; text-decoration: none; }
+a.home:hover { background: none; color: var(--hot-ink); }
+main > a.home { display: inline-block; font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .4rem; }
+.callout { border-left: 4px solid var(--cool); background: var(--cool-t); padding: 10px 16px; margin: 0 0 1.2rem; max-width: 65ch; border-radius: 0 6px 6px 0; }
+.callout p { margin: 0; }
+details { background: var(--sheet); border-radius: 6px; padding: 0 16px; margin: 0 0 1.2rem; }
+details > summary { cursor: pointer; padding: 10px 0; }
+details[open] > summary { margin-bottom: .4rem; }
+details > :last-child { margin-bottom: 1rem; }
+.swatch { display: inline-block; width: .7em; height: .7em; margin-right: .4em; vertical-align: .02em; }
+nav.contents ol { columns: 2 14rem; column-gap: 2rem; padding-left: 1.3rem; }
+.figs { display: flex; flex-wrap: wrap; gap: 20px; margin: .4rem 0 1.6rem; }
+figure { margin: 0; flex: 0 1 auto; }
+figure img { display: block; max-width: 100%; height: auto; }
+figure.shot img { width: 300px; image-rendering: pixelated; border-radius: 4px; box-shadow: 0 0 0 1px var(--rule); }
+figure.wide { flex-basis: 100%; }
+figure.wide img { width: 100%; }
+figcaption { color: var(--muted); font-size: .88rem; margin-top: .4rem; max-width: 300px; }
+figure.wide figcaption { max-width: none; }
+nav.contents li { break-inside: avoid; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="page">
+<main id="content" tabindex="-1">
+<a class="home" href="../">MPS-16</a>
+<h1>SEED 2</h1>
+<p>A split keyboard for the M-VAVE FM-1. Pick your scale from a few notes, give each octave its own way of playing, and record what you play onto the last three keys. Early development: this is the first test build.</p>
+<h2 id="s1"><span class="num">1</span>Start: your scale</h2>
+<div class="figs"><figure class="shot"><img src="img/seed2-scale.png" alt="Your scale" loading="lazy"><figcaption>Your scale</figcaption></figure></div>
+<p>SEED 2 starts on YOUR SCALE. Play a few notes you like; SEED 2 lists the scales that hold them, the best first, and uses the first. Play a note again to take it out.</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: Start: your scale (Knob, Does)"><table><thead><tr><th>Knob</th><th>Does</th></tr></thead><tbody><tr><td>K1</td><td>the scales that fit (MATCHES)</td></tr><tr><td>K2</td><td>the root</td></tr><tr><td>K3</td><td>the scale, by name</td></tr></tbody></table></div>
+<p>Press <strong>HOME</strong> to play. <strong>Hold GLO</strong> to come back to this page at any time.</p>
+<h2 id="s2"><span class="num">2</span>Play: two halves</h2>
+<div class="figs"><figure class="shot"><img src="img/seed2-play.png" alt="Play" loading="lazy"><figcaption>Play</figcaption></figure></div>
+<p>The keyboard is split in two octaves: <strong>LEFT</strong> is F3 to E4, <strong>RIGHT</strong> is F4 to E5. Each half has its own play mode, its own sound or MIDI channel, and its own octave.</p>
+<ul><li><strong>PRESET</strong> turns the left half's mode, <strong>ALGO</strong> the right half's.</li><li><strong>K1 to K4</strong> change the four settings of the half you played last. The small knobs and the four boxes show them.</li><li><strong>OCT- / OCT+</strong> move the half you played last.</li></ul>
+<p>The screen: the left half on top, the right half under it, each lighting the notes it is sounding (any octave). White keys are white and turn AIR when they play; black keys are INK and turn WATER when they play. Every note of your scale has a small dot (the root's is EARTH). The bass note of the chord has a FIRE line across the bottom of its key. On the chord modes the whole chord of the key you hold stays lit, so an arp or a pattern keeps showing its chord. On NOTES and CHROMATIC, the other half's notes have a WATER line across the top, and the bass of the chord it plays (CHORDS, STRUM, ARP, the patterns) gets the FIRE line, so you can see the bass to play over; its key lights bright on the FM-1 too. oval map at the bottom is the FM-1's keyboard: blue the left half, red the right, orange the sequences.</p>
+<h2 id="s3"><span class="num">3</span>The modes</h2>
+<div class="table" tabindex="0" role="region" aria-label="Table: The modes (Mode, K1, K2, K3, K4)"><table><thead><tr><th>Mode</th><th>K1</th><th>K2</th><th>K3</th><th>K4</th></tr></thead><tbody><tr><td>CHORDS</td><td>STYLE</td><td>SPREAD</td><td>INVERT</td><td>LOOSE</td></tr><tr><td>STRUM</td><td>STYLE</td><td>STRUM time</td><td>DIR (up, down, alternate)</td><td>HUMAN</td></tr><tr><td>ARP</td><td>STYLE</td><td>DIR</td><td>RATE</td><td>RANGE (octaves)</td></tr><tr><td>CHORD PAT</td><td>PATTERN</td><td>STYLE</td><td>SPEED</td><td>SWING</td></tr><tr><td>NOTE PAT</td><td>PATTERN</td><td>SPEED</td><td>RANGE</td><td>HUMAN</td></tr><tr><td>NOTES</td><td>FIT (all, chord notes, follow)</td><td>VOICE (poly, mono)</td><td>SLIDE</td><td>OFF-KEY (silent, snap)</td></tr><tr><td>CHROMATIC</td><td>VOICE</td><td>SLIDE</td><td>VELOCITY (played, fixed)</td><td>HUMAN</td></tr></tbody></table></div>
+<ul><li><strong>STYLE</strong>: the chord library: triad, 7th, 9th, sus2, sus4, add9, 6th, shell, rootless 9, 11th, 13th, cluster, quartal, power, open 5th, gospel 9. Every chord is built from your scale, from the key you press.</li><li><strong>SPREAD</strong>: how wide the chord opens: close, drop 2, open, wide, two octaves.</li><li><strong>INVERT</strong>: which note is at the bottom, the chord kept in the same range.</li><li><strong>LOOSE</strong>: each note a little early or late and a little softer or harder, like a hand.</li><li><strong>NOTE PAT</strong> plays a figure from the key you press, once: runs, grace notes, turns, trills, gospel runs, flares.</li><li><strong>NOTES</strong> plays single notes of your scale; the keys off your scale are silent (or SNAP to the nearest). FIT CHORD plays the nearest note of the chord on the other half; FOLLOW plays the other half's bass note. MONO with SLIDE makes a bass line.</li><li>The note modes show the other half's notes faint under yours, and a dot where both play the same note.</li></ul>
+<p><strong>ARP</strong> (the button) turns the half you played last to ARP.</p>
+<h2 id="s4"><span class="num">4</span>Sequences: the last three keys</h2>
+<p>The last three keys (F5, F#5, G5) are three sequences. Each records exactly what the halves play and plays it back the same, on its own part (sound or MIDI).</p>
+<ul><li><strong>Hold REC and tap one</strong>: it's armed and flashes. It records from the instant you play your first note, at your tempo, on 16ths.</li><li><strong>Press REC again</strong>: it stops recording and rounds to whole bars.</li><li><strong>Hold a sequence key</strong>: it plays while you hold it.</li><li><strong>Hold it and tap PLAY</strong>: it latches and plays on after you let go. <strong>Tap it</strong> again to stop it.</li><li><strong>HOME + tap</strong>: clear it.</li><li><strong>SEQ</strong>: the sequences page: K1 sets the one you touch to LOOP or ONCE.</li></ul>
+<p>PLAY and REC are otherwise kept for the looper (coming next).</p>
+<p>A new sequence takes the sound of the half it was played on.</p>
+<h2 id="s5"><span class="num">5</span>Sounds and MIDI: SEL</h2>
+<div class="figs"><figure class="shot"><img src="img/seed2-sound.png" alt="Sounds" loading="lazy"><figcaption>Sounds</figcaption></figure></div>
+<p>Five parts: LEFT, RIGHT, SEQ 1, SEQ 2, SEQ 3. Touch a part (any key of a half, or a sequence key), or turn SELECT through them, then:</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: Sounds and MIDI: SEL (Knob, Does)"><table><thead><tr><th>Knob</th><th>Does</th></tr></thead><tbody><tr><td>K1</td><td>the sound (WARM, KEYS, ORGAN, STRINGS, PLUCK, BASS, BELL, LEAD, PAD, BRASS), then MIDI 1 to 16</td></tr><tr><td>K2</td><td>volume</td></tr><tr><td>K3</td><td>pan</td></tr></tbody></table></div>
+<p>A part on MIDI sends its notes out over USB and Bluetooth and plays no sound.</p>
+<p>The sixth row, <strong>CLICK</strong>, is the metronome (speaker only): turn <strong>SELECT</strong> to reach it, K2 its volume.</p>
+<h2 id="s6"><span class="num">6</span>The lights</h2>
+<ul><li><strong>Buttons</strong>: lit when they have a job, dim while you hold them. EDIT shows the beat (and the metronome, as above). ENV, LFO, FX and PLAY stay dark until they do something.</li><li><strong>Sequence keys</strong>: dark empty, lit with something on them, dim armed and recording, pulsing with the beat while playing.</li><li><strong>The halves' keys</strong>: dim, bright the root (the note modes) or the bass of the chord sounding (the chord modes), bright while you press them; on NOTES a key off your scale is dark (it plays nothing).</li></ul>
+<h2 id="s7"><span class="num">7</span>The rest</h2>
+<div class="table" tabindex="0" role="region" aria-label="Table: The rest (Control, Does)"><table><thead><tr><th>Control</th><th>Does</th></tr></thead><tbody><tr><td>GLO</td><td>a tap: STOP ALL (every sound and sequence off). Held: your scale</td></tr><tr><td>EDIT</td><td>a tap: TAP tempo. Held: the metronome on (held again: off), beat 1 higher. Its light flashes on with the beat when the metronome is off, and goes dark on the beat when it's on. While a sequence is armed or recording the metronome clicks by itself, its bar starting at your first note</td></tr><tr><td>SELECT</td><td>the tempo, a BPM a step</td></tr><tr><td>SAVE</td><td>saves your settings and the sequences</td></tr><tr><td>ENV, LFO, FX</td><td>coming next</td></tr></tbody></table></div>
+<p>MIDI clock goes out at the tempo, and SEED 2 follows a clock coming in.</p>
+</main>
+</div>
+</body>
+</html>
