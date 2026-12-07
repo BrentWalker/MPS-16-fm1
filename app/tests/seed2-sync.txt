@@ -17,10 +17,9 @@ wait 60
 expect sqbars0 2
 expect sqstate0 4
 wait 1500
-# REC: an overdub on SEQ 1; a tap on SEQ 2 instead: SEQ 2 records on SEQ 1's grid, its length, from where it is
+# REC, then a tap on SEQ 2: SEQ 2 records on SEQ 1's grid, its length, from where it is
 tap REC
 wait 30
-expect sqstate0 6
 key 25 down
 wait 30
 key 25 up
@@ -63,7 +62,7 @@ expect sqsync01 <3
 key 25 up
 key 24 up
 wait 100
-# bass over chords: SEQ 1 latched; touch SEQ 3 (empty), REC: SEQ 3 records, locked; the NOTES keys follow SEQ 1
+# bass over chords: SEQ 1 latched; SEQ 3 (empty) held, REC: SEQ 3 records, locked; the NOTES keys follow SEQ 1
 key 24 down
 wait 60
 tap PLAY
@@ -72,9 +71,8 @@ wait 100
 expect sqstate0 4
 key 26 down
 wait 30
-key 26 up
-wait 30
 tap REC
+key 26 up
 wait 60
 expect sqstate2 2
 expect guide 0

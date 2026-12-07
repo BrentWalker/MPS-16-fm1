@@ -146,7 +146,9 @@ wait 60
 tap PLAY
 key 24 up
 wait 100
+key 24 down
 tap REC
+key 24 up
 wait 60
 expect sqstate0 6
 key 14 down

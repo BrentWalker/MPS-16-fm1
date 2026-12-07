@@ -65,27 +65,27 @@ the same, on its own part (sound or MIDI).
 
 PLAY and REC belong to the sequences.
 
-- **Record**: touch a sequence key to choose it, then tap **REC**: that one records (or tap **REC** first, then the
-  key). The metronome starts, and bar 1 starts the instant you
-  play your first note, at your tempo, up to 16 bars. Tap **REC** again: the recording stops (rounded to whole bars)
-  and the sequence plays on, looping.
-- **Overdub**: while it plays, tap **REC** again: you're overdubbing on it right away, the same length, a new layer
-  on top. **REC** stops the overdub; it plays on.
-- **Another sequence**: tap **REC**, then a different sequence key: you record on that one instead, locked to what's
-  playing (the longest one's length, laid where they are). Keep recording past once round and its length doubles (4
-  bars, 8, 16), still in time. **REC** stops it; every loop plays on.
+- **Record**: nothing records until **REC** and a track's key are both pressed: tap **REC** (it lights), then tap a
+  track; or hold a track and tap **REC**. The metronome starts, and bar 1 starts the instant you play your first
+  note, at your tempo, up to 16 bars. Tap **REC** again: the recording stops (rounded to whole bars) and the track plays
+  on, looping.
+- **Overdub**: hold a track that has notes and tap **REC**: it plays and what you play is added as a new layer on top,
+  the same length. **REC** stops the overdub; it plays on.
+- **Another track**: tap **REC**, then a different track (or hold it and tap **REC**): you record on that one, locked to
+  what's playing (the longest one's length, laid where they are). Keep recording past once round and its length
+  doubles (4 bars, 8, 16), still in time. **REC** stops it; every loop plays on.
 - **PLAY**: everything stops, a recording too.
 - **One song, three tracks**: hold a track's key and the whole song starts from the top, every track running together
   on one clock, but you hear (and the keys follow) only the tracks you hold. Hold another and it's heard, already in
   its place; let go and it's silent again, still running. **Tap PLAY while holding** and the tracks held latch and stay
   heard; **tap a latched one** and it goes silent from its end. With nothing held, latched or recording, the song
-  stops, and the next press starts it from bar 1 again. Tracks loop their own lengths.
+  stops, and the next press starts it from bar 1 again. Tracks loop their own lengths, and every track's place always comes from the song's one clock, so they can't drift.
 - **Undo**: hold **SEQ** and tap **REC**: the last layer comes off, one at a time, back to the first recording (and
   then that too).
 - **Quantize**: hold **SEQ** and tap **PLAY**: OFF (as you played it, the start), 1/16, 1/8.
 - **The way they're meant**: SEQ 1 your chords, SEQ 2 the bass, SEQ 3 a lead or noodling. While SEQ 1 plays, the
   NOTES keys always follow it.
-- **Bass over chords**: with SEQ 1 playing your chords, touch SEQ 2 and tap **REC**: SEQ 2 records, locked to SEQ
+- **Bass over chords**: with SEQ 1 playing your chords, hold SEQ 2 and tap **REC**: SEQ 2 records, locked to SEQ
   1, and the NOTES keys follow SEQ 1 (its bass and chord lit) so you see the bass notes to play. Play the bass on a
   half set to NOTES (or CHROMATIC).
 - **Their lights**: empty, bright; with a sequence on it, fading in and out once a bar; playing, bright with a dark

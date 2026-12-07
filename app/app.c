@@ -605,6 +605,14 @@ static void seq_tick(uint32_t k, float adv)
     }
     if (sq_state[k] != SQ_PLAY && sq_state[k] != SQ_ODUB)
         return;
+    b = grid_at((uint32_t)len);          /* always on the grid: its place from the song's clock */
+    if (b < a) {
+        if (a - b > len * 0.5f)          /* round its end */
+            b += len;
+        else                             /* a hair behind: it waits */
+            b = a;
+    }
+    adv = b - a;
     for (i = 0; i < q->n; i++)           /* the ones sounding: their time */
         if (sq_left[k][i] > 0.0f && (sq_left[k][i] -= adv) <= 0.0f) {
             sq_left[k][i] = 0.0f;
@@ -1896,20 +1904,32 @@ static void input(void)
                 seq_cmd(C_SEQSTOP, k);
                 ui.rec_arm = 0;
                 app_say(t, sq_state[k] == SQ_ARMED ? "NOTHING PLAYED" : sq_state[k] == SQ_ODUB ? "LAYER ADDED" : "RECORDED");
-            } else {                     /* REC: the sequence selected (touched last) records: empty, a new
-                                          * recording (locked to what plays); with notes, an overdub. A tap on
-                                          * another sequence key now: that one instead */
-                char t[12] = "SEQ ";
-                uint32_t k = ui.sq % 3u, st = sq_state[k];
-                num_text((int32_t)k + 1, t + 4, 0);
-                ui.rec_arm = 1;
-                ui.latch[k] = 1;
-                ui.full[k] = 0;
-                ui.clr = 0;
-                ui.last_rec = (uint8_t)k;
-                ui.sq_started = (uint8_t)k;
-                seq_cmd(C_SEQARM, k);
-                app_say(t, st == SQ_EMPTY ? "PLAY TO RECORD" : "OVERDUB: PLAY");
+            } else {                     /* REC: nothing records until a track's key is pressed too: one held
+                                          * now records; none held, REC waits (lit) for a track's tap */
+                uint32_t k, held = 7u;
+                for (k = 0; k < 3u; k++)
+                    if (keys >> (K_SEQ0 + k) & 1u) {
+                        held = k;
+                        break;
+                    }
+                if (held < 3u) {
+                    char t[12] = "SEQ ";
+                    uint32_t st = sq_state[held];
+                    k = held;
+                    num_text((int32_t)k + 1, t + 4, 0);
+                    ui.sq = (uint8_t)k;
+                    ui.latch[k] = 1;
+                    ui.sq_tap |= (uint8_t)(1u << k);
+                    ui.full[k] = 0;
+                    ui.clr = 0;
+                    ui.last_rec = (uint8_t)k;
+                    ui.sq_started = (uint8_t)k;
+                    seq_cmd(C_SEQARM, k);
+                    app_say(t, st == SQ_EMPTY ? "PLAY TO RECORD" : "OVERDUB: PLAY");
+                } else {
+                    ui.rec_arm ^= 1u;
+                    app_say("REC", ui.rec_arm ? "TAP A TRACK" : "OFF");
+                }
             }
             ui.redraw = 1;
             continue;
