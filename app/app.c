@@ -1840,18 +1840,20 @@ static void input(void)
                 seq_cmd(C_SEQSTOP, k);
                 ui.rec_arm = 0;
                 app_say(t, sq_state[k] == SQ_ARMED ? "NOTHING PLAYED" : sq_state[k] == SQ_ODUB ? "LAYER ADDED" : "RECORDED");
-            } else if (sq_state[ui.last_rec % 3u] == SQ_PLAY) {   /* the one recorded last, playing: an overdub
-                                                                 * on it now (or tap another key: that one) */
+            } else {                     /* REC: the sequence selected (touched last) records: empty, a new
+                                          * recording (locked to what plays); with notes, an overdub. A tap on
+                                          * another sequence key now: that one instead */
                 char t[12] = "SEQ ";
-                uint32_t k = ui.last_rec % 3u;
+                uint32_t k = ui.sq % 3u, st = sq_state[k];
                 num_text((int32_t)k + 1, t + 4, 0);
                 ui.rec_arm = 1;
                 ui.latch[k] = 1;
+                ui.full[k] = 0;
+                ui.clr = 0;
+                ui.last_rec = (uint8_t)k;
+                ui.sq_started = (uint8_t)k;
                 seq_cmd(C_SEQARM, k);
-                app_say(t, "OVERDUB, OR TAP ANOTHER");
-            } else {
-                ui.rec_arm ^= 1u;
-                app_say("REC", ui.rec_arm ? "TAP A SEQUENCE KEY" : "OFF");
+                app_say(t, st == SQ_EMPTY ? "PLAY TO RECORD" : "OVERDUB: PLAY");
             }
             ui.redraw = 1;
             continue;
@@ -2158,13 +2160,19 @@ static int32_t half_bass(uint32_t h)     /* a half's bass: the lowest note of it
 }
 /* what a note half's keys follow: the chord you hold on the other half; let go, the sequence selected (if it plays,
  * else the one started last); none playing, what the other half still sounds */
-static int32_t seq_guide(void)
+static int32_t seq_guide(void)          /* the sequence the note keys follow: the selected one playing, else the one
+                                          * started last, else any playing (never one being recorded from empty) */
 {
     uint32_t k;
     if (sq_state[ui.sq % 3u] == SQ_PLAY || sq_state[ui.sq % 3u] == SQ_ODUB)
         return ui.sq % 3u;
     k = ui.sq_started % 3u;
-    return sq_state[k] == SQ_PLAY || sq_state[k] == SQ_ODUB ? (int32_t)k : -1;
+    if (sq_state[k] == SQ_PLAY || sq_state[k] == SQ_ODUB)
+        return (int32_t)k;
+    for (k = 0; k < 3u; k++)
+        if (sq_state[k] == SQ_PLAY || sq_state[k] == SQ_ODUB)
+            return (int32_t)k;
+    return -1;
 }
 static int guide(uint32_t h, uint32_t *pcs, int32_t *bass)
 {
@@ -2707,6 +2715,8 @@ int app_expect(const char *what, int *got)
         *got = (int)tempo;
     else if (!strcmp(what, "half"))
         *got = ui.h;
+    else if (!strcmp(what, "guide"))
+        *got = seq_guide();
     else if (!strcmp(what, "sqsync01")) {   /* SEQ 1 and SEQ 2 on the same bar lines: 0 (ticks off them) */
         int d = ((int)sq_pos[1] - (int)sq_pos[0]) % (int)(4u * PPQ);
         d = d < 0 ? d + (int)(4u * PPQ) : d;

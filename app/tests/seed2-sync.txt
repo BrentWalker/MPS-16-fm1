@@ -63,3 +63,28 @@ expect sqsync01 <3
 key 25 up
 key 24 up
 wait 100
+# bass over chords: SEQ 1 latched; touch SEQ 3 (empty), REC: SEQ 3 records, locked; the NOTES keys follow SEQ 1
+key 24 down
+wait 60
+tap PLAY
+key 24 up
+wait 100
+expect sqstate0 4
+key 26 down
+wait 30
+key 26 up
+wait 30
+tap REC
+wait 60
+expect sqstate2 2
+expect guide 0
+key 14 down
+wait 300
+key 14 up
+wait 300
+shot s2-bass-over.png
+tap REC
+wait 100
+expect sqstate2 4
+tap PLAY
+wait 60

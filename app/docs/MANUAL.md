@@ -64,7 +64,8 @@ the same, on its own part (sound or MIDI).
 
 PLAY and REC belong to the sequences.
 
-- **Record**: tap **REC** (it lights), then tap a sequence key. The metronome starts, and bar 1 starts the instant you
+- **Record**: touch a sequence key to choose it, then tap **REC**: that one records (or tap **REC** first, then the
+  key). The metronome starts, and bar 1 starts the instant you
   play your first note, at your tempo, up to 16 bars. Tap **REC** again: the recording stops (rounded to whole bars)
   and the sequence plays on, looping.
 - **Overdub**: while it plays, tap **REC** again: you're overdubbing on it right away, the same length, a new layer
@@ -79,6 +80,9 @@ PLAY and REC belong to the sequences.
 - **Undo**: hold **SEQ** and tap **REC**: the last layer comes off, one at a time, back to the first recording (and
   then that too).
 - **Quantize**: hold **SEQ** and tap **PLAY**: OFF (as you played it, the start), 1/16, 1/8.
+- **Bass over chords**: with SEQ 1 playing your chords, touch SEQ 2 and tap **REC**: SEQ 2 records, locked to SEQ
+  1, and the NOTES keys follow SEQ 1 (its bass and chord lit) so you see the bass notes to play. Play the bass on a
+  half set to NOTES (or CHROMATIC).
 - **Their lights**: empty, bright; with a sequence on it, fading in and out once a bar; playing, bright with a dark
   blink at the top of each bar; armed, recording or overdubbing, a fast blink. **PLAY** is lit while one plays,
   **REC** while it's on or recording.
