@@ -64,23 +64,24 @@ the same, on its own part (sound or MIDI).
 
 PLAY and REC belong to the sequences.
 
-- **Record**: tap **REC** (it lights), then tap a sequence key. The metronome starts, and the recording starts the
-  instant you play your first note, at your tempo, up to 16 bars. Tap **REC** again to stop: it rounds to whole bars.
-- **Overdub**: do the same on a sequence that already has notes. It plays right away and what you play is added as a
-  new layer on top. Tap **REC** to stop; the sequence plays on (latched).
+- **Record**: tap **REC** (it lights), then tap a sequence key. The metronome starts, and bar 1 starts the instant you
+  play your first note, at your tempo, up to 16 bars. Tap **REC** again: the recording stops (rounded to whole bars)
+  and the sequence plays on, looping.
+- **Overdub**: while it plays, tap **REC** again: you're overdubbing on it right away, the same length, a new layer
+  on top. **REC** stops the overdub; it plays on.
+- **Another sequence**: tap **REC**, then a different sequence key: you record on that one instead, locked to what's
+  playing (the longest one's length, laid where they are). Keep recording past once round and its length doubles (4
+  bars, 8, 16), still in time. **REC** stops it; every loop plays on.
+- **PLAY**: everything stops, a recording too.
+- **Hold a sequence key**: it plays from its start while you hold it. With others playing it starts at the next bar
+  line, so it's always in sync. **Tap PLAY while holding it** and it latches; **tap a latched one** and it stops at
+  its end.
 - **Undo**: hold **SEQ** and tap **REC**: the last layer comes off, one at a time, back to the first recording (and
   then that too).
 - **Quantize**: hold **SEQ** and tap **PLAY**: OFF (as you played it, the start), 1/16, 1/8.
-- **In sync**: the three sequences keep to one grid, the metronome's beats (your first recording, with nothing
-  playing, starts it). Recording onto an empty sequence while others play locks it to them: it takes the longest
-  one's length and records at the place they're at (start in the middle and it's laid in the middle); keep recording
-  past once round and its length doubles (4 bars, 8, 16), still in time. **REC** stops the recording and it plays
-  on; the others never stop. **PLAY** off stops everything, a recording too.
-- **Play**: hold a sequence key and it plays while you hold it.
-- **Latch**: tap **PLAY** (it lights). Now a tap on a sequence key latches it; tap it again and it stops at its end.
-  Tap **PLAY** again and every sequence stops at once.
 - **Their lights**: empty, bright; with a sequence on it, fading in and out once a bar; playing, bright with a dark
-  blink at the top of each bar; armed, recording or overdubbing, a fast blink.
+  blink at the top of each bar; armed, recording or overdubbing, a fast blink. **PLAY** is lit while one plays,
+  **REC** while it's on or recording.
 
 ### The SEQ page
 
@@ -91,7 +92,6 @@ record (the notes fill in as you record). Touch a sequence key to choose one (it
 
 | Knob | Does |
 |---|---|
-| K1 START | JOIN: it comes in where it would be had it been playing all along (always in sync). TOP: from its start, at the next bar line |
 | K2 STOP | let go: it stops right away, or at its end |
 | K3 PLAYS | loop or once |
 | K4 BARS | turn left: the last bar comes off, bar by bar (9 bars, 3 clicks: 6 bars). Turn right: they come back, until you leave the page or record again. At one bar, three more clicks left clear the sequence (the box counts down) |

@@ -78,12 +78,7 @@ wait 200
 expect voices >2
 key 9 up
 wait 100
-# a sequence: tap it, play, tap it again: it plays back
-key 24 down
-wait 30
-key 24 up
-wait 30
-expect sqstate0 0
+# a sequence: REC, its key, play (its bar starts on the first note), REC: it plays on
 tap REC
 wait 30
 key 24 down
@@ -101,11 +96,15 @@ key 11 up
 wait 200
 tap REC
 wait 60
-expect sqstate0 3
+expect sqstate0 4
 expect sqn0 >1
 expect sqbars0 1
 expect snd2 1
-# it plays while held
+# PLAY: everything stops
+tap PLAY
+wait 60
+expect sqstate0 3
+# held, it plays from its start; let go, it stops
 key 24 down
 wait 400
 expect sqstate0 4
@@ -113,7 +112,7 @@ shot s2-seq-playing.png
 key 24 up
 wait 60
 expect sqstate0 3
-# held + PLAY: latched, it plays on after you let go; a tap stops it
+# PLAY while held: latched; a tap on it: it stops at its end
 key 24 down
 wait 100
 tap PLAY
@@ -128,32 +127,23 @@ wait 60
 expect sqstate0 4
 wait 3000
 expect sqstate0 3
-# PLAY is still on (from above): a tap latches; PLAY again stops them all
+# latched, then GLO tapped: STOP ALL
 key 24 down
-wait 30
-key 24 up
-wait 300
-expect sqstate0 4
-tap PLAY
 wait 60
-expect sqstate0 3
-# PLAY on, latched, then GLO tapped: STOP ALL
 tap PLAY
-wait 30
-key 24 down
-wait 30
 key 24 up
 wait 100
 expect sqstate0 4
 tap GLO
 wait 60
 expect sqstate0 3
-# an overdub: REC, the key: it plays now, a layer recording; REC again: added; SEQ held + REC: undone
-tap REC
-wait 30
+# an overdub: latched, REC: on it now, a layer recording; REC again: added; SEQ held + REC: undone
 key 24 down
-wait 30
+wait 60
+tap PLAY
 key 24 up
+wait 100
+tap REC
 wait 60
 expect sqstate0 6
 key 14 down
@@ -235,20 +225,13 @@ expect metro 0
 tap SEQ
 wait 60
 expect screen 3
-# START at the next bar: held, it waits for the bar
-turn K1 1
-wait 30
 key 24 down
-wait 30
-expect sqstate0 5
-wait 3000
+wait 300
 expect sqstate0 4
 shot s2-seq.png
 key 24 up
 wait 60
 expect sqstate0 3
-turn K1 -1
-wait 30
 tap HOME
 wait 60
 expect screen 0
@@ -319,6 +302,8 @@ wait 100
 expect sqbars2 1
 expect sqn2 >2
 expect sqn2 <8
+tap PLAY
+wait 60
 tap SAVE
 wait 60
 shot s2-end.png
@@ -339,7 +324,7 @@ expect pc0_4 0
 expect pc0_9 0
 key 4 up
 wait 200
-# a sequence playing guides the NOTES keys (the right half): SEQ 2, chords from the left; let go, latch it, it plays on
+# a sequence playing guides the NOTES keys (the right half): SEQ 2, chords from the left; let go, it plays on
 tap REC
 wait 30
 key 25 down
@@ -351,12 +336,6 @@ wait 600
 key 7 up
 wait 300
 tap REC
-wait 60
-tap PLAY
-wait 30
-key 25 down
-wait 30
-key 25 up
 wait 200
 expect sqstate1 4
 shot s2-seq-guide.png

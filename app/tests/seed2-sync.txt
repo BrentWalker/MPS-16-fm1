@@ -2,6 +2,7 @@
 wait 600
 tap HOME
 wait 60
+# SEQ 1: two bars, it plays on
 tap REC
 key 24 down
 wait 30
@@ -14,17 +15,18 @@ wait 4600
 tap REC
 wait 60
 expect sqbars0 2
-tap PLAY
-key 24 down
-wait 30
-key 24 up
-wait 1500
 expect sqstate0 4
+wait 1500
+# REC: an overdub on SEQ 1; a tap on SEQ 2 instead: SEQ 2 records on SEQ 1's grid, its length, from where it is
 tap REC
+wait 30
+expect sqstate0 6
 key 25 down
 wait 30
 key 25 up
 wait 60
+expect sqstate0 4
+expect sqlayers0 0
 expect sqstate1 2
 expect sqbars1 2
 key 9 down
@@ -44,14 +46,19 @@ expect sqstate0 4
 expect sqsync01 <3
 wait 3000
 expect sqsync01 <3
+# PLAY: all stop
 tap PLAY
 wait 60
 expect sqstate0 3
 expect sqstate1 3
+# held: SEQ 1 from its start now; SEQ 2, held after, from its start at the next bar: on the same bar lines
 key 24 down
 wait 700
 key 25 down
-wait 300
+wait 100
+expect sqstate1 5
+wait 2600
+expect sqstate1 4
 expect sqsync01 <3
 key 25 up
 key 24 up
