@@ -105,7 +105,7 @@ record (the notes fill in as you record). Every track's notes show; the play lin
 |---|---|
 | K2 STOP | let go: it goes silent right away, or at its end |
 | K3 PLAYS | loop or once |
-| K4 LENGTH | turn right: the whole song doubled (every track, its notes copied into the new bars), up to 16 bars |
+| K4 LENGTH | turn right: the whole song doubled (every track, its notes copied into the new bars), up to 16 bars. Turn left: halved, down to 1 bar (the notes past the new end are gone) |
 
 A new sequence takes the sound of the half it was played on.
 

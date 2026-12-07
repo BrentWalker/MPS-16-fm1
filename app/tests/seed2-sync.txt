@@ -153,6 +153,28 @@ wait 100
 expect sqbars0 4
 expect sqbars1 4
 shot s2-seq-len.png
+# K4 left: halved back (4 to 2), and once more (2 to 1), playing
+tap PLAY
+wait 200
+turn K4 -1
+wait 100
+expect sqbars0 2
+expect sqbars1 2
+expect sqstate0 4
+expect sqsync01 <3
+turn K4 -1
+wait 100
+expect sqbars0 1
+expect sqbars1 1
+expect sqstate0 4
+turn K4 -1
+wait 100
+expect sqbars0 1
+turn K4 1
+wait 100
+expect sqbars0 2
+tap PLAY
+wait 100
 tap HOME
 wait 60
 # pages never stop a track: playing, to SEQ, K4, to SEL, home: it plays on

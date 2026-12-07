@@ -688,7 +688,7 @@ typedef struct {
     uint8_t nt[10], nd[10];
     uint16_t dly_ms[MAXN];
 } cmd_t;
-enum { C_KEYON, C_KEYOFF, C_SEQARM, C_SEQSTOP, C_SEQPLAY, C_SEQHALT, C_SEQCLEAR, C_ALLOFF, C_SEQEND, C_SEQTRIM, C_SEQUNDO, C_SEQMUTE, C_SEQSTRIM, C_SONGPLAY, C_SONGX2 };
+enum { C_KEYON, C_KEYOFF, C_SEQARM, C_SEQSTOP, C_SEQPLAY, C_SEQHALT, C_SEQCLEAR, C_ALLOFF, C_SEQEND, C_SEQTRIM, C_SEQUNDO, C_SEQMUTE, C_SEQSTRIM, C_SONGPLAY, C_SONGX2, C_SONGHALF };
 static cmd_t cq[CQN];
 static volatile uint32_t cq_w, cq_r;
 #define BARRIER() __asm__ volatile("" ::: "memory")
@@ -1006,6 +1006,32 @@ static void cmd_run(const cmd_t *c)
                 q->n++;
             }
             q->bars = (uint8_t)(q->bars * 2u);
+        }
+        break;
+    }
+    case C_SONGHALF: {                   /* K4 LENGTH left: the song half as long, the notes past it gone */
+        uint32_t j, i2, w;
+        for (j = 0; j < 3u; j++) {
+            seq_t *q = &SQ.q[j];
+            uint32_t H;
+            if (!q->n || sq_state[j] == SQ_EMPTY || q->bars < 2u || (q->bars & 1u))
+                continue;
+            H = (q->bars / 2u) * 4u * PPQ;
+            for (i2 = 0, w = 0; i2 < q->n; i2++) {
+                if (q->e[i2].s >= H) {   /* gone: its sound off */
+                    if (sq_left[j][i2] > 0.0f)
+                        out_off(P_SEQ1 + j, q->e[i2].p);
+                    continue;
+                }
+                sq_left[j][w] = sq_left[j][i2];
+                q->e[w++] = q->e[i2];
+            }
+            q->n = (uint16_t)w;
+            q->bars = (uint8_t)(q->bars / 2u);
+            if (!w) {
+                seq_halt(j);
+                sq_state[j] = SQ_EMPTY;
+            }
         }
         break;
     }
@@ -2150,7 +2176,7 @@ static void input(void)
                 set_dirty = 1;
                 continue;
             }
-            if (ui.screen == SCR_SEQ) {  /* K2 STOP, K3 PLAYS, K4 LENGTH (right: doubled) */
+            if (ui.screen == SCR_SEQ) {  /* K2 STOP, K3 PLAYS, K4 LENGTH (right: doubled, left: halved) */
                 uint32_t q = ui.sq % 3u;
                 if (i == 1u)
                     set.q_stop[q] = (uint8_t)(kd[i] > 0);
@@ -2159,6 +2185,9 @@ static void input(void)
                 else if (i == 3u && kd[i] > 0 && sq_rec < 0) {   /* K4 LENGTH: right, the whole song doubled */
                     seq_cmd(C_SONGX2, 0);
                     app_say("SONG", "DOUBLED");
+                } else if (i == 3u && kd[i] < 0 && sq_rec < 0) {  /* left: halved */
+                    seq_cmd(C_SONGHALF, 0);
+                    app_say("SONG", "HALVED");
                 }
                 set_dirty = 1;
                 continue;
