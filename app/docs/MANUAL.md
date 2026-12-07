@@ -63,7 +63,7 @@ The last three keys (F5, F#5, G5) are three sequences. Each records exactly what
 the same, on its own part (sound or MIDI).
 
 - **Hold REC and tap one**: it's armed (a fast blink). It records from the instant you play your first note, at your
-  tempo, on 16ths; the metronome clicks while it does. **Press REC again** to stop: it rounds to whole bars.
+  tempo, on 16ths, up to 16 bars; the metronome clicks while it does. **Press REC again** to stop: it rounds to whole bars.
 - **Hold a sequence key**: it plays while you hold it.
 - **Tap PLAY while sequences play**: they latch and play on after you let go. **Tap a latched one's key** and it
   stops at the end of the sequence.
@@ -82,7 +82,7 @@ record (the notes fill in as you record). Touch a sequence key to choose one (it
 | K1 START | it starts the instant you press, or at the next bar |
 | K2 STOP | let go: it stops right away, or at its end |
 | K3 PLAYS | loop or once |
-| K4 CLEAR | turn it right, all the way, to clear the sequence |
+| K4 BARS | turn left: the last bar comes off, bar by bar (9 bars, 3 clicks: 6 bars). Turn right: they come back, until you leave the page or record again. At one bar, three more clicks left clear the sequence (the box counts down) |
 
 A new sequence takes the sound of the half it was played on.
 
@@ -108,7 +108,7 @@ The sixth row, **CLICK**, is the metronome (speaker only): turn **SELECT** to re
   dark until they do something.
 - **Sequence keys**: dark empty, lit with something on them, dim armed and recording, pulsing with the beat while
   playing.
-- **The halves' keys**: on a NOTES or CHROMATIC half they follow the other half's chord, as SEED's note keys did: the
+- **The halves' keys** (the same on every page): on a NOTES or CHROMATIC half they follow the other half's chord, as SEED's note keys did: the
   bass bright, the chord's other notes half lit, the rest of your scale dim (on NOTES the keys off your scale are
   dark). On a chord half the keys you play are bright, the rest dim.
 

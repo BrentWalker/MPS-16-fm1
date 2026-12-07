@@ -383,7 +383,7 @@ typedef struct {
 } snote_t;
 typedef struct {
     uint16_t n;
-    uint8_t bars, from;                  /* bars 1-8; the half it was played on */
+    uint8_t bars, from;                  /* bars 1-16; the half it was played on */
     snote_t e[SEQ_MAX];
 } seq_t;
 typedef struct {
@@ -461,7 +461,7 @@ static void seq_finish(uint32_t k)       /* recording stopped: its length in bar
         return;
     }
     bars = (e + 4u * PPQ - 1u) / (4u * PPQ);
-    bars = bars < 1u ? 1u : bars > 8u ? 8u : bars;
+    bars = bars < 1u ? 1u : bars > 16u ? 16u : bars;
     q->bars = (uint8_t)bars;
     for (i = 0; i < q->n; i++) {
         if (sq_open[i]) {
@@ -557,7 +557,7 @@ typedef struct {
     uint8_t nt[10], nd[10];
     uint16_t dly_ms[MAXN];
 } cmd_t;
-enum { C_KEYON, C_KEYOFF, C_SEQARM, C_SEQSTOP, C_SEQPLAY, C_SEQHALT, C_SEQCLEAR, C_ALLOFF, C_SEQEND };
+enum { C_KEYON, C_KEYOFF, C_SEQARM, C_SEQSTOP, C_SEQPLAY, C_SEQHALT, C_SEQCLEAR, C_ALLOFF, C_SEQEND, C_SEQTRIM };
 static cmd_t cq[CQN];
 static volatile uint32_t cq_w, cq_r;
 #define BARRIER() __asm__ volatile("" ::: "memory")
@@ -763,6 +763,18 @@ static void cmd_run(const cmd_t *c)
             sq_state[c->key] = c->vel ? SQ_WAIT : SQ_PLAY;
         }
         break;
+    case C_SEQTRIM: {                    /* K4's trim kept: the notes past its bars gone */
+        seq_t *q = &SQ.q[c->key];
+        uint32_t j, w = 0, end = q->bars * 4u * PPQ;
+        seq_halt(c->key);
+        for (j = 0; j < q->n; j++)
+            if (q->e[j].s < end)
+                q->e[w++] = q->e[j];
+        q->n = (uint16_t)w;
+        if (!w)
+            sq_state[c->key] = SQ_EMPTY;
+        break;
+    }
     case C_SEQEND:
         if (sq_state[c->key] == SQ_WAIT)
             seq_halt(c->key);
@@ -994,8 +1006,8 @@ static struct {
     uint8_t part, sq;                    /* SEL: the part shown; SEQ: the sequence shown */
     uint8_t alt[2];                      /* STRUM ALT: this press up or down */
     uint8_t latch[3], sq_tap;            /* a sequence latched (PLAY while it plays); its key's press let it go */
-    uint8_t clr;                         /* SEQ, K4 CLEAR: turned so far */
-    uint32_t clr_at;
+    uint8_t clr;                         /* SEQ, K4 at one bar: the clicks to clearing so far */
+    uint8_t full[3];                     /* SEQ, K4: the bars before trimming (0: not trimming) */
     uint16_t kpcs[24];                   /* each key held: its chord's notes (pitch classes) */
     uint8_t klow[24];                    /* and its lowest note: the bass */
     uint8_t shift_used, rec_used;
@@ -1355,7 +1367,7 @@ static void seqs_load(void)
     if (plat_store_load(OBJ_SESS, &SQ, sizeof SQ) != (int)sizeof SQ || SQ.magic != SEQ_MAGIC)
         __builtin_memset(&SQ, 0, sizeof SQ);
     for (k = 0; k < 3u; k++) {
-        if (SQ.q[k].n > SEQ_MAX || SQ.q[k].bars < 1u || SQ.q[k].bars > 8u)
+        if (SQ.q[k].n > SEQ_MAX || SQ.q[k].bars < 1u || SQ.q[k].bars > 16u)
             SQ.q[k].n = 0;
         sq_state[k] = SQ.q[k].n ? SQ_STOP : SQ_EMPTY;
     }
@@ -1508,6 +1520,8 @@ static void seq_key(uint32_t k, uint32_t now)   /* a sequence key: held, it play
     if (btn_now >> B_REC & 1u) {         /* REC held: armed, it records from your first note */
         ui.rec_used = 1;
         ui.latch[k] = 0;
+        ui.full[k] = 0;
+        ui.clr = 0;
         seq_cmd(C_SEQARM, k);
         app_say(t, "PLAY TO RECORD");
         return;
@@ -1774,19 +1788,34 @@ static void input(void)
                     set.q_stop[q] = (uint8_t)(kd[i] > 0);
                 else if (i == 2u)
                     set.once[q] = (uint8_t)(kd[i] > 0);
-                else if (kd[i] > 0 && sq_state[q] != SQ_EMPTY) {
-                    ui.clr = (uint8_t)(ui.clr + (uint32_t)kd[i]);
-                    ui.clr_at = now;
-                    if (ui.clr >= 4u) {
-                        char t[12] = "SEQ ";
-                        num_text((int32_t)q + 1, t + 4, 0);
-                        ui.clr = 0;
-                        ui.latch[q] = 0;
-                        seq_cmd(C_SEQCLEAR, q);
-                        app_say(t, "CLEARED");
+                else if (sq_state[q] != SQ_EMPTY && sq_state[q] != SQ_ARMED && sq_state[q] != SQ_REC) {
+                    /* K4: left, the last bar off, bar by bar (at one bar, three more: cleared); right, back */
+                    int32_t d = kd[i];
+                    if (!ui.full[q])
+                        ui.full[q] = SQ.q[q].bars;
+                    while (d < 0) {
+                        if (SQ.q[q].bars > 1u)
+                            SQ.q[q].bars--;
+                        else if (++ui.clr >= 3u) {
+                            char t[12] = "SEQ ";
+                            num_text((int32_t)q + 1, t + 4, 0);
+                            ui.clr = 0;
+                            ui.full[q] = 0;
+                            ui.latch[q] = 0;
+                            seq_cmd(C_SEQCLEAR, q);
+                            app_say(t, "CLEARED");
+                            break;
+                        }
+                        d++;
                     }
-                } else
-                    ui.clr = 0;
+                    while (d > 0) {
+                        if (ui.clr)
+                            ui.clr--;
+                        else if (SQ.q[q].bars < ui.full[q])
+                            SQ.q[q].bars++;
+                        d--;
+                    }
+                }
                 set_dirty = 1;
                 continue;
             }
@@ -2121,6 +2150,8 @@ static void draw_seq(void)               /* the sequences, seen: each a little p
         for (i = 0; i < n && i < SEQ_MAX; i++) {
             uint32_t s0 = q->e[i].s, d = q->e[i].d;
             int32_t x, w, ny;
+            if (s0 >= len)               /* trimmed off (K4), for now */
+                continue;
             if (st == SQ_REC && sq_open[i])  /* recording: a note still held, to now */
                 d = (uint32_t)pos > s0 ? (uint32_t)pos - s0 : 12u;
             x = rx + (int32_t)((uint64_t)rw * s0 / len);
@@ -2137,7 +2168,7 @@ static void draw_seq(void)               /* the sequences, seen: each a little p
         }
     }
     {
-        static const char *const NM[4] = {"START", "STOP", "PLAYS", "CLEAR"};
+        static const char *const NM[4] = {"START", "STOP", "PLAYS", "BARS"};
         char val[4][16];
         uint32_t q = ui.sq % 3u;
         str_set(val[0], set.q_start[q] ? "NEXT BAR" : "NOW", 16);
@@ -2145,11 +2176,18 @@ static void draw_seq(void)               /* the sequences, seen: each a little p
         str_set(val[2], set.once[q] ? "ONCE" : "LOOP", 16);
         if (sq_state[q] == SQ_EMPTY)
             str_set(val[3], "-", 16);
-        else if (ui.clr) {
-            str_set(val[3], "MORE ", 16);
-            num_text(4 - ui.clr, val[3] + 5, 0);
-        } else
-            str_set(val[3], "TURN RIGHT", 16);
+        else if (ui.clr) {               /* at one bar: the clicks left to clearing it */
+            str_set(val[3], "CLEAR ", 16);
+            num_text(3 - ui.clr, val[3] + 6, 0);
+        } else {
+            num_text(SQ.q[q].bars, val[3], 0);
+            if (ui.full[q] && ui.full[q] != SQ.q[q].bars) {
+                char f[8];
+                text_cat(val[3], " OF ");
+                num_text(ui.full[q], f, 0);
+                text_cat(val[3], f);
+            }
+        }
         draw_slots(176, NM, val, SEQ_T);
     }
     draw_map(216);
@@ -2239,8 +2277,6 @@ static void lights(void)                 /* buttons with a job lit, dim while he
             o = h ^ 1u;
             if (ui.keys & bit)
                 kb |= bit;
-            else if (ui.screen != SCR_PLAY)
-                kd |= bit;
             else if (mode >= M_SCALE) {
                 if ((int32_t)pc == bass[o])
                     kb |= bit;
@@ -2311,6 +2347,16 @@ void app_frame(void)
         at = now;
         ui.redraw = 1;
     }
+    if (ui.screen != SCR_SEQ) {          /* off the page: a trim is kept */
+        uint32_t k;
+        for (k = 0; k < 3u; k++)
+            if (ui.full[k]) {
+                if (SQ.q[k].bars < ui.full[k])
+                    seq_cmd(C_SEQTRIM, k);
+                ui.full[k] = 0;
+                ui.clr = 0;
+            }
+    }
     if (ui.screen == SCR_SEQ) {
         static uint32_t sat;
         uint32_t k, mov = 0;
@@ -2320,10 +2366,7 @@ void app_frame(void)
             sat = now;
             ui.redraw = 1;
         }
-        if (ui.clr && now - ui.clr_at > 2000u) {
-            ui.clr = 0;
-            ui.redraw = 1;
-        }
+
     }
     if (ui.msg_until && now >= ui.msg_until) {
         ui.msg_until = 0;
@@ -2375,6 +2418,8 @@ int app_expect(const char *what, int *got)
         *got = (int)tempo;
     else if (!strcmp(what, "half"))
         *got = ui.h;
+    else if (!strncmp(what, "full", 4))
+        *got = ui.full[atoi(what + 4) % 3];
     else if (!strcmp(what, "metro"))
         *got = set.metro;
     else if (!strcmp(what, "clickvol"))

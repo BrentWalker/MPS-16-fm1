@@ -215,17 +215,62 @@ tap EDIT
 wait 60
 expect bpm >100
 expect bpm <140
-# SEQ, K4 turned all the way: cleared
+# SEQ, K4: at one bar, three clicks left clear it (right takes a click back)
 tap SEQ
 wait 60
-turn K4 2
+turn K4 -2
 wait 30
 expect sqstate0 3
-turn K4 2
+turn K4 1
+wait 30
+turn K4 -2
 wait 60
 expect sqstate0 0
 tap HOME
 wait 60
+# a four-bar sequence (at the tapped tempo), trimmed: K4 left a bar at a time, right brings it back, leaving the page keeps it
+press REC
+key 26 down
+wait 30
+key 26 up
+release REC
+wait 60
+key 7 down
+wait 300
+key 7 up
+wait 2400
+key 9 down
+wait 300
+key 9 up
+wait 2400
+key 11 down
+wait 300
+key 11 up
+wait 600
+tap REC
+wait 100
+expect sqbars2 4
+tap SEQ
+wait 60
+key 26 down
+wait 30
+key 26 up
+wait 60
+turn K4 -1
+wait 30
+expect sqbars2 3
+turn K4 1
+wait 30
+expect sqbars2 4
+turn K4 -3
+wait 30
+expect sqbars2 1
+shot s2-seq-trim.png
+tap HOME
+wait 100
+expect sqbars2 1
+expect sqn2 >2
+expect sqn2 <8
 tap SAVE
 wait 60
 shot s2-end.png
