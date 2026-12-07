@@ -408,6 +408,9 @@ static float grid_at(uint32_t ticks)     /* the grid's place within a length (ti
 {
     float spb = SR * 60.0f / (float)tempo;
     uint32_t beats = ticks / PPQ ? ticks / PPQ : 1u;
+    if (m_reset)                         /* the grid starts over now (a track pressed with nothing playing, this very
+                                          * moment): its place is its start */
+        return 0.0f;
     return (float)((m_beat % beats) * PPQ) + m_ph * (float)PPQ / spb;
 }
 static volatile uint8_t sq_state[3];
