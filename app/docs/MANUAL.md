@@ -109,6 +109,9 @@ A part on MIDI sends its notes out over USB and Bluetooth and plays no sound.
 
 The sixth row, **CLICK**, is the metronome (speaker only): turn **SELECT** to reach it, K2 its volume.
 
+Each page has its button (HOME, SEQ, SEL; GLO held for your scale): it goes to that page, and pressing it again
+stays there. Press another page's button to leave.
+
 ## 6. The lights
 
 - **Buttons**: lit when they have a job, dim while you hold them. EDIT shows the beat (and the metronome, as above). ARP, ENV, LFO and FX stay

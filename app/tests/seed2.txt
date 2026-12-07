@@ -214,6 +214,9 @@ expect clickvol 8
 shot s2-sound-click.png
 tap SEL
 wait 60
+expect screen 2
+tap HOME
+wait 60
 expect screen 0
 # EDIT held: the metronome on, held again: off
 press EDIT

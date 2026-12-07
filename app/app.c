@@ -1746,8 +1746,8 @@ static void input(void)
         if (i == B_SEQ) {                /* SEQ: a tap, the page; held, with PLAY (quantize) or REC (undo) */
             if (down)
                 ui.seq_used = 0;
-            else if (up && !ui.seq_used) {
-                ui.screen = ui.screen == SCR_SEQ ? SCR_PLAY : SCR_SEQ;
+            else if (up && !ui.seq_used) {   /* a page's button goes to its page, and only there */
+                ui.screen = SCR_SEQ;
                 ui.redraw = 1;
             }
             continue;
@@ -1787,8 +1787,9 @@ static void input(void)
             continue;
         switch (i) {
         case B_SEL:
-            ui.screen = ui.screen == SCR_SOUND ? SCR_PLAY : SCR_SOUND;
-            ui.part = ui.h;
+            if (ui.screen != SCR_SOUND)
+                ui.part = ui.h;
+            ui.screen = SCR_SOUND;
             ui.redraw = 1;
             break;
         case B_ENV:
