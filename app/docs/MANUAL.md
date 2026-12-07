@@ -75,9 +75,11 @@ PLAY and REC belong to the sequences.
   playing (the longest one's length, laid where they are). Keep recording past once round and its length doubles (4
   bars, 8, 16), still in time. **REC** stops it; every loop plays on.
 - **PLAY**: everything stops, a recording too.
-- **Hold a sequence key**: it plays while you hold it: from its start when nothing else plays; with others playing it
-  joins in place, the instant you press, where it would be had it been playing all along, so it's always in sync. **Tap PLAY while holding it** and it latches; **tap a latched one** and it stops at
-  its end.
+- **One song, three tracks**: hold a track's key and the whole song starts from the top, every track running together
+  on one clock, but you hear (and the keys follow) only the tracks you hold. Hold another and it's heard, already in
+  its place; let go and it's silent again, still running. **Tap PLAY while holding** and the tracks held latch and stay
+  heard; **tap a latched one** and it goes silent from its end. With nothing held, latched or recording, the song
+  stops, and the next press starts it from bar 1 again. Tracks loop their own lengths.
 - **Undo**: hold **SEQ** and tap **REC**: the last layer comes off, one at a time, back to the first recording (and
   then that too).
 - **Quantize**: hold **SEQ** and tap **PLAY**: OFF (as you played it, the start), 1/16, 1/8.
@@ -95,11 +97,12 @@ PLAY and REC belong to the sequences.
 ![Sequences](img/seed2-seq.png)
 
 A tap on **SEQ** shows the three sequences as little piano rolls: their notes, their bars, and a playhead while they play or
-record (the notes fill in as you record). Touch a sequence key to choose one (it plays too), then:
+record (the notes fill in as you record). Every track's notes show; the play line moves only on the tracks you hear. Touch a sequence key to choose one (it plays too), then:
 
 | Knob | Does |
 |---|---|
-| K2 STOP | let go: it stops right away, or at its end |
+| K1 START | turn right: a bar off its start, bar by bar (it then starts from there); left: back. Kept when you leave the page, the rest moved up to bar 1 |
+| K2 STOP | let go: it goes silent right away, or at its end |
 | K3 PLAYS | loop or once |
 | K4 BARS | turn left: the last bar comes off, bar by bar (9 bars, 3 clicks: 6 bars). Turn right: they come back, until you leave the page or record again. At one bar, three more clicks left clear the sequence (the box counts down) |
 

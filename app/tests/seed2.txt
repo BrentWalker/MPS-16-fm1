@@ -113,7 +113,7 @@ wait 400
 expect sqstate0 4
 shot s2-seq-playing.png
 key 24 up
-wait 60
+wait 200
 expect sqstate0 3
 # PLAY while held: latched; a tap on it: it stops at its end
 key 24 down
@@ -233,7 +233,7 @@ wait 300
 expect sqstate0 4
 shot s2-seq.png
 key 24 up
-wait 60
+wait 200
 expect sqstate0 3
 tap HOME
 wait 60
