@@ -360,12 +360,12 @@ static void midi_note(uint32_t on, uint32_t part, uint32_t m, uint32_t v)
 
 /* what each part is sounding, by pitch class, for the screen */
 static volatile uint8_t snd_pc[NPARTS][12];
-static volatile uint8_t snd_nt[2][128];   /* the halves' notes by pitch: their lowest */
+static volatile uint8_t snd_nt[NPARTS][128];   /* each part's notes by pitch: its lowest */
 static volatile uint32_t snd_ver;
 static void snd_mark(uint32_t on, uint32_t part, uint32_t m)
 {
     volatile uint8_t *c = &snd_pc[part % NPARTS][m % 12u];
-    if (part < 2u) {
+    if (part < NPARTS) {
         volatile uint8_t *x = &snd_nt[part][m & 127u];
         *x = (uint8_t)(on ? (*x < 255u ? *x + 1u : 255u) : (*x ? *x - 1u : 0u));
     }
@@ -1079,7 +1079,7 @@ static struct {
     uint8_t latch[3], sq_tap;            /* a sequence latched (PLAY while it plays); its key's press let it go */
     uint8_t clr;                         /* SEQ, K4 at one bar: the clicks to clearing so far */
     uint8_t rec_arm, play_on;            /* REC tapped: the next sequence key records; PLAY tapped: a tap latches */
-    uint8_t seq_used, last_rec;          /* SEQ held with PLAY or REC (no page); the sequence recorded last */
+    uint8_t seq_used, last_rec, sq_started;   /* SEQ held with PLAY or REC (no page); the sequence recorded last, started last */
     uint8_t full[3];                     /* SEQ, K4: the bars before trimming (0: not trimming) */
     uint16_t kpcs[24];                   /* each key held: its chord's notes (pitch classes) */
     uint8_t klow[24];                    /* and its lowest note: the bass */
@@ -1568,6 +1568,7 @@ static void snd_name(uint32_t p, char *t)
 static void seq_play(uint32_t k)         /* pressed: it plays (now, or at the next bar: K1 START) */
 {
     cmd_t c;
+    ui.sq_started = (uint8_t)k;
     __builtin_memset(&c, 0, sizeof c);
     c.type = C_SEQPLAY;
     c.key = (uint8_t)k;
@@ -1596,6 +1597,7 @@ static void seq_key(uint32_t k, uint32_t now)   /* a sequence key: REC on: it re
         ui.full[k] = 0;
         ui.clr = 0;
         ui.last_rec = (uint8_t)k;
+        ui.sq_started = (uint8_t)k;
         if (st != SQ_EMPTY && st != SQ_ARMED && st != SQ_REC)
             ui.latch[k] = 1;             /* an overdub plays on */
         seq_cmd(C_SEQARM, k);
@@ -2042,6 +2044,46 @@ static int32_t half_bass(uint32_t h)     /* a half's bass: the lowest note of it
             lo = i;
     return lo < 128u ? (int32_t)(lo % 12u) : -1;
 }
+/* what a note half's keys follow: the chord you hold on the other half; let go, the sequence selected (if it plays,
+ * else the one started last); none playing, what the other half still sounds */
+static int32_t seq_guide(void)
+{
+    uint32_t k;
+    if (sq_state[ui.sq % 3u] == SQ_PLAY || sq_state[ui.sq % 3u] == SQ_ODUB)
+        return ui.sq % 3u;
+    k = ui.sq_started % 3u;
+    return sq_state[k] == SQ_PLAY || sq_state[k] == SQ_ODUB ? (int32_t)k : -1;
+}
+static int guide(uint32_t h, uint32_t *pcs, int32_t *bass)
+{
+    uint32_t o = h ^ 1u, i, held = 0, oc = set.mode[o] < M_SCALE;
+    int32_t g = seq_guide();
+    for (i = o * 12u; i < o * 12u + 12u; i++)
+        if (ui.keys >> i & 1u)
+            held |= ui.kpcs[i];
+    *pcs = 0;
+    *bass = -1;
+    if (oc && held) {
+        *pcs = held | pcs_of(o);
+        *bass = half_bass(o);
+        return 1;
+    }
+    if (g >= 0) {
+        *pcs = pcs_of(P_SEQ1 + (uint32_t)g);
+        for (i = 0; i < 128u; i++)
+            if (snd_nt[P_SEQ1 + (uint32_t)g][i]) {
+                *bass = (int32_t)(i % 12u);
+                break;
+            }
+        return 1;
+    }
+    if (oc) {
+        *pcs = pcs_of(o);
+        *bass = half_bass(o);
+        return 1;
+    }
+    return 0;
+}
 static void draw_half(uint32_t h, int32_t ly, int32_t ky, int32_t kh)
 {
     uint32_t mode = set.mode[h], lit = pcs_of(h), ghost = 0, out = ~scale_mask() & 0xFFFu, i, held[2] = {0, 0};
@@ -2050,17 +2092,13 @@ static void draw_half(uint32_t h, int32_t ly, int32_t ky, int32_t kh)
     for (i = 0; i < 24u; i++)            /* the chords of the keys held, each half */
         if (ui.keys >> i & 1u)
             held[i / 12u] |= ui.kpcs[i];
-    if (mode >= M_SCALE)                 /* the note modes: the other half faint under yours, its whole chord */
-        ghost = pcs_of(h ^ 1u) | held[h ^ 1u];
     held_tint = mode < M_SCALE ? held[h] : 0u;   /* ARP, the patterns: the chord stays shown between its notes */
     tint_w = tint_b = AIR_C;
     follow = mode >= M_SCALE;            /* NOTES, CHROMATIC: the other half's chord on your keys */
-    if (mode < M_SCALE)                  /* the bass: yours; on NOTES and CHROMATIC, the other half's chord's */
+    if (mode < M_SCALE)                  /* the bass: yours; on NOTES and CHROMATIC, what they follow */
         low = half_bass(h);
-    else if (set.mode[h ^ 1u] < M_SCALE)
-        low = half_bass(h ^ 1u);
     else
-        ghost = 0;
+        guide(h, &ghost, &low);
     if (h == 0u && plat_ms() < ui.msg_until) {   /* a message: on the top line */
         x = T(6, ly, &FONT_XS, ui.msg[0], C_WHITE);
         T(x + 8, ly, &FONT_XS, ui.msg[1], AIR_C);
@@ -2402,18 +2440,24 @@ static void lights(void)                 /* buttons with a job lit, dim while he
         for (h = 0; h < 2u; h++)
             for (i = 0; i < 12u; i++)
                 chord[h] |= (snd_pc[h][i] ? 1u : 0u) << i;
+        uint32_t gp[2] = {0, 0};
+        int32_t gb[2] = {-1, -1};
+        for (h = 0; h < 2u; h++)         /* what each note half follows */
+            if (set.mode[h] >= M_SCALE)
+                guide(h, &gp[h], &gb[h]);
+        (void)chord;
+        (void)bass;
         for (k = 0; k < 24u; k++) {      /* as SEED's note keys: a note half follows the other half's chord: its
                                           * bass bright, its other notes half, your scale dim; a chord half: the
                                           * keys playing bright */
-            uint32_t mode = set.mode[k / 12u], pc = (uint32_t)(53 + k) % 12u, bit = 1u << k, o;
+            uint32_t mode = set.mode[k / 12u], pc = (uint32_t)(53 + k) % 12u, bit = 1u << k;
             h = k / 12u;
-            o = h ^ 1u;
             if (ui.keys & bit)
                 kb |= bit;
             else if (mode >= M_SCALE) {
-                if ((int32_t)pc == bass[o])
+                if ((int32_t)pc == gb[h])
                     kb |= bit;
-                else if (set.mode[o] < M_SCALE && (chord[o] >> pc & 1u))
+                else if (gp[h] >> pc & 1u)
                     km |= bit;
                 else if (mode == M_CHROM || in_scale(pc))
                     kd |= bit;

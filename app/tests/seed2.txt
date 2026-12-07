@@ -339,3 +339,26 @@ expect pc0_4 0
 expect pc0_9 0
 key 4 up
 wait 200
+# a sequence playing guides the NOTES keys (the right half): SEQ 2, chords from the left; let go, latch it, it plays on
+tap REC
+wait 30
+key 25 down
+wait 30
+key 25 up
+wait 30
+key 7 down
+wait 600
+key 7 up
+wait 300
+tap REC
+wait 60
+tap PLAY
+wait 30
+key 25 down
+wait 30
+key 25 up
+wait 200
+expect sqstate1 4
+shot s2-seq-guide.png
+tap PLAY
+wait 60
