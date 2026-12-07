@@ -71,15 +71,17 @@ PLAY and REC belong to the sequences.
   on, looping.
 - **Overdub**: hold a track that has notes and tap **REC**: it plays and what you play is added as a new layer on top,
   the same length. **REC** stops the overdub; it plays on.
-- **Another track**: tap **REC**, then a different track (or hold it and tap **REC**): you record on that one, locked to
-  what's playing (the longest one's length, laid where they are). Keep recording past once round and its length
-  doubles (4 bars, 8, 16), still in time. **REC** stops it; every loop plays on.
-- **PLAY**: everything stops, a recording too.
+- **Another track**: tap **REC**, then a different track (or hold it and tap **REC**): you record on that one at the
+  song's length, locked to the others (nothing playing: the song starts with them heard). Play past the end and it
+  wraps to bar 1, recording on top. **REC** stops it; every track plays on.
+- **PLAY** (nothing held): nothing playing, every track starts from the top, heard (latched); playing, everything
+  stops, a recording too.
 - **One song, three tracks**: hold a track's key and the whole song starts from the top, every track running together
   on one clock, but you hear (and the keys follow) only the tracks you hold. Hold another and it's heard, already in
   its place; let go and it's silent again, still running. **Tap PLAY while holding** and the tracks held latch and stay
   heard; **tap a latched one** and it goes silent from its end. With nothing held, latched or recording, the song
-  stops, and the next press starts it from bar 1 again. Tracks loop their own lengths, and every track's place always comes from the song's one clock, so they can't drift.
+  stops, and the next press starts it from bar 1 again. Every track is the song's length, set by the first track you record, and every track's place always comes from the
+  song's one clock, so they can't drift.
 - **Undo**: hold **SEQ** and tap **REC**: the last layer comes off, one at a time, back to the first recording (and
   then that too).
 - **Quantize**: hold **SEQ** and tap **PLAY**: OFF (as you played it, the start), 1/16, 1/8.
@@ -101,10 +103,9 @@ record (the notes fill in as you record). Every track's notes show; the play lin
 
 | Knob | Does |
 |---|---|
-| K1 START | turn right: a bar off its start, bar by bar (it then starts from there); left: back. Kept when you leave the page, the rest moved up to bar 1 |
 | K2 STOP | let go: it goes silent right away, or at its end |
 | K3 PLAYS | loop or once |
-| K4 BARS | turn left: the last bar comes off, bar by bar (9 bars, 3 clicks: 6 bars). Turn right: they come back, until you leave the page or record again. At one bar, three more clicks left clear the sequence (the box counts down) |
+| K4 LENGTH | turn right: the whole song doubled (every track, its notes copied into the new bars), up to 16 bars |
 
 A new sequence takes the sound of the half it was played on.
 
