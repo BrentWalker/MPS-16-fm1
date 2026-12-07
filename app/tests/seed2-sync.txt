@@ -56,9 +56,9 @@ key 24 down
 wait 700
 key 25 down
 wait 100
-expect sqstate1 5
-wait 2600
 expect sqstate1 4
+expect sqsync01 <3
+wait 2600
 expect sqsync01 <3
 key 25 up
 key 24 up

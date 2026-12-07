@@ -75,8 +75,8 @@ PLAY and REC belong to the sequences.
   playing (the longest one's length, laid where they are). Keep recording past once round and its length doubles (4
   bars, 8, 16), still in time. **REC** stops it; every loop plays on.
 - **PLAY**: everything stops, a recording too.
-- **Hold a sequence key**: it plays from its start while you hold it. With others playing it starts at the next bar
-  line, so it's always in sync. **Tap PLAY while holding it** and it latches; **tap a latched one** and it stops at
+- **Hold a sequence key**: it plays while you hold it: from its start when nothing else plays; with others playing it
+  joins in place, the instant you press, where it would be had it been playing all along, so it's always in sync. **Tap PLAY while holding it** and it latches; **tap a latched one** and it stops at
   its end.
 - **Undo**: hold **SEQ** and tap **REC**: the last layer comes off, one at a time, back to the first recording (and
   then that too).

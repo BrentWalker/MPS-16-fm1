@@ -923,9 +923,10 @@ static void cmd_run(const cmd_t *c)
             uint32_t j, others = 0;
             for (j = 0; j < 3u; j++)
                 others |= j != c->key && (sq_state[j] == SQ_PLAY || sq_state[j] == SQ_ODUB || sq_state[j] == SQ_REC);
-            seq_halt(c->key);
-            sq_pos[c->key] = 0.0f;
-            sq_state[c->key] = others ? SQ_WAIT : SQ_PLAY;
+            seq_halt(c->key);           /* others playing: it joins in place, now (where it would be had it been
+                                          * playing all along); none: from its start, the grid starting with it */
+            sq_pos[c->key] = others ? grid_at(SQ.q[c->key].bars * 4u * PPQ) : 0.0f;
+            sq_state[c->key] = SQ_PLAY;
             if (!others)
                 m_reset = 1;
         }
