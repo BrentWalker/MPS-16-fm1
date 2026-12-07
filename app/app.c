@@ -166,7 +166,7 @@ static const knobs_t KNOBS[NMODES] = {
     {{"STYLE", "DIR", "RATE", "RANGE"}, {NSTYLES, 4, 6, 3}, {1, 0, 3, 0}},
     {{"PATTERN", "STYLE", "SPEED", "SWING"}, {NCPATS, NSTYLES, 3, 6}, {0, 1, 1, 0}},
     {{"PATTERN", "SPEED", "RANGE", "HUMAN"}, {NNPATS, 3, 3, 11}, {0, 1, 0, 1}},
-    {{"FIT", "VOICE", "SLIDE", "OFF-KEY"}, {3, 2, 5, 2}, {0, 0, 0, 0}},
+    {{"FIT", "VOICE", "SLIDE", "OFF-KEY"}, {3, 2, 5, 2}, {0, 0, 0, 1}},   /* OFF-KEY: SNAP first */
     {{"VOICE", "SLIDE", "VELOCITY", "HUMAN"}, {2, 5, 2, 11}, {0, 0, 0, 0}}};
 static const uint8_t STRUM_MS[10] = {10, 20, 30, 40, 60, 80, 100, 130, 160, 200};
 static const uint8_t SLIDE_MS[5] = {0, 30, 60, 120, 250};
@@ -184,7 +184,7 @@ enum { P_LEFT, P_RIGHT, P_SEQ1, P_SEQ2, P_SEQ3, NPARTS };
 #define P_CLICK NPARTS                   /* the metronome: speaker only */
 #define NSOUNDS 10u
 #define NSEL (NSOUNDS + 16u)             /* SEL's list: the sounds, then MIDI 1-16 */
-#define SET_MAGIC 0x33413253u            /* "S2A3" */
+#define SET_MAGIC 0x34413253u            /* "S2A4" */
 typedef struct {
     uint32_t magic;
     uint8_t root, scale, bpm, ble;
@@ -2160,10 +2160,12 @@ static int32_t half_bass(uint32_t h)     /* a half's bass: the lowest note of it
 }
 /* what a note half's keys follow: the chord you hold on the other half; let go, the sequence selected (if it plays,
  * else the one started last); none playing, what the other half still sounds */
-static int32_t seq_guide(void)          /* the sequence the note keys follow: the selected one playing, else the one
-                                          * started last, else any playing (never one being recorded from empty) */
+static int32_t seq_guide(void)          /* the sequence the note keys follow: SEQ 1 (the chords) playing; else the
+                                          * selected one, the one started last, any (never one recorded from empty) */
 {
     uint32_t k;
+    if (sq_state[0] == SQ_PLAY || sq_state[0] == SQ_ODUB)
+        return 0;
     if (sq_state[ui.sq % 3u] == SQ_PLAY || sq_state[ui.sq % 3u] == SQ_ODUB)
         return ui.sq % 3u;
     k = ui.sq_started % 3u;

@@ -42,20 +42,23 @@ key 14 up
 key 7 up
 wait 300
 expect players 0
-# SCALE: a key off your scale is silent
-key 20 down
-wait 100
-expect players 0
-key 20 up
-# a knob: the right half's (played last) FIT
-turn K4 1
-wait 30
-expect par13 1
+# NOTES: a key off your scale snaps to the nearest (OFF-KEY SNAP, the default)
 key 20 down
 wait 100
 expect players 1
 key 20 up
 wait 60
+# a knob: the right half's (played last) OFF-KEY to SILENT: that key plays nothing
+turn K4 -1
+wait 30
+expect par13 0
+key 20 down
+wait 100
+expect players 0
+key 20 up
+wait 60
+turn K4 1
+wait 30
 # PRESET: the left half's mode, to ARP
 turn PRESET 1
 wait 30

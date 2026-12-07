@@ -41,7 +41,7 @@ oval map at the bottom is the FM-1's keyboard: blue the left half, red the right
 | ARP | STYLE | DIR | RATE | RANGE (octaves) |
 | CHORD PAT | PATTERN | STYLE | SPEED | SWING |
 | NOTE PAT | PATTERN | SPEED | RANGE | HUMAN |
-| NOTES | FIT (all, chord notes, follow) | VOICE (poly, mono) | SLIDE | OFF-KEY (silent, snap) |
+| NOTES | FIT (all, chord notes, follow) | VOICE (poly, mono) | SLIDE | OFF-KEY (snap, the default, or silent) |
 | CHROMATIC | VOICE | SLIDE | VELOCITY (played, fixed) | HUMAN |
 
 - **Every chord is in your scale.** A key off your scale plays the chord of the nearest note in it.
@@ -51,7 +51,8 @@ oval map at the bottom is the FM-1's keyboard: blue the left half, red the right
 - **INVERT**: which note is at the bottom, the chord kept in the same range.
 - **LOOSE**: each note a little early or late and a little softer or harder, like a hand.
 - **NOTE PAT** plays a figure from the key you press, once: runs, grace notes, turns, trills, gospel runs, flares.
-- **NOTES** plays single notes of your scale; the keys off your scale are silent (or SNAP to the nearest). FIT CHORD plays the nearest note of the
+- **NOTES** plays single notes of your scale; a key off your scale plays the nearest note that's in it (OFF-KEY
+  SNAP, the default), or nothing (SILENT). FIT CHORD plays the nearest note of the
   chord on the other half; FOLLOW plays the other half's bass note. MONO with SLIDE makes a bass line.
 - The note modes show the other half's notes faint under yours, and a dot where both play the same note.
 
@@ -80,6 +81,8 @@ PLAY and REC belong to the sequences.
 - **Undo**: hold **SEQ** and tap **REC**: the last layer comes off, one at a time, back to the first recording (and
   then that too).
 - **Quantize**: hold **SEQ** and tap **PLAY**: OFF (as you played it, the start), 1/16, 1/8.
+- **The way they're meant**: SEQ 1 your chords, SEQ 2 the bass, SEQ 3 a lead or noodling. While SEQ 1 plays, the
+  NOTES keys always follow it.
 - **Bass over chords**: with SEQ 1 playing your chords, touch SEQ 2 and tap **REC**: SEQ 2 records, locked to SEQ
   1, and the NOTES keys follow SEQ 1 (its bass and chord lit) so you see the bass notes to play. Play the bass on a
   half set to NOTES (or CHROMATIC).
