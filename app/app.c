@@ -398,6 +398,18 @@ static volatile uint8_t sq_end[3];       /* playing: stop at its end */
 static volatile float m_ph;             /* the metronome: samples into the beat */
 static volatile uint32_t m_beat;         /* beats since its bar began (beat 1: m_beat % 4 == 0) */
 static volatile uint8_t m_reset;         /* a recording began: the bar starts now */
+/* the master grid: the metronome's beats. Every sequence keeps to it: one starting joins where it would be had it
+ * been playing all along; one recorded while others play is laid on it */
+static volatile uint8_t sq_lock[3];      /* recording on the grid (others were playing) */
+static volatile float sq_el[3];          /* its ticks since armed */
+static volatile uint16_t sq_span[3];     /* its notes laid within this many ticks (its length doubled as far as it can go) */
+static volatile uint16_t sq_p0[3];       /* where in that span it began */
+static float grid_at(uint32_t ticks)     /* the grid's place within a length (ticks: whole bars) */
+{
+    float spb = SR * 60.0f / (float)tempo;
+    uint32_t beats = ticks / PPQ ? ticks / PPQ : 1u;
+    return (float)((m_beat % beats) * PPQ) + m_ph * (float)PPQ / spb;
+}
 static volatile uint8_t sq_state[3];
 static volatile int8_t sq_rec = -1;      /* the one recording (armed, then recording) */
 static volatile float sq_pos[3];         /* ticks: playing, into the sequence; recording, since its first note */
@@ -429,6 +441,30 @@ static void seq_rec(uint32_t on, uint32_t part, uint32_t m, uint32_t v)   /* a h
         q->from = (uint8_t)part;
     }
     len = sq_state[k] == SQ_ODUB ? q->bars * 4u * PPQ : 0xFFFFu;
+    if (sq_lock[k]) {                    /* on the grid: where it is, in its span */
+        uint32_t sp = sq_span[k], at = ((uint32_t)sq_p0[k] + (uint32_t)sq_el[k]) % sp;
+        if (on) {
+            uint32_t st = q_grid(at) % sp;
+            if (q->n >= SEQ_MAX)
+                return;
+            if (!q->n)
+                q->from = (uint8_t)part;
+            i = q->n++;
+            q->e[i].s = (uint16_t)st;
+            q->e[i].d = 0;
+            q->e[i].p = (uint8_t)m;
+            q->e[i].v = (uint8_t)(v ? v : 1u);
+            q->e[i].l = 0;
+            sq_open[i] = 1;
+        } else
+            for (i = 0; i < q->n; i++)
+                if (sq_open[i] && q->e[i].p == m) {
+                    uint32_t d = (at + sp - q->e[i].s) % sp;
+                    q->e[i].d = (uint16_t)(d > 6u ? d : 6u);
+                    sq_open[i] = 0;
+                }
+        return;
+    }
     if (on) {
         uint32_t st = q_grid((uint32_t)sq_pos[k]);
         if (q->n >= SEQ_MAX)
@@ -466,7 +502,7 @@ static void seq_halt(uint32_t k)         /* stop playing: its notes off */
     if (sq_state[k] == SQ_PLAY || sq_state[k] == SQ_WAIT || sq_state[k] == SQ_ODUB)
         sq_state[k] = SQ_STOP;
     sq_end[k] = 0;
-    if (sq_rec == (int8_t)k && SQ.q[k].n)
+    if (sq_rec == (int8_t)k && SQ.q[k].n && sq_state[k] != SQ_REC)
         sq_rec = -1;
 }
 static void seq_finish(uint32_t k)       /* recording stopped: its length in bars (an overdub: it plays on) */
@@ -474,6 +510,29 @@ static void seq_finish(uint32_t k)       /* recording stopped: its length in bar
     seq_t *q = &SQ.q[k];
     uint32_t i, e = (uint32_t)sq_pos[k], bars;
     sq_rec = -1;
+    if (sq_lock[k]) {                    /* on the grid: its notes folded into its length; it plays on, in place */
+        uint32_t F = q->bars * 4u * PPQ, sp = sq_span[k], at = ((uint32_t)sq_p0[k] + (uint32_t)sq_el[k]) % sp;
+        sq_lock[k] = 0;
+        for (i = 0; i < q->n; i++) {
+            if (sq_open[i]) {
+                uint32_t d = (at + sp - q->e[i].s) % sp;
+                q->e[i].d = (uint16_t)(d > 6u ? d : 6u);
+                sq_open[i] = 0;
+            }
+            q->e[i].s = (uint16_t)(q->e[i].s % F);
+            if (q->e[i].d >= F)
+                q->e[i].d = (uint16_t)(F - 1u);
+            sq_left[k][i] = 0.0f;
+        }
+        q->layers = 0;
+        if (!q->n) {
+            sq_state[k] = SQ_EMPTY;
+            return;
+        }
+        sq_pos[k] = grid_at(F);
+        sq_state[k] = SQ_PLAY;
+        return;
+    }
     if (sq_state[k] == SQ_ODUB) {
         uint32_t len = q->bars * 4u * PPQ, top = 0;
         for (i = 0; i < q->n; i++) {
@@ -517,6 +576,11 @@ static void seq_tick(uint32_t k, float adv)
     uint32_t i;
     if (sq_state[k] == SQ_REC) {
         sq_pos[k] = b;
+        if (sq_lock[k]) {                /* on the grid: once round, still recording, its length doubles */
+            sq_el[k] += adv;
+            if (sq_el[k] >= (float)(q->bars * 4u * PPQ) && q->bars * 2u <= 16u && q->bars * 2u * 4u * PPQ <= sq_span[k])
+                q->bars = (uint8_t)(q->bars * 2u);
+        }
         return;
     }
     if (sq_state[k] != SQ_PLAY && sq_state[k] != SQ_ODUB)
@@ -783,6 +847,31 @@ static void cmd_run(const cmd_t *c)
                                           * now, a new layer recording on top (overdub) */
         if (sq_rec >= 0)
             seq_finish((uint32_t)sq_rec);
+        {                                /* others playing: the longest of them */
+            uint32_t j, L = 0;
+            for (j = 0; j < 3u; j++)
+                if (j != c->key && (sq_state[j] == SQ_PLAY || sq_state[j] == SQ_ODUB) && SQ.q[j].bars > L)
+                    L = SQ.q[j].bars;
+            if (L && !(SQ.q[c->key].n && sq_state[c->key] != SQ_EMPTY)) {   /* an empty one: recorded on the grid,
+                                                                             * its length theirs, now */
+                seq_t *q = &SQ.q[c->key];
+                uint32_t sp = L;
+                seq_halt(c->key);
+                while (sp * 2u <= 16u)
+                    sp *= 2u;
+                q->n = 0;
+                q->layers = 0;
+                q->bars = (uint8_t)L;
+                sq_span[c->key] = (uint16_t)(sp * 4u * PPQ);
+                sq_p0[c->key] = (uint16_t)grid_at(sp * 4u * PPQ);
+                sq_el[c->key] = 0.0f;
+                sq_lock[c->key] = 1;
+                sq_pos[c->key] = 0.0f;
+                sq_state[c->key] = SQ_REC;
+                sq_rec = (int8_t)c->key;
+                break;
+            }
+        }
         if (SQ.q[c->key].n && sq_state[c->key] != SQ_EMPTY) {
             seq_t *q = &SQ.q[c->key];
             uint32_t j;
@@ -791,13 +880,13 @@ static void cmd_run(const cmd_t *c)
                 sq_open[j] = 0;
             if (q->layers < 250u)
                 q->layers++;
-            sq_pos[c->key] = 0.0f;
+            sq_pos[c->key] = grid_at(q->bars * 4u * PPQ);
             sq_state[c->key] = SQ_ODUB;
             sq_rec = (int8_t)c->key;
-            m_reset = 1;
         } else {
             seq_halt(c->key);
             SQ.q[c->key].n = 0;
+            sq_lock[c->key] = 0;
             sq_state[c->key] = SQ_ARMED;
             sq_rec = (int8_t)c->key;
         }
@@ -828,9 +917,10 @@ static void cmd_run(const cmd_t *c)
                                           * goes on (its stop at the end called off) */
         if (sq_state[c->key] == SQ_PLAY || sq_state[c->key] == SQ_WAIT)
             sq_end[c->key] = 0;
-        else if (SQ.q[c->key].n && sq_state[c->key] == SQ_STOP) {
+        else if (SQ.q[c->key].n && sq_state[c->key] == SQ_STOP) {   /* JOIN: in place on the grid; TOP: from
+                                                                         * its start, at the next bar */
             seq_halt(c->key);
-            sq_pos[c->key] = 0.0f;
+            sq_pos[c->key] = c->vel ? 0.0f : grid_at(SQ.q[c->key].bars * 4u * PPQ);
             sq_state[c->key] = c->vel ? SQ_WAIT : SQ_PLAY;
         }
         break;
@@ -859,10 +949,13 @@ static void cmd_run(const cmd_t *c)
         seq_halt(c->key);
         if (sq_rec == (int8_t)c->key)
             sq_rec = -1;
+        sq_lock[c->key] = 0;
         SQ.q[c->key].n = 0;
         sq_state[c->key] = SQ_EMPTY;
         break;
-    default:                             /* C_ALLOFF */
+    default:                             /* C_ALLOFF: a recording kept, everything stopped */
+        if (sq_rec >= 0)
+            seq_finish((uint32_t)sq_rec);
         for (i = 0; i < NPL; i++)
             if (ply[i].on)
                 pl_free(&ply[i]);
@@ -1598,8 +1691,13 @@ static void seq_key(uint32_t k, uint32_t now)   /* a sequence key: REC on: it re
         ui.clr = 0;
         ui.last_rec = (uint8_t)k;
         ui.sq_started = (uint8_t)k;
-        if (st != SQ_EMPTY && st != SQ_ARMED && st != SQ_REC)
-            ui.latch[k] = 1;             /* an overdub plays on */
+        {
+            uint32_t j, others = 0;
+            for (j = 0; j < 3u; j++)
+                others |= j != k && (sq_state[j] == SQ_PLAY || sq_state[j] == SQ_ODUB);
+            if ((st != SQ_EMPTY && st != SQ_ARMED && st != SQ_REC) || others)
+                ui.latch[k] = 1;         /* an overdub, or one recorded over others playing: it plays on */
+        }
         seq_cmd(C_SEQARM, k);
         app_say(t, st == SQ_EMPTY ? "PLAY TO RECORD" : "OVERDUB: PLAY");
         ui.sq_tap |= (uint8_t)(1u << k);
@@ -1813,12 +1911,14 @@ static void input(void)
                 app_say("QUANTIZE", QN[set.quant]);
                 break;
             }
-            if (ui.play_on) {
+            if (ui.play_on || sq_rec >= 0) {   /* off: everything stops, a recording too */
                 ui.play_on = 0;
+                ui.rec_arm = 0;
+                if (sq_rec >= 0)
+                    seq_cmd(C_SEQSTOP, (uint32_t)sq_rec);
                 for (k = 0; k < 3u; k++) {
                     ui.latch[k] = 0;
-                    if (sq_state[k] == SQ_PLAY || sq_state[k] == SQ_WAIT)
-                        seq_cmd(C_SEQHALT, k);
+                    seq_cmd(C_SEQHALT, k);
                 }
                 app_say("PLAY", "ALL STOPPED");
             } else {
@@ -2338,7 +2438,7 @@ static void draw_seq(void)               /* the sequences, seen: each a little p
         static const char *const NM[4] = {"START", "STOP", "PLAYS", "BARS"};
         char val[4][16];
         uint32_t q = ui.sq % 3u;
-        str_set(val[0], set.q_start[q] ? "NEXT BAR" : "NOW", 16);
+        str_set(val[0], set.q_start[q] ? "TOP" : "JOIN", 16);
         str_set(val[1], set.q_stop[q] ? "AT END" : "NOW", 16);
         str_set(val[2], set.once[q] ? "ONCE" : "LOOP", 16);
         if (sq_state[q] == SQ_EMPTY)
@@ -2595,7 +2695,11 @@ int app_expect(const char *what, int *got)
         *got = (int)tempo;
     else if (!strcmp(what, "half"))
         *got = ui.h;
-    else if (!strncmp(what, "sqlayers", 8))
+    else if (!strcmp(what, "sqsync01")) {   /* SEQ 2's place against SEQ 1's: 0 in step (ticks apart) */
+        uint32_t L = SQ.q[0].bars * 4u * PPQ;
+        int d = (int)((uint32_t)sq_pos[1] % L) - (int)sq_pos[0];
+        *got = d < 0 ? -d : d;
+    } else if (!strncmp(what, "sqlayers", 8))
         *got = SQ.q[atoi(what + 8) % 3].layers;
     else if (!strcmp(what, "quant"))
         *got = set.quant;

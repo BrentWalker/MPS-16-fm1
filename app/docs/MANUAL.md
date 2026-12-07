@@ -71,6 +71,11 @@ PLAY and REC belong to the sequences.
 - **Undo**: hold **SEQ** and tap **REC**: the last layer comes off, one at a time, back to the first recording (and
   then that too).
 - **Quantize**: hold **SEQ** and tap **PLAY**: OFF (as you played it, the start), 1/16, 1/8.
+- **In sync**: the three sequences keep to one grid, the metronome's beats (your first recording, with nothing
+  playing, starts it). Recording onto an empty sequence while others play locks it to them: it takes the longest
+  one's length and records at the place they're at (start in the middle and it's laid in the middle); keep recording
+  past once round and its length doubles (4 bars, 8, 16), still in time. **REC** stops the recording and it plays
+  on; the others never stop. **PLAY** off stops everything, a recording too.
 - **Play**: hold a sequence key and it plays while you hold it.
 - **Latch**: tap **PLAY** (it lights). Now a tap on a sequence key latches it; tap it again and it stops at its end.
   Tap **PLAY** again and every sequence stops at once.
@@ -86,7 +91,7 @@ record (the notes fill in as you record). Touch a sequence key to choose one (it
 
 | Knob | Does |
 |---|---|
-| K1 START | it starts the instant you press, or at the next bar |
+| K1 START | JOIN: it comes in where it would be had it been playing all along (always in sync). TOP: from its start, at the next bar line |
 | K2 STOP | let go: it stops right away, or at its end |
 | K3 PLAYS | loop or once |
 | K4 BARS | turn left: the last bar comes off, bar by bar (9 bars, 3 clicks: 6 bars). Turn right: they come back, until you leave the page or record again. At one bar, three more clicks left clear the sequence (the box counts down) |

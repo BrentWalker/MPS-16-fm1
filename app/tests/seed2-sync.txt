@@ -1,0 +1,58 @@
+# SEED 2: the sequences in sync (from base/: ../app/build/host/mps-16_host ../app/tests/seed2-sync.txt OUT)
+wait 600
+tap HOME
+wait 60
+tap REC
+key 24 down
+wait 30
+key 24 up
+wait 30
+key 7 down
+wait 400
+key 7 up
+wait 4600
+tap REC
+wait 60
+expect sqbars0 2
+tap PLAY
+key 24 down
+wait 30
+key 24 up
+wait 1500
+expect sqstate0 4
+tap REC
+key 25 down
+wait 30
+key 25 up
+wait 60
+expect sqstate1 2
+expect sqbars1 2
+key 9 down
+wait 300
+key 9 up
+wait 5600
+expect sqbars1 4
+key 11 down
+wait 300
+key 11 up
+wait 300
+tap REC
+wait 100
+expect sqstate1 4
+expect sqbars1 4
+expect sqstate0 4
+expect sqsync01 <3
+wait 3000
+expect sqsync01 <3
+tap PLAY
+wait 60
+expect sqstate0 3
+expect sqstate1 3
+key 24 down
+wait 700
+key 25 down
+wait 300
+expect sqsync01 <3
+key 25 up
+key 24 up
+wait 100
