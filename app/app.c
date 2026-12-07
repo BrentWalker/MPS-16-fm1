@@ -1655,11 +1655,6 @@ static void input(void)
             ui.screen = ui.screen == SCR_SEQ ? SCR_PLAY : SCR_SEQ;
             ui.redraw = 1;
             break;
-        case B_ARP:
-            set.mode[ui.h] = M_ARP;
-            set_dirty = 1;
-            app_say(ui.h ? "RIGHT" : "LEFT", "ARP");
-            break;
         case B_ENV:
         case B_LFO:
         case B_FX:
@@ -2099,7 +2094,7 @@ static void lights(void)                 /* buttons with a job lit, dim while he
                                           * NOTES won't play */
 {
     uint32_t b, bd, kb = 0, kd = 0, km = 0, k, beat = m_ph < SR * 0.15f;
-    uint32_t used = ((1u << NB) - 1u) & ~(1u << B_ENV | 1u << B_LFO | 1u << B_FX | 1u << B_PLAY);
+    uint32_t used = ((1u << NB) - 1u) & ~(1u << B_ARP | 1u << B_ENV | 1u << B_LFO | 1u << B_FX | 1u << B_PLAY);   /* no job yet: dark */
     uint32_t held = ui.btn & used;
     b = used & ~held;
     bd = held;

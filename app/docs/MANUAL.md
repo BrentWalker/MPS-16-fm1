@@ -55,7 +55,7 @@ oval map at the bottom is the FM-1's keyboard: blue the left half, red the right
   chord on the other half; FOLLOW plays the other half's bass note. MONO with SLIDE makes a bass line.
 - The note modes show the other half's notes faint under yours, and a dot where both play the same note.
 
-**ARP** (the button) turns the half you played last to ARP.
+ARP is a mode like the others: turn PRESETS or ALGORITHM to it. The ARP button has no job for now.
 
 ## 4. Sequences: the last three keys
 
@@ -92,7 +92,7 @@ The sixth row, **CLICK**, is the metronome (speaker only): turn **SELECT** to re
 
 ## 6. The lights
 
-- **Buttons**: lit when they have a job, dim while you hold them. EDIT shows the beat (and the metronome, as above). ENV, LFO, FX and PLAY stay
+- **Buttons**: lit when they have a job, dim while you hold them. EDIT shows the beat (and the metronome, as above). ARP, ENV, LFO, FX and PLAY stay
   dark until they do something.
 - **Sequence keys**: dark empty, lit with something on them, dim armed and recording, pulsing with the beat while
   playing.
@@ -108,6 +108,7 @@ The sixth row, **CLICK**, is the metronome (speaker only): turn **SELECT** to re
 | EDIT | a tap: TAP tempo. Held: the metronome on (held again: off), beat 1 higher. Its light flashes on with the beat when the metronome is off, and goes dark on the beat when it's on. While a sequence is armed or recording the metronome clicks by itself, its bar starting at your first note |
 | SELECT | the tempo, a BPM a step |
 | SAVE | saves your settings and the sequences |
+| ARP | no job for now (ARP is a mode on PRESETS and ALGORITHM) |
 | ENV, LFO, FX | coming next |
 
 MIDI clock goes out at the tempo, and SEED 2 follows a clock coming in.
