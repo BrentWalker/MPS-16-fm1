@@ -125,6 +125,8 @@ key 24 down
 wait 30
 key 24 up
 wait 60
+expect sqstate0 4
+wait 3000
 expect sqstate0 3
 # latched again, then GLO tapped: STOP ALL
 key 24 down
@@ -185,9 +187,20 @@ expect metro 0
 tap SEQ
 wait 60
 expect screen 3
+# START at the next bar: held, it waits for the bar
 turn K1 1
 wait 30
+key 24 down
+wait 30
+expect sqstate0 5
+wait 3000
+expect sqstate0 4
 shot s2-seq.png
+key 24 up
+wait 60
+expect sqstate0 3
+turn K1 -1
+wait 30
 tap HOME
 wait 60
 expect screen 0
@@ -202,14 +215,17 @@ tap EDIT
 wait 60
 expect bpm >100
 expect bpm <140
-# SHIFT + a sequence key: cleared
-press HOME
-key 24 down
+# SEQ, K4 turned all the way: cleared
+tap SEQ
+wait 60
+turn K4 2
 wait 30
-key 24 up
-release HOME
+expect sqstate0 3
+turn K4 2
 wait 60
 expect sqstate0 0
+tap HOME
+wait 60
 tap SAVE
 wait 60
 shot s2-end.png

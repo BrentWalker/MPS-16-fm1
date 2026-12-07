@@ -184,7 +184,7 @@ enum { P_LEFT, P_RIGHT, P_SEQ1, P_SEQ2, P_SEQ3, NPARTS };
 #define P_CLICK NPARTS                   /* the metronome: speaker only */
 #define NSOUNDS 10u
 #define NSEL (NSOUNDS + 16u)             /* SEL's list: the sounds, then MIDI 1-16 */
-#define SET_MAGIC 0x32413253u            /* "S2A2" */
+#define SET_MAGIC 0x33413253u            /* "S2A3" */
 typedef struct {
     uint32_t magic;
     uint8_t root, scale, bpm, ble;
@@ -195,7 +195,9 @@ typedef struct {
     uint8_t snd[NPARTS], vol[NPARTS];
     int8_t pan[NPARTS];
     uint8_t once[3];                     /* a sequence plays once (1) or loops (0) */
-    uint8_t rsv[4];
+    uint8_t q_start[3];                  /* it starts the instant you press (0) or at the next bar (1) */
+    uint8_t q_stop[3];                   /* let go: it stops right away (0) or at its end (1) */
+    uint8_t rsv[3];
 } settings_t;
 static settings_t set;
 static uint8_t set_dirty;
@@ -389,7 +391,8 @@ typedef struct {
     seq_t q[3];
 } seqs_t;
 static PLAT_POOL seqs_t SQ;
-enum { SQ_EMPTY, SQ_ARMED, SQ_REC, SQ_STOP, SQ_PLAY };
+enum { SQ_EMPTY, SQ_ARMED, SQ_REC, SQ_STOP, SQ_PLAY, SQ_WAIT };   /* WAIT: pressed, starting at the next bar */
+static volatile uint8_t sq_end[3];       /* playing: stop at its end */
 static volatile float m_ph;             /* the metronome: samples into the beat */
 static volatile uint32_t m_beat;         /* beats since its bar began (beat 1: m_beat % 4 == 0) */
 static volatile uint8_t m_reset;         /* a recording began: the bar starts now */
@@ -443,8 +446,9 @@ static void seq_halt(uint32_t k)         /* stop playing: its notes off */
             sq_left[k][i] = 0.0f;
             out_off(P_SEQ1 + k, q->e[i].p);
         }
-    if (sq_state[k] == SQ_PLAY)
+    if (sq_state[k] == SQ_PLAY || sq_state[k] == SQ_WAIT)
         sq_state[k] = SQ_STOP;
+    sq_end[k] = 0;
 }
 static void seq_finish(uint32_t k)       /* recording stopped: its length in bars, then it plays */
 {
@@ -499,7 +503,7 @@ static void seq_tick(uint32_t k, float adv)
         }
     }
     if (b >= len) {
-        if (set.once[k]) {
+        if (set.once[k] || sq_end[k]) {
             sq_pos[k] = 0.0f;
             seq_halt(k);
             return;
@@ -553,7 +557,7 @@ typedef struct {
     uint8_t nt[10], nd[10];
     uint16_t dly_ms[MAXN];
 } cmd_t;
-enum { C_KEYON, C_KEYOFF, C_SEQARM, C_SEQSTOP, C_SEQPLAY, C_SEQHALT, C_SEQCLEAR, C_ALLOFF };
+enum { C_KEYON, C_KEYOFF, C_SEQARM, C_SEQSTOP, C_SEQPLAY, C_SEQHALT, C_SEQCLEAR, C_ALLOFF, C_SEQEND };
 static cmd_t cq[CQN];
 static volatile uint32_t cq_w, cq_r;
 #define BARRIER() __asm__ volatile("" ::: "memory")
@@ -749,12 +753,21 @@ static void cmd_run(const cmd_t *c)
     case C_SEQSTOP:
         seq_finish(c->key);
         break;
-    case C_SEQPLAY:
-        if (SQ.q[c->key].n && sq_state[c->key] != SQ_REC) {
+    case C_SEQPLAY:                      /* pressed: playing now, or at the next bar (vel: 1); playing already, it
+                                          * goes on (its stop at the end called off) */
+        if (sq_state[c->key] == SQ_PLAY || sq_state[c->key] == SQ_WAIT)
+            sq_end[c->key] = 0;
+        else if (SQ.q[c->key].n && sq_state[c->key] == SQ_STOP) {
             seq_halt(c->key);
             sq_pos[c->key] = 0.0f;
-            sq_state[c->key] = SQ_PLAY;
+            sq_state[c->key] = c->vel ? SQ_WAIT : SQ_PLAY;
         }
+        break;
+    case C_SEQEND:
+        if (sq_state[c->key] == SQ_WAIT)
+            seq_halt(c->key);
+        else if (sq_state[c->key] == SQ_PLAY)
+            sq_end[c->key] = 1;
         break;
     case C_SEQHALT:
         seq_halt(c->key);
@@ -828,6 +841,12 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             if (m_ph >= spb) {
                 m_ph -= spb;
                 m_beat++;
+                if (m_beat % 4u == 0u)   /* the top of a bar: the sequences waiting for it start */
+                    for (i = 0; i < 3u; i++)
+                        if (sq_state[i] == SQ_WAIT) {
+                            sq_pos[i] = 0.0f;
+                            sq_state[i] = SQ_PLAY;
+                        }
                 if (on)
                     voice_on(m_beat % 4u ? 84u : 96u, m_beat % 4u ? 90u : 120u, P_CLICK);
             }
@@ -974,7 +993,9 @@ static struct {
     uint8_t screen, redraw, h;           /* h: the half played last (its knobs) */
     uint8_t part, sq;                    /* SEL: the part shown; SEQ: the sequence shown */
     uint8_t alt[2];                      /* STRUM ALT: this press up or down */
-    uint8_t latch[3], sq_tap;            /* a sequence latched (held + PLAY); its key's press stopped it */
+    uint8_t latch[3], sq_tap;            /* a sequence latched (PLAY while it plays); its key's press let it go */
+    uint8_t clr;                         /* SEQ, K4 CLEAR: turned so far */
+    uint32_t clr_at;
     uint16_t kpcs[24];                   /* each key held: its chord's notes (pitch classes) */
     uint8_t klow[24];                    /* and its lowest note: the bass */
     uint8_t shift_used, rec_used;
@@ -991,7 +1012,6 @@ static struct {
     uint8_t sc_list[16];                 /* GLO: the scales that fit (root << 4 | scale), best first */
 } ui = {.screen = SCR_SCALE, .h = 1};
 static uint32_t btn_now;
-static int shift(void) { return (int)(btn_now >> B_HOME & 1u); }
 static void note_name(uint32_t pc, char *t)
 {
     static const char *const N[12] = {"C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"};
@@ -1460,31 +1480,34 @@ static void snd_name(uint32_t p, char *t)
         num_text((int32_t)(v - NSOUNDS + 1u), t + 5, 0);
     }
 }
-static void seq_key(uint32_t k, uint32_t now)   /* a sequence key: record, stop, play, stop */
+static void seq_play(uint32_t k)         /* pressed: it plays (now, or at the next bar: K1 START) */
+{
+    cmd_t c;
+    __builtin_memset(&c, 0, sizeof c);
+    c.type = C_SEQPLAY;
+    c.key = (uint8_t)k;
+    c.vel = set.q_start[k];
+    cmd_push(&c);
+}
+static void seq_key(uint32_t k, uint32_t now)   /* a sequence key: held, it plays; REC held: record */
 {
     uint32_t st = sq_state[k];
     char t[12];
     (void)now;
     str_set(t, "SEQ ", 12);
     num_text((int32_t)k + 1, t + 4, 0);
+    if (ui.sq != k)
+        ui.clr = 0;
     ui.sq = (uint8_t)k;
     if (ui.screen == SCR_SOUND) {
         ui.part = (uint8_t)(P_SEQ1 + k);
         ui.redraw = 1;
         return;
     }
-    if (ui.screen == SCR_SEQ) {
-        ui.redraw = 1;
-        return;
-    }
-    if (shift()) {                       /* SHIFT: clear it */
-        ui.shift_used = 1;
-        seq_cmd(C_SEQCLEAR, k);
-        app_say(t, "CLEARED");
-        return;
-    }
+    ui.redraw = 1;
     if (btn_now >> B_REC & 1u) {         /* REC held: armed, it records from your first note */
         ui.rec_used = 1;
+        ui.latch[k] = 0;
         seq_cmd(C_SEQARM, k);
         app_say(t, "PLAY TO RECORD");
         return;
@@ -1493,25 +1516,22 @@ static void seq_key(uint32_t k, uint32_t now)   /* a sequence key: record, stop,
         app_say(t, "HOLD REC, TAP TO RECORD");
     else if (st == SQ_ARMED || st == SQ_REC)
         app_say(t, "REC STOPS IT");
-    else if (st == SQ_STOP) {            /* it plays while held; held + PLAY: it stays on */
-        seq_cmd(C_SEQPLAY, k);
-        ui.latch[k] = 0;
-        app_say(t, "HOLD, OR HOLD + PLAY: LATCH");
-    } else {                             /* latched: a tap lets it go */
-        seq_cmd(C_SEQHALT, k);
+    else if (ui.latch[k]) {              /* latched: a tap lets it go, it stops at its end */
         ui.latch[k] = 0;
         ui.sq_tap |= (uint8_t)(1u << k);
-        app_say(t, "STOPPED");
-    }
+        seq_cmd(C_SEQEND, k);
+        app_say(t, "STOPS AT THE END");
+    } else                               /* it plays while held; PLAY while it plays: latched */
+        seq_play(k);
 }
-static void seq_key_up(uint32_t k)       /* let go: it stops, unless latched */
+static void seq_key_up(uint32_t k)       /* let go: it stops (right away, or at its end: K2 STOP), unless latched */
 {
     if (ui.sq_tap >> k & 1u) {
         ui.sq_tap &= (uint8_t)~(1u << k);
         return;
     }
-    if (ui.screen == SCR_PLAY && !ui.latch[k] && sq_state[k] == SQ_PLAY)
-        seq_cmd(C_SEQHALT, k);
+    if (!ui.latch[k] && (sq_state[k] == SQ_PLAY || sq_state[k] == SQ_WAIT))
+        seq_cmd(set.q_stop[k] && sq_state[k] == SQ_PLAY ? C_SEQEND : C_SEQHALT, k);
 }
 static uint8_t sq_was[3];
 static void input(void)
@@ -1666,11 +1686,11 @@ static void input(void)
         case B_PLAY: {                   /* a sequence key held: it latches */
             uint32_t k, n = 0;
             for (k = 0; k < 3u; k++)
-                if ((keys >> (K_SEQ0 + k) & 1u) && sq_state[k] == SQ_PLAY) {
+                if (sq_state[k] == SQ_PLAY || sq_state[k] == SQ_WAIT) {
                     ui.latch[k] = 1;
                     n++;
                 }
-            app_say("PLAY", n ? "LATCHED: TAP IT TO STOP" : "THE LOOPER: COMING NEXT");
+            app_say("PLAY", n ? "LATCHED: TAP ITS KEY TO STOP" : "THE LOOPER: COMING NEXT");
             break;
         }
         case B_OCTDN:
@@ -1746,9 +1766,27 @@ static void input(void)
                 set_dirty = 1;
                 continue;
             }
-            if (ui.screen == SCR_SEQ) {
+            if (ui.screen == SCR_SEQ) {  /* K1 START, K2 STOP, K3 PLAYS, K4 CLEAR (all the way) */
+                uint32_t q = ui.sq % 3u;
                 if (i == 0u)
-                    set.once[ui.sq % 3u] = (uint8_t)(kd[i] > 0);
+                    set.q_start[q] = (uint8_t)(kd[i] > 0);
+                else if (i == 1u)
+                    set.q_stop[q] = (uint8_t)(kd[i] > 0);
+                else if (i == 2u)
+                    set.once[q] = (uint8_t)(kd[i] > 0);
+                else if (kd[i] > 0 && sq_state[q] != SQ_EMPTY) {
+                    ui.clr = (uint8_t)(ui.clr + (uint32_t)kd[i]);
+                    ui.clr_at = now;
+                    if (ui.clr >= 4u) {
+                        char t[12] = "SEQ ";
+                        num_text((int32_t)q + 1, t + 4, 0);
+                        ui.clr = 0;
+                        ui.latch[q] = 0;
+                        seq_cmd(C_SEQCLEAR, q);
+                        app_say(t, "CLEARED");
+                    }
+                } else
+                    ui.clr = 0;
                 set_dirty = 1;
                 continue;
             }
@@ -2036,35 +2074,82 @@ static void draw_sound(void)
     }
     draw_map(216);
 }
-static void draw_seq(void)
+static void draw_seq(void)               /* the sequences, seen: each a little piano roll, its bars, the playhead */
 {
-    static const char *const ST[5] = {"EMPTY", "ARMED: PLAY", "RECORDING", "STOPPED", "PLAYING"};
-    uint32_t k;
+    static const char *const ST[6] = {"EMPTY", "ARMED: PLAY", "RECORDING", "STOPPED", "PLAYING", "WAITING"};
+    uint32_t k, i;
     char t[16];
     T(6, 4, &FONT_XS, "SEQUENCES", SEQ_T);
     Tr(234, 4, &FONT_XS, "TOUCH ONE", LAB_LABEL);
     for (k = 0; k < 3u; k++) {
-        int32_t y = 24 + (int32_t)k * 46;
+        const seq_t *q = &SQ.q[k];
+        int32_t y = 18 + (int32_t)k * 52, rx = 8, rw = 224, ry = y + 15, rh = 30;
+        uint32_t st = sq_state[k], n = q->n, lo = 127, hi = 0, len;
+        float pos = sq_pos[k];
         if (k == ui.sq)
-            R(4, y - 4, 232, 42, ES_INK);
+            R(2, y - 2, 236, 50, ES_INK);
         str_set(t, "SEQ ", 16);
         num_text((int32_t)k + 1, t + 4, 0);
-        T(10, y, &FONT_B, t, SEQ_T);
-        T(80, y + 3, &FONT_XS, ST[sq_state[k] % 5u], C_WHITE);
-        if (SQ.q[k].n) {
-            num_text(SQ.q[k].bars, t, 0);
-            text_cat(t, SQ.q[k].bars == 1u ? " BAR" : " BARS");
-            T(10, y + 20, &FONT_XS, t, LAB_LABEL);
-        }
-        T(80, y + 20, &FONT_XS, set.once[k] ? "ONCE" : "LOOP", LAB_LABEL);
+        T(8, y, &FONT_XS, t, SEQ_T);
+        T(52, y, &FONT_XS, st == SQ_PLAY && ui.latch[k] ? "LATCHED" : ST[st % 6u], C_WHITE);
         snd_name(P_SEQ1 + k, t);
-        Tr(230, y + 20, &FONT_XS, t, LAB_LABEL);
+        Tr(232, y, &FONT_XS, t, LAB_LABEL);
+        if (n) {                         /* its length: bars (recording: so far) */
+            char b[12];
+            uint32_t bars = st == SQ_REC ? (uint32_t)pos / (4u * PPQ) + 1u : q->bars;
+            num_text((int32_t)bars, b, 0);
+            text_cat(b, bars == 1u ? " BAR" : " BARS");
+            Tr(232 - text_w(&FONT_XS, t) - 10, y, &FONT_XS, b, LAB_LABEL);
+        }
+        R(rx, ry, rw, rh, BG == ES_INK ? ES_SLATE : ES_PURPLE);
+        if (!n) {
+            Tc(rx, rw, ry + 9, &FONT_XS, st == SQ_ARMED ? "PLAY: IT RECORDS" : "HOLD REC, TAP ITS KEY", LAB_LABEL);
+            continue;
+        }
+        len = st == SQ_REC ? ((uint32_t)pos / (4u * PPQ) + 1u) * 4u * PPQ : q->bars * 4u * PPQ;
+        for (i = 0; i < n && i < SEQ_MAX; i++) {
+            lo = q->e[i].p < lo ? q->e[i].p : lo;
+            hi = q->e[i].p > hi ? q->e[i].p : hi;
+        }
+        if (hi - lo < 11u) {             /* at least an octave tall */
+            uint32_t mid = (lo + hi) / 2u;
+            lo = mid > 6u ? mid - 6u : 0u;
+            hi = lo + 12u;
+        }
+        for (i = 1; i < len / (4u * PPQ); i++)   /* the bar lines */
+            R(rx + (int32_t)((uint32_t)rw * i * 4u * PPQ / len), ry, 1, rh, ES_SLATE == BG ? ES_INK : ES_SLATE);
+        for (i = 0; i < n && i < SEQ_MAX; i++) {
+            uint32_t s0 = q->e[i].s, d = q->e[i].d;
+            int32_t x, w, ny;
+            if (st == SQ_REC && sq_open[i])  /* recording: a note still held, to now */
+                d = (uint32_t)pos > s0 ? (uint32_t)pos - s0 : 12u;
+            x = rx + (int32_t)((uint64_t)rw * s0 / len);
+            w = (int32_t)((uint64_t)rw * d / len);
+            w = w < 2 ? 2 : w;
+            if (x + w > rx + rw)
+                w = rx + rw - x;
+            ny = ry + rh - 3 - (int32_t)((uint32_t)(rh - 4) * (q->e[i].p - lo) / (hi - lo));
+            R(x, ny, w, 3, AIR_C);
+        }
+        if (st == SQ_PLAY || st == SQ_REC) {   /* the playhead */
+            int32_t px = rx + (int32_t)((float)rw * fm_minf(pos / (float)len, 0.999f));
+            R(px, ry, 2, rh, FIRE_C);
+        }
     }
     {
-        static const char *const NM[4] = {"PLAYS", "", "", ""};
+        static const char *const NM[4] = {"START", "STOP", "PLAYS", "CLEAR"};
         char val[4][16];
-        str_set(val[0], set.once[ui.sq % 3u] ? "ONCE" : "LOOP", 16);
-        val[1][0] = val[2][0] = val[3][0] = 0;
+        uint32_t q = ui.sq % 3u;
+        str_set(val[0], set.q_start[q] ? "NEXT BAR" : "NOW", 16);
+        str_set(val[1], set.q_stop[q] ? "AT END" : "NOW", 16);
+        str_set(val[2], set.once[q] ? "ONCE" : "LOOP", 16);
+        if (sq_state[q] == SQ_EMPTY)
+            str_set(val[3], "-", 16);
+        else if (ui.clr) {
+            str_set(val[3], "MORE ", 16);
+            num_text(4 - ui.clr, val[3] + 5, 0);
+        } else
+            str_set(val[3], "TURN RIGHT", 16);
         draw_slots(176, NM, val, SEQ_T);
     }
     draw_map(216);
@@ -2107,14 +2192,28 @@ static void lights(void)                 /* buttons with a job lit, dim while he
             bd |= 1u << B_EDIT;
     }
     for (k = 0; k < 3u; k++) {
+        /* empty: bright; a sequence on it: fading in and out, once a bar; playing: bright, dark at the top of each
+         * of its bars; armed or recording: a fast blink */
         uint32_t bit = 1u << (K_SEQ0 + k), st = sq_state[k];
-        if (st == SQ_ARMED || st == SQ_REC)
-            kd |= bit;
-        else if (st == SQ_STOP)
+        if (st == SQ_EMPTY)
             kb |= bit;
-        else if (st == SQ_PLAY) {
-            if (beat)
+        else if (st == SQ_ARMED || st == SQ_REC) {
+            if ((plat_ms() / 110u) & 1u)
                 kb |= bit;
+        } else if (st == SQ_PLAY) {
+            if ((uint32_t)sq_pos[k] % (4u * PPQ) >= 18u)
+                kb |= bit;
+        } else if (st == SQ_WAIT) {
+            if ((plat_ms() / 220u) & 1u)
+                kb |= bit;
+            else
+                km |= bit;
+        } else {                         /* the fade: the bar's way through, up then down, on the four levels */
+            float f = ((float)(m_beat % 4u) + m_ph / (SR * 60.0f / (float)tempo)) / 4.0f, tri = f < 0.5f ? 2.0f * f : 2.0f - 2.0f * f;
+            if (tri > 0.66f)
+                kb |= bit;
+            else if (tri > 0.33f)
+                km |= bit;
             else
                 kd |= bit;
         }
@@ -2211,6 +2310,20 @@ void app_frame(void)
         seen = snd_ver;
         at = now;
         ui.redraw = 1;
+    }
+    if (ui.screen == SCR_SEQ) {
+        static uint32_t sat;
+        uint32_t k, mov = 0;
+        for (k = 0; k < 3u; k++)
+            mov |= sq_state[k] == SQ_PLAY || sq_state[k] == SQ_REC;
+        if (mov && now - sat >= 60u) {
+            sat = now;
+            ui.redraw = 1;
+        }
+        if (ui.clr && now - ui.clr_at > 2000u) {
+            ui.clr = 0;
+            ui.redraw = 1;
+        }
     }
     if (ui.msg_until && now >= ui.msg_until) {
         ui.msg_until = 0;

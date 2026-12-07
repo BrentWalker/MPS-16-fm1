@@ -62,15 +62,27 @@ ARP is a mode like the others: turn PRESETS or ALGORITHM to it. The ARP button h
 The last three keys (F5, F#5, G5) are three sequences. Each records exactly what the halves play and plays it back
 the same, on its own part (sound or MIDI).
 
-- **Hold REC and tap one**: it's armed and flashes. It records from the instant you play your first note, at your
-  tempo, on 16ths.
-- **Press REC again**: it stops recording and rounds to whole bars.
+- **Hold REC and tap one**: it's armed (a fast blink). It records from the instant you play your first note, at your
+  tempo, on 16ths; the metronome clicks while it does. **Press REC again** to stop: it rounds to whole bars.
 - **Hold a sequence key**: it plays while you hold it.
-- **Hold it and tap PLAY**: it latches and plays on after you let go. **Tap it** again to stop it.
-- **HOME + tap**: clear it.
-- **SEQ**: the sequences page: K1 sets the one you touch to LOOP or ONCE.
+- **Tap PLAY while sequences play**: they latch and play on after you let go. **Tap a latched one's key** and it
+  stops at the end of the sequence.
+- **Their lights**: empty, bright; with a sequence on it, fading in and out once a bar; playing, bright with a dark
+  blink at the top of each bar; armed or recording, a fast blink.
 
-PLAY and REC are otherwise kept for the looper (coming next).
+### The SEQ page
+
+![Sequences](img/seed2-seq.png)
+
+**SEQ** shows the three sequences as little piano rolls: their notes, their bars, and a playhead while they play or
+record (the notes fill in as you record). Touch a sequence key to choose one (it plays too), then:
+
+| Knob | Does |
+|---|---|
+| K1 START | it starts the instant you press, or at the next bar |
+| K2 STOP | let go: it stops right away, or at its end |
+| K3 PLAYS | loop or once |
+| K4 CLEAR | turn it right, all the way, to clear the sequence |
 
 A new sequence takes the sound of the half it was played on.
 
