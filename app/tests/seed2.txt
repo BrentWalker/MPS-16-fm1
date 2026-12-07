@@ -84,11 +84,11 @@ wait 30
 key 24 up
 wait 30
 expect sqstate0 0
-press REC
+tap REC
+wait 30
 key 24 down
 wait 30
 key 24 up
-release REC
 wait 30
 expect sqstate0 1
 key 7 down
@@ -128,16 +128,61 @@ wait 60
 expect sqstate0 4
 wait 3000
 expect sqstate0 3
-# latched again, then GLO tapped: STOP ALL
+# PLAY is still on (from above): a tap latches; PLAY again stops them all
 key 24 down
-wait 60
+wait 30
+key 24 up
+wait 300
+expect sqstate0 4
 tap PLAY
+wait 60
+expect sqstate0 3
+# PLAY on, latched, then GLO tapped: STOP ALL
+tap PLAY
+wait 30
+key 24 down
+wait 30
 key 24 up
 wait 100
 expect sqstate0 4
 tap GLO
 wait 60
 expect sqstate0 3
+# an overdub: REC, the key: it plays now, a layer recording; REC again: added; SEQ held + REC: undone
+tap REC
+wait 30
+key 24 down
+wait 30
+key 24 up
+wait 60
+expect sqstate0 6
+key 14 down
+wait 200
+key 14 up
+wait 200
+tap REC
+wait 60
+expect sqstate0 4
+expect sqlayers0 1
+press SEQ
+tap REC
+release SEQ
+wait 60
+expect sqlayers0 0
+expect sqstate0 3
+expect screen 0
+# SEQ held + PLAY: QUANTIZE off, 1/16, 1/8
+press SEQ
+tap PLAY
+release SEQ
+wait 30
+expect quant 1
+press SEQ
+tap PLAY
+tap PLAY
+release SEQ
+wait 30
+expect quant 0
 expect screen 0
 press GLO
 wait 700
@@ -229,11 +274,11 @@ expect sqstate0 0
 tap HOME
 wait 60
 # a four-bar sequence (at the tapped tempo), trimmed: K4 left a bar at a time, right brings it back, leaving the page keeps it
-press REC
+tap REC
+wait 30
 key 26 down
 wait 30
 key 26 up
-release REC
 wait 60
 key 7 down
 wait 300

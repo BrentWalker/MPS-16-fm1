@@ -62,19 +62,26 @@ ARP is a mode like the others: turn PRESETS or ALGORITHM to it. The ARP button h
 The last three keys (F5, F#5, G5) are three sequences. Each records exactly what the halves play and plays it back
 the same, on its own part (sound or MIDI).
 
-- **Hold REC and tap one**: it's armed (a fast blink). It records from the instant you play your first note, at your
-  tempo, on 16ths, up to 16 bars; the metronome clicks while it does. **Press REC again** to stop: it rounds to whole bars.
-- **Hold a sequence key**: it plays while you hold it.
-- **Tap PLAY while sequences play**: they latch and play on after you let go. **Tap a latched one's key** and it
-  stops at the end of the sequence.
+PLAY and REC belong to the sequences.
+
+- **Record**: tap **REC** (it lights), then tap a sequence key. The metronome starts, and the recording starts the
+  instant you play your first note, at your tempo, up to 16 bars. Tap **REC** again to stop: it rounds to whole bars.
+- **Overdub**: do the same on a sequence that already has notes. It plays right away and what you play is added as a
+  new layer on top. Tap **REC** to stop; the sequence plays on (latched).
+- **Undo**: hold **SEQ** and tap **REC**: the last layer comes off, one at a time, back to the first recording (and
+  then that too).
+- **Quantize**: hold **SEQ** and tap **PLAY**: OFF (as you played it, the start), 1/16, 1/8.
+- **Play**: hold a sequence key and it plays while you hold it.
+- **Latch**: tap **PLAY** (it lights). Now a tap on a sequence key latches it; tap it again and it stops at its end.
+  Tap **PLAY** again and every sequence stops at once.
 - **Their lights**: empty, bright; with a sequence on it, fading in and out once a bar; playing, bright with a dark
-  blink at the top of each bar; armed or recording, a fast blink.
+  blink at the top of each bar; armed, recording or overdubbing, a fast blink.
 
 ### The SEQ page
 
 ![Sequences](img/seed2-seq.png)
 
-**SEQ** shows the three sequences as little piano rolls: their notes, their bars, and a playhead while they play or
+A tap on **SEQ** shows the three sequences as little piano rolls: their notes, their bars, and a playhead while they play or
 record (the notes fill in as you record). Touch a sequence key to choose one (it plays too), then:
 
 | Knob | Does |
@@ -104,7 +111,7 @@ The sixth row, **CLICK**, is the metronome (speaker only): turn **SELECT** to re
 
 ## 6. The lights
 
-- **Buttons**: lit when they have a job, dim while you hold them. EDIT shows the beat (and the metronome, as above). ARP, ENV, LFO, FX and PLAY stay
+- **Buttons**: lit when they have a job, dim while you hold them. EDIT shows the beat (and the metronome, as above). ARP, ENV, LFO and FX stay
   dark until they do something.
 - **Sequence keys**: dark empty, lit with something on them, dim armed and recording, pulsing with the beat while
   playing.
