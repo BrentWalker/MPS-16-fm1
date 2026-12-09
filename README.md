@@ -16,3 +16,4 @@ so FM1 publishes never overwrite the web version, and nothing FM1 goes in `web/`
 ## Locked builds
 
 - **WEB 1.27** (Dec 9 2026), saved as the branch `web-1.27`: layout, banks, SEED dials, SETUP (assign sound, MIDI, trigger, MIDI out, MIDI in), REC, SAVE, pad to player drops. Cleaned and checked before the next big step. To get it back: `git checkout origin/web-1.27 -- index.html`, or open https://github.com/BrentWalker/MPS-16-fm1/tree/web-1.27.
+- **WEB 1.37** (Dec 9 2026), the TEST BUILD, saved as the branch `web-1.37`: everything in 1.27 plus SHIFT labels, the shortening rule, the SEED / SAMPLE swap animation and the bigger slider grabber. The last build before the sound designer (WEB 1.38). To get it back: `git checkout origin/web-1.37 -- index.html`, or open https://github.com/BrentWalker/MPS-16-fm1/tree/web-1.37.
