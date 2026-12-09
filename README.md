@@ -12,3 +12,7 @@ Live: https://brentwalker.github.io/MPS-16-fm1/web/
 
 The FM1 site workflow (`site.yml` on `main`) rebuilds `gh-pages` but carries `web/` forward untouched,
 so FM1 publishes never overwrite the web version, and nothing FM1 goes in `web/`.
+
+## Locked builds
+
+- **WEB 1.27** (Dec 9 2026), git tag `web-1.27`: layout, banks, SEED dials, SETUP (assign sound, MIDI, trigger, MIDI out, MIDI in), REC, SAVE, pad to player drops. Cleaned and checked before the next big step. To get it back: `git checkout web-1.27 -- index.html`.
