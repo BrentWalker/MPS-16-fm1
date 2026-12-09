@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.44">
+<meta name="mps16-web-build" content="1.45">
 <!-- TEST BUILD: WEB 1.37 is locked as the branch web-1.37 (see README). Everything after it starts with the sound designer, WEB 1.38. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -680,6 +680,7 @@ img,svg,canvas{-webkit-user-drag:none;-webkit-touch-callout:none!important}
 #sdBox .sdNow{display:flex;align-items:center;gap:8px;min-height:30px}
 #sdBox .sdNow b{flex:1;min-width:0;font:700 20px 'JetBrains Mono',monospace;letter-spacing:.06em;color:#DC7B78;white-space:nowrap;overflow:hidden}
 #sdBox .sdB{border:0;border-radius:7px;background:#313043;color:#FFFFFF;font:700 11px 'Space Grotesk',sans-serif;letter-spacing:.08em;padding:0 10px;height:28px;cursor:pointer;touch-action:none;box-shadow:0 2px 0 #313043;white-space:nowrap}
+#stage .sdRen .sdB{border:0;border-radius:7px;background:#313043;color:#FFFFFF;font:700 11px 'Space Grotesk',sans-serif;letter-spacing:.08em;padding:0 10px;height:28px;cursor:pointer;touch-action:none;white-space:nowrap}
 #sdBox .sdB.on{background:#ADCFDE;color:#313043}
 #sdBox .sdRow{display:flex;align-items:center;gap:5px;min-height:28px}
 #sdBox .sdRow small{font:700 9px 'JetBrains Mono',monospace;letter-spacing:.08em;color:#ADCFDE;margin:0 2px 0 4px;white-space:nowrap}
@@ -696,8 +697,8 @@ img,svg,canvas{-webkit-user-drag:none;-webkit-touch-callout:none!important}
 #sdBox .sdTr:before{content:'';position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;border-radius:3px;background:#424C60}
 #sdBox .sdFill{position:absolute;left:50%;bottom:0;width:6px;margin-left:-3px;border-radius:3px;background:#7EB3D2}
 #sdBox .sdTh{position:absolute;left:50%;width:26px;height:14px;margin-left:-13px;border-radius:3px;background:#FFFFFF;box-shadow:0 2px 0 #57556F}
-#sdBox .sdRen{position:absolute;z-index:5;display:flex;gap:5px;align-items:center;background:#57556F;padding:5px;border-radius:8px;box-shadow:0 4px 0 #313043}
-#sdBox .sdRen input{width:120px;height:26px;border:0;border-radius:6px;background:#313043;color:#FFFFFF;font:700 12px 'JetBrains Mono',monospace;letter-spacing:.06em;padding:0 8px;text-transform:uppercase}
+#stage .sdRen{position:absolute;z-index:70;display:flex;gap:5px;align-items:center;background:#57556F;padding:5px;border-radius:8px;box-shadow:0 4px 0 #313043}
+#stage .sdRen input{width:120px;height:26px;border:0;border-radius:6px;background:#313043;color:#FFFFFF;font:700 12px 'JetBrains Mono',monospace;letter-spacing:.06em;padding:0 8px;text-transform:uppercase}
 #sdFoot{flex:0 0 var(--footH,44px);margin:10px -12px 0;display:flex}
 #sdFoot #peBar{position:static!important;flex:1;display:flex;gap:10px;height:var(--footH,44px)}
 #sdFoot #peBar button{height:var(--footH,44px)!important;border-radius:10px!important;font-size:14px!important}
@@ -845,7 +846,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.44</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.45</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -2458,7 +2459,7 @@ const BF={
  inv:{label:'INVERSION',c:'#7C5D48',list:[0,1,2,3],names:INV_N,get:p=>fxg(p,'inv',0),set:(p,v)=>{ p.fx.inv=v; applyInv(p); }},
  vel:{label:'VELOCITY',c:'#ADCFDE',min:0,max:150,step:5,get:p=>p.level==null?100:p.level,set:(p,v)=>{ p.level=v; },fmt:v=>v+'%'}};
 /* LINKED PADS: SHIFT + tap pads to link them; the stack and the faders change all of them */
-let linked=new Set();
+let linked=new Set(); window.__lnk=()=>linked;
 const groupTargets=p=>{ if(lastPad!=null&&linked.has(lastPad)&&linked.size>1){ const T=[...linked].map(i=>pads[i]).filter(x=>x&&isBuild(x)&&!x.hold); return T.length?T:[p]; } return [p]; };
 const _rs0=renderStrip; renderStrip=function(){ const p=P(); if(!isBuild(p)) return _rs0();
   const box=q('#fxs'); if(!box) return; box.innerHTML=''; const T=groupTargets(p), grp=T.length>1||(linked.has(lastPad)&&linked.size>1); const lk=!grp&&!!p.hold;
@@ -2857,7 +2858,11 @@ let midiCtx=null;
       <div class="mg">${Array.from({length:16},(_,k)=>`<button data-ch="${k+1}" style="--mc:${col(k+1)}" class="${sel===k+1?'on':''}">${k+1}</button>`).join('')}<button data-ch="off" class="off${sel==='off'?' on':''}" style="--mc:#DC7B78">OFF · NO MIDI</button></div>`
       :`<div class="mtr"><div class="mt">ASSIGN SOUND · ${mode===2?'EACH KEY AND PAD':'EACH SECTION'}</div><button class="mdone" data-done="1">BACK</button></div><div class="ms">LIGHT A SOUND, THEN TAP ${ea}. A SECTION ON MIDI GOES BACK TO PLAYING HERE</div>
       <div class="mg snd">${SOUNDS.map((x,k)=>`<button data-ch="${-k-1}" style="--mc:${col(-1)}" class="${sel===-k-1?'on':''}">${x.n}</button>`).join('')}${[1,2,3,4,5].map(n=>`<button data-kit="${n}" class="kit" style="--mc:#57556F">KIT ${n}</button>`).join('')}</div>`;
-    panel.querySelectorAll('button[data-ch]').forEach(b=>b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); sel=b.dataset.ch==='off'?'off':+b.dataset.ch; drawPanel(); }));
+    panel.querySelectorAll('button[data-ch]').forEach(b=>{ let ht=null; b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); sel=b.dataset.ch==='off'?'off':+b.dataset.ch; const ch=sel;
+        if(kind==='sound'&&typeof ch==='number'&&ch<0&&window.mpsSD){ const stop=()=>{ if(ht){ clearTimeout(ht); ht=null; } document.removeEventListener('pointerup',stop,true); document.removeEventListener('pointercancel',stop,true); };
+          document.addEventListener('pointerup',stop,true); document.addEventListener('pointercancel',stop,true);
+          ht=setTimeout(()=>{ ht=null; const bb=panel.querySelector(`button[data-ch="${ch}"]`); window.mpsSD.rename(-ch-1,bb||b,()=>{ drawPanel(); draw(); }); },450); }
+        drawPanel(); }); });
     panel.querySelectorAll('button[data-kit]').forEach(b=>b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); say('KIT '+b.dataset.kit,'EMPTY · THE SAMPLE PLAYER COMES LATER'); }));
     const dn=panel.querySelector('[data-done]'); if(dn) dn.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); close(); }); };
   /* what a tap gives: a channel, a sound, or OFF (back to the sound the section or key had) */
@@ -2874,10 +2879,10 @@ let midiCtx=null;
         if(mode===1) its.forEach(([el,k])=>{ if(m.it[k]==null) return; const r=rectIn([el]); if(!r) return; const d=document.createElement('div'); d.className='mk'; d.style.cssText=`left:${r.l+r.w-16}px;top:${r.t+2}px;--mc:${col(m.it[k])}`; d.textContent=m.it[k]>0?m.it[k]:vName(m.it[k]).slice(0,1); layer.appendChild(d); }); }
       else its.forEach(([el,k,t])=>{ const z=zone(rectIn([el]),chOf(g,k),'','it',()=>{ const v=valFor(g,k); if(v==null) delete m.it[k]; else m.it[k]=v; save(); draw(); }); if(z&&el.classList.contains('wk')&&g==='seedKb'){ z.style.justifyContent='flex-end'; z.style.paddingBottom='3px'; z.style.zIndex='0'; } else if(z&&el.classList.contains('bk')) z.style.zIndex='1'; }); }); };
   const open=(md,kd)=>{ kind=kd; mode=md; sel=kd==='midi'?1:-1; if(kd==='trig') tsel={t:'trig',v:'loop'}; document.body.classList.add('midiOn'); panel.classList.add('on'); layer.style.display='block'; try{ panic(); }catch(e){} try{ const sc=q('#setClose'); if(q('#setup')&&getComputedStyle(q('#setup')).display!=='none'&&sc) sc.click(); }catch(e){} drawPanel(); draw(); };
-  const close=()=>{ const kd=kind; mode=0; document.body.classList.remove('midiOn'); panel.classList.remove('on'); layer.style.display='none'; layer.innerHTML=''; say(kd==='midi'?'ASSIGN MIDI':kd==='trig'?'ASSIGN TRIGGER':'ASSIGN SOUND','SAVED'); try{ if(typeof openSetup==='function') openSetup('midi'); }catch(e){} };
-  window.__asgClose=()=>close();
+  const close=(back=true)=>{ const kd=kind; mode=0; document.body.classList.remove('midiOn'); panel.classList.remove('on'); layer.style.display='none'; layer.innerHTML=''; say(kd==='midi'?'ASSIGN MIDI':kd==='trig'?'ASSIGN TRIGGER':'ASSIGN SOUND','SAVED'); if(back) try{ if(typeof openSetup==='function') openSetup('midi'); }catch(e){} };
+  window.__asgClose=()=>close(); window.__asgCloseAll=()=>{ if(mode) close(false); };
   { const row=document.createElement('div'); row.id='asgRow';
-    row.innerHTML='<button class="hbtn" id="bAsgSnd" data-probe="ASSIGN SOUND: tap to give each section one of the sounds, hold to give each key and pad its own.">ASSIGN SOUND</button><button class="hbtn" id="bSndDes" data-probe="SOUND DESIGN: shape the 10 sounds. While it is open every pad and key plays the sound you are editing.">SOUND DESIGN</button><button class="hbtn" id="bAsgMidi" data-probe="ASSIGN MIDI: tap to give each section a MIDI channel, hold to give each key and pad its own. A section on MIDI plays only MIDI.">ASSIGN MIDI</button><button class="hbtn" id="bAsgTrg" data-probe="ASSIGN TRIGGER: how pads play (THROUGH, LOOP, HOLD, REVERSE) and MUTE GROUPS. Tap: pad rows. Hold: each pad.">ASSIGN TRIGGER</button><button class="hbtn" id="bMOut" data-probe="MIDI OUT: connect MIDI and pick the output port. Needs Chrome or Edge on a computer.">MIDI OUT</button><button class="hbtn" id="bMIn" data-probe="MIDI IN: pick the input port. Needs Chrome or Edge on a computer.">MIDI IN</button>';
+    row.innerHTML='<button class="hbtn" id="bAsgSnd" data-probe="ASSIGN SOUND: tap to give each section one of the sounds, hold to give each key and pad its own.">ASSIGN SOUND</button><button class="hbtn" id="bSndDes" data-probe="DESIGN SOUND: shape the 10 sounds. While it is open every pad and key plays the sound you are editing.">DESIGN SOUND</button><button class="hbtn" id="bAsgMidi" data-probe="ASSIGN MIDI: tap to give each section a MIDI channel, hold to give each key and pad its own. A section on MIDI plays only MIDI.">ASSIGN MIDI</button><button class="hbtn" id="bAsgTrg" data-probe="ASSIGN TRIGGER: how pads play (THROUGH, LOOP, HOLD, REVERSE) and MUTE GROUPS. Tap: pad rows. Hold: each pad.">ASSIGN TRIGGER</button><button class="hbtn" id="bMOut" data-probe="MIDI OUT: connect MIDI and pick the output port. Needs Chrome or Edge on a computer.">MIDI OUT</button><button class="hbtn" id="bMIn" data-probe="MIDI IN: pick the input port. Needs Chrome or Edge on a computer.">MIDI IN</button>';
     const sh=q('#setup .sh'); if(sh) sh.after(row);
     const sub=t=>{ if(probing()) return; if(typeof openSetup==='function') openSetup(t); };
     row.querySelector('#bSndDes').addEventListener('click',()=>{ if(probing()) return; try{ const sc=q('#setClose'); if(q('#setup')&&getComputedStyle(q('#setup')).display!=='none'&&sc) sc.click(); }catch(e){} try{ panic(); }catch(e){} if(window.mpsSD) window.mpsSD.open(); });
@@ -3727,15 +3732,15 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
         setLit(k); render(); };
       b.addEventListener('pointerup',up); b.addEventListener('pointerleave',()=>{ if(ht){ clearTimeout(ht); ht=null; } }); b.addEventListener('pointercancel',()=>{ if(ht){ clearTimeout(ht); ht=null; } }); }); };
 
-  const rename=(k,b)=>{ const r=b.getBoundingClientRect(), g=$('#sdGlass').getBoundingClientRect(), z=(g.width/$('#sdGlass').offsetWidth)||1;
-    const w=document.createElement('div'); w.className='sdRen'; w.style.left=((r.left-g.left)/z)+'px'; w.style.top=((r.top-g.top)/z)+'px';
-    w.innerHTML=`<input maxlength="12" value="${SOUNDS[k].n.replace(/"/g,'')}"><button class="sdB" data-ok>OK</button><button class="sdB" data-rs>FACTORY</button>`; $('#sdGlass').appendChild(w);
+  const rename=(k,b,after)=>{ const old=st.querySelector('.sdRen'); if(old) old.remove(); const a=R(b);
+    const w=document.createElement('div'); w.className='sdRen'; w.style.left=Math.max(4,Math.min(a.l,st.offsetWidth-330))+'px'; w.style.top=a.t+'px';
+    w.innerHTML=`<input maxlength="12" value="${SOUNDS[k].n.replace(/"/g,'')}"><button class="sdB" data-ok>OK</button><button class="sdB" data-rs>FACTORY</button>`; st.appendChild(w);
     const inp=w.querySelector('input'); inp.focus(); inp.select(); let fin=false;
-    const done=ok=>{ if(fin) return; fin=true; if(ok){ const v=inp.value.trim().toUpperCase(); if(v){ SOUNDS[k].n=v; keep(); } } w.remove(); render(); };
+    const done=ok=>{ if(fin) return; fin=true; if(ok){ const v=inp.value.trim().toUpperCase(); if(v){ SOUNDS[k].n=v; keep(); } } w.remove(); render(); if(after) after(); };
     inp.addEventListener('keydown',e=>{ if(e.key==='Enter') done(true); if(e.key==='Escape') done(false); });
     inp.addEventListener('blur',()=>setTimeout(()=>done(true),150));
     w.querySelector('[data-ok]').addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); done(true); });
-    w.querySelector('[data-rs]').addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); fin=true; SOUNDS[k]=fresh(k); fx(k); keep(); w.remove(); setLit(k); render(); say(SOUNDS[k].n,'BACK TO FACTORY'); }); };
+    w.querySelector('[data-rs]').addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); fin=true; SOUNDS[k]=fresh(k); fx(k); keep(); w.remove(); if(api){ setLit(k); render(); } if(after) after(); say(SOUNDS[k].n,'BACK TO FACTORY'); }); };
 
   /* faders: position 0..1 maps to a value; log for frequency and time */
   const F=(key,lab,min,max,o={})=>({key,lab,min,max,...o});
@@ -3766,7 +3771,7 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
     $('#sdWave').innerHTML=P.type==='dual'?['w1','w2'].map((w,j)=>`<small>OSC ${j+1}</small>`+WAVES.map(([v,ic,nm])=>`<button class="sdB sdW${P[w]===v?' on':''}" data-w="${w}" data-v="${v}" aria-label="${nm}">${ic}</button>`).join('')).join(''):`<small>${P.type==='fm'?'FM: ONE SINE WAVE BENDS ANOTHER':'ORGAN: THREE SINE WAVES, LIKE DRAWBARS'}</small>`;
     box.querySelectorAll('[data-ty]').forEach(b=>b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); SOUNDS[lit()].type=b.dataset.ty; keep(); render(); }));
     box.querySelectorAll('[data-w]').forEach(b=>b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); SOUNDS[lit()][b.dataset.w]=b.dataset.v; keep(); rows(); })); };
-  const render=()=>{ if(!api) return; const P=SOUNDS[lit()]; $('#sdTitle').textContent='SOUND DESIGN';
+  const render=()=>{ if(!api) return; const P=SOUNDS[lit()]; $('#sdTitle').textContent='DESIGN SOUND';
     $('#sdName').textContent=P.n; $('#sdOctV').textContent='OCT '+((P.oct||0)>0?'+':'')+(P.oct||0); slots(); rows(); grid(); };
   box.querySelectorAll('[data-oc]').forEach(b=>b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); const P=SOUNDS[lit()]; P.oct=Math.max(-2,Math.min(2,(P.oct||0)+(+b.dataset.oc))); keep(); $('#sdOctV').textContent='OCT '+(P.oct>0?'+':'')+P.oct; }));
 
@@ -3785,9 +3790,9 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
     open(){ let k=Math.min(9,Math.max(0,S.sdLit||0)); api={get:()=>-k-1,set:v=>{ k=-v-1; S.sdLit=k; window.__sdForce=k; }}; window.__sdForce=k; place(); box.classList.add('on'); document.body.classList.add('sdOn'); render();
       if(box.animate) box.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'});
       if(peBar&&!home){ home={p:peBar.parentNode,n:peBar.nextSibling}; flip(peBar,()=>$('#sdFoot').appendChild(peBar)); } },
-    close(){ if(!api) return; api=null; window.__sdForce=null; try{ panic(); }catch(_){} say('SOUND DESIGN','SAVED · PADS BACK ON THEIR OWN SOUNDS'); copying=false; $('#sdCopy').classList.remove('on'); if(peBar&&home){ const h=home; home=null; flip(peBar,()=>h.p.insertBefore(peBar,h.n)); }
+    close(){ if(!api) return; api=null; window.__sdForce=null; try{ panic(); }catch(_){} say('DESIGN SOUND','SAVED · PADS BACK ON THEIR OWN SOUNDS'); copying=false; $('#sdCopy').classList.remove('on'); if(peBar&&home){ const h=home; home=null; flip(peBar,()=>h.p.insertBefore(peBar,h.n)); }
       box.classList.remove('on'); document.body.classList.remove('sdOn'); },
-    refresh(){ if(api) render(); } };
+    refresh(){ if(api) render(); }, rename:(k,el,after)=>rename(k,el,after) };
   addEventListener('resize',()=>setTimeout(()=>{ if(api) place(); },150));
   const _fsD=fitStage; fitStage=function(){ const r=_fsD.apply(this,arguments); if(api) requestAnimationFrame(place); return r; };
 }
@@ -3833,6 +3838,19 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
   const _rbV=renderBig; renderBig=function(){ const r=_rbV.apply(this,arguments); show(); return r; };
   const _rfV=refresh; refresh=function(){ const r=_rfV.apply(this,arguments); show(); return r; };
   show(); }
+/* WEB 1.45: a tap outside SETUP (or its MIDI OUT and MIDI IN screens) closes it; a tap outside an ASSIGN screen (its panel and its bubbles) closes it all.
+   BACK still steps back. DESIGN SOUND stays open while you play, BACK closes it */
+addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const t=e.target; if(!t||!t.closest||t.closest('.sdRen,#probeOut,#probeX')) return;
+  if(document.body.classList.contains('midiOn')){ if(!t.closest('#midiPanel,#midiLayer .mz,#setup')&&window.__asgCloseAll) window.__asgCloseAll(); return; }
+  const su=q('#setup'); if(su&&getComputedStyle(su).display!=='none'&&!t.closest('#setup,#bSetup')){ closeSetup(); try{ refresh(); }catch(_){} } },true);
+/* WEB 1.45: SHIFT + tap a bank: go to it and link every filled pad in it (the PLAYBACK faders then change them all). Again: unlink */
+{ let lastB=null;
+  addEventListener('pointerdown',e=>{ const b=e.target&&e.target.closest&&e.target.closest('#bankCol .bankB'); if(!b||!shiftOn) return; try{ if(probing()) return; }catch(_){} const n=+b.dataset.b, was=window.mpsBanks?window.mpsBanks.cur():null;
+    setTimeout(()=>{ const L=window.__lnk&&window.__lnk(); if(!L) return; const all=pads.map((p,i)=>p?i:-1).filter(i=>i>=0);
+      const same=was===n&&lastB===n&&L.size===all.length&&all.every(i=>L.has(i));
+      L.clear(); if(!same&&all.length>1){ all.forEach(i=>L.add(i)); lastPad=all[0]; lastB=n; } else lastB=null;
+      try{ useShift(); }catch(_){} renderPads(); refresh(); const BN='ABCD'[n];
+      say(L.size?'BANK '+BN+' LINKED':'BANK '+BN,L.size?L.size+' PADS · THE FADERS CHANGE THEM ALL':(all.length>1?'UNLINKED':'NOTHING TO LINK')); },0); },true); }
 /* WEB 1.3: a long jog value shrinks just enough to fit its line */
 { const jv=q('#jVal'); const fitJ=()=>{ const L=jv.textContent.length, f=L>14?Math.max(11,Math.floor(17*14/L))+'px':''; if(jv.style.fontSize!==f) jv.style.fontSize=f; }; new MutationObserver(fitJ).observe(jv,{childList:true,characterData:true,subtree:true}); fitJ(); }
 const fitCss=document.createElement('style'); fitCss.id='fitCss'; document.head.appendChild(fitCss);
