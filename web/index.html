@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.18">
+<meta name="mps16-web-build" content="1.19">
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
 <title>MPS-16 ver WEB</title>
@@ -100,7 +100,7 @@ body{max-width:none;margin:0;padding:0;overflow:auto;background:#313043;backgrou
 .keyb{border:1px solid #7C5D48;color:#7C5D48;padding:2px 8px}
 .hbtn{background:#424C60;border:1px solid #424C60;color:#FFFFFF;padding:2px 8px;font:inherit;cursor:pointer}
 #bwBody{position:absolute;left:10px;right:10px;top:40px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
-#bwFoot{position:absolute;left:10px;right:10px;bottom:6px;display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.62)}
+#bwFoot{position:absolute;left:10px;right:10px;bottom:2px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.62)}
 .strip{display:flex;gap:3px;min-width:100%}
 .blk{flex:1 0 34px;min-width:34px;box-sizing:border-box;border-radius:4px;padding:4px 1px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:grab;touch-action:none;background:#313043;color:rgba(255,255,255,.45);border:1px solid #424C60;position:relative}
 .blk.used{background:#424C60;color:#FFFFFF;border-color:#424C60}
@@ -558,8 +558,8 @@ body.seed #bwCount{display:none}
 #kb .kBass.kMute.kAlso{box-shadow:inset 0 0 0 4px #7C5D48,inset 0 -10px 0 #DC7B78!important}
 #kb .kHome b::after{content:'';display:block;width:4px;height:4px;border-radius:50%;background:currentColor;margin:2px auto 0;opacity:.7}
 #kbLegend i.le{background:#7C5D48}#kbLegend i.lo{background:transparent;box-shadow:inset 0 0 0 1.5px #7C5D48}
-#spwNav{display:none;flex:1;position:relative;height:16px;margin:0 0 0 4px;padding:6px 0;touch-action:none;cursor:grab}
-#spwNav canvas{display:block;width:100%;height:16px;border-radius:4px}
+#spwNav{display:none;flex:1;position:relative;height:34px;box-sizing:border-box;margin:0 0 0 4px;padding:4px 0 8px;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#spwNav canvas{display:block;width:100%;height:22px;border-radius:5px;pointer-events:none}
 #bwFoot.nav #spwNav{display:block}#bwFoot.nav #bwHint{display:none!important}
 @keyframes recBlink{0%,100%{box-shadow:0 0 0 0 rgba(220,123,120,0)}50%{box-shadow:0 0 0 4px #DC7B78}}
 .recPick{animation:recBlink .9s ease-in-out infinite!important}
@@ -783,7 +783,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.18</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.19</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -2634,7 +2634,7 @@ const _rlHd=releasePad; releasePad=function(i){ const st=active[i]; if(st&&st.hd
 })();
 
 /* no magnifier, no text selection: hold-and-drag surfaces take the touch themselves (buttons, inputs and selects keep their taps) */
-(()=>{ const SURF='#padHost,#pads,#kb,#jogU,.dialU,#fxStrip,#lowIn,#bwBody,#tapBox,#trkGrid';
+(()=>{ const SURF='#padHost,#pads,#kb,#jogU,.dialU,#fxStrip,#lowIn,#bwBody,#bwFoot,#spwNav,#tapBox,#trkGrid';
   document.addEventListener('touchstart',e=>{ const t=e.target; if(!t||!t.closest) return; if(t.closest('button,input,select,textarea,a,label,[contenteditable],#chKeys')) return; if(t.closest(SURF)) e.preventDefault(); },{passive:false,capture:true});
   document.addEventListener('selectstart',e=>{ if(!(e.target.closest&&e.target.closest('input,textarea'))) e.preventDefault(); },true);
   document.addEventListener('contextmenu',e=>e.preventDefault(),true);
@@ -2927,11 +2927,11 @@ const _drL=drawTrim; drawTrim=function(){ const r=_drL.apply(this,arguments); he
   const scroller=()=>{ const c=q('#bwBody .lib.blk')||q('#bwBody .strip > .blk'); let e=c&&c.parentElement; while(e&&e!==document.body){ if(getComputedStyle(e).overflowX==='auto'||getComputedStyle(e).overflowX==='scroll') return e; e=e.parentElement; } return null; };
   const on=()=>src==='lib'||(src==='file'&&notes.length>0);
   function draw(){ raf=0; foot.classList.toggle('nav',on()); if(!on()) return; const s2=scroller(); if(s2!==sc){ if(sc) sc.removeEventListener('scroll',later2); sc=s2; if(sc) sc.addEventListener('scroll',later2,{passive:true}); }
-    const W=nav.clientWidth, H=16, dpr=devicePixelRatio||1; if(!W) return; cv.width=W*dpr; cv.height=H*dpr; const g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
+    const W=nav.clientWidth, H=22, dpr=devicePixelRatio||1; if(!W) return; cv.width=W*dpr; cv.height=H*dpr; const g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
     g.fillStyle='#313043'; g.fillRect(0,0,W,H); if(!sc) return; const k=K(), r0=sc.getBoundingClientRect(), sw=Math.max(sc.scrollWidth,1), f=W/sw;
     qa('.blk',sc).forEach(b=>{ const r=b.getBoundingClientRect(), x=((r.left-r0.left)/k+sc.scrollLeft)*f, w=Math.max(1,r.width/k*f-1);
       g.fillStyle=b.classList.contains('lit')||b.classList.contains('sel')?'#DC7B78':b.classList.contains('used')?'#7EB3D2':'#57556F'; g.fillRect(x,3,w,H-6); });
-    const vx=sc.scrollLeft*f, vw=Math.min(W,sc.clientWidth*f); g.fillStyle='rgba(173,207,222,.18)'; g.fillRect(vx,0,vw,H); g.strokeStyle='#ADCFDE'; g.lineWidth=1.5; g.strokeRect(vx+.75,.75,Math.max(2,vw-1.5),H-1.5); g.fillStyle='#ADCFDE'; g.fillRect(vx,0,4,H); g.fillRect(Math.max(vx,vx+vw-4),0,4,H); }
+    const vx=sc.scrollLeft*f, vw=Math.min(W,sc.clientWidth*f); g.fillStyle='rgba(173,207,222,.18)'; g.fillRect(vx,0,vw,H); g.strokeStyle='#ADCFDE'; g.lineWidth=1.5; g.strokeRect(vx+.75,.75,Math.max(2,vw-1.5),H-1.5); g.fillStyle='#ADCFDE'; const hw=Math.min(10,Math.max(4,vw/4)); g.fillRect(vx,0,hw,H); g.fillRect(Math.max(vx,vx+vw-hw),0,hw,H); g.fillStyle='#313043'; [vx+hw/2,Math.max(vx,vx+vw-hw)+hw/2].forEach(cx=>{ g.fillRect(cx-2,6,1.5,H-12); g.fillRect(cx+0.5,6,1.5,H-12); }); }
   function later2(){ if(!raf) raf=requestAnimationFrame(draw); }
   window.spwNavDraw=later2;
   const pts=new Map(); let grab=null, pin=null, edge=null;
@@ -2939,7 +2939,7 @@ const _drL=drawTrim; drawTrim=function(){ const r=_drL.apply(this,arguments); he
   const moveTo=x=>{ if(!sc) return; const W=nav.clientWidth, sw=sc.scrollWidth; sc.scrollLeft=(x-grab)/W*sw; later2(); };
   nav.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); try{ nav.setPointerCapture(e.pointerId); }catch(_){} sc=scroller(); if(!sc) return; pts.set(e.pointerId,xOf(e));
     if(pts.size===1){ const W=nav.clientWidth, f=W/sc.scrollWidth, vx=sc.scrollLeft*f, vw=sc.clientWidth*f, x=xOf(e); pin=null; edge=null;
-      const eg=Math.max(10,Math.min(16,vw/3)); if(Math.abs(x-vx)<=eg&&x<vx+vw/2) edge={side:'L',R:vx+vw}; else if(Math.abs(x-(vx+vw))<=eg) edge={side:'R',L:vx}; if(edge) return;
+      const eg=Math.max(18,Math.min(30,vw/3)); if(Math.abs(x-vx)<=eg&&x<vx+vw/2) edge={side:'L',R:vx+vw}; else if(Math.abs(x-(vx+vw))<=eg) edge={side:'R',L:vx}; if(edge) return;
       grab=(x>=vx&&x<=vx+vw)?x-vx:vw/2; moveTo(x); }
     else if(pts.size===2){ const a=[...pts.values()]; pin={d0:Math.abs(a[0]-a[1])||1,z0:S[window.__spwZKey()]||1,c:(sc.scrollLeft+sc.clientWidth/2)/sc.scrollWidth}; } });
   nav.addEventListener('pointermove',e=>{ if(!pts.has(e.pointerId)) return; pts.set(e.pointerId,xOf(e));
@@ -3411,7 +3411,7 @@ const sap=document.createElement('div'); sap.style.cssText='position:fixed;top:0
 function layoutFor(H){ const m=20, bot=H-20, r=Math.round; /* WEB 1.1: outer margin, inner margin and every gap are 10 */
   const W=200, JH=326, rx=1346-W, R=rx-10, dz=m+JH+10, slot=(bot-dz+10)/3, dh=r(slot-10), ks=Math.max(56,Math.min(90,dh-76)); /* WEB 1.2: right column 200 wide, nothing scaled so text keeps its size */
   const oldTop=r(clamp(300-(1024-H)*0.45,210,300)), topH=r(clamp(250-(1024-H)*0.35,200,250)), gain=Math.max(0,oldTop-topH), kbH=86+gain, y0=m+topH+10, avail=bot-y0;
-  const pnH=r(clamp((topH-92)*0.5,40,74)), stH=topH-92-pnH; /* WEB 1.5: SEED fills the space the tabs left, shared between the piano and the chord strip */
+  const pnH=r(clamp((topH-119)*0.5,40,74)), stH=topH-119-pnH; /* WEB 1.5: SEED fills the space the tabs left, shared between the piano and the chord strip */
   const fh=r(clamp((avail-64)*0.4,160,228)), eh=avail-64-fh, pw=R-450, ph=bot-y0-kbH-16;
   const krw=Math.round(Math.min(78,Math.max(58,kbH*0.62))), kw=(pw-krw-12)/8, bkL=r(450+3), bkW=r(kw-6), pL=bkL+bkW+10, pW=R-pL; /* WEB 1.7: BANK A to D under the first white key */
   fitCss.textContent=`
@@ -3449,8 +3449,8 @@ body.seed #modeCol #bLoad{opacity:.35;pointer-events:none}
 #dl0{top:${r(dz)}px!important}#dl1{top:${r(dz+slot)}px!important}#dl2{top:${r(dz+2*slot)}px!important}
 #trkLane{height:${topH}px!important}
 .bezel:has(#bigGlass){left:300px!important;top:${m}px!important;width:${R-300}px!important;height:${topH}px!important}
-#bwBody{height:${topH-74}px!important}
-.strip{height:${topH-80}px!important}
+#bwBody{height:${topH-88}px!important}
+.strip{height:${topH-94}px!important}
 .blk canvas{height:${Math.max(40,topH-204)}px!important}
 #bwBody .strip.short{height:${Math.max(96,topH-150)}px!important}
 body.seed #bwBody{top:8px!important;height:${topH-18}px!important;display:flex!important;flex-direction:column;gap:8px}
