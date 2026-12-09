@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.25">
+<meta name="mps16-web-build" content="1.26">
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
 <title>MPS-16 ver WEB</title>
@@ -659,11 +659,13 @@ img,svg,canvas{-webkit-user-drag:none;-webkit-touch-callout:none!important}
 #midiPanel.on{display:flex}
 #midiPanel .mt{font:700 11px 'JetBrains Mono',monospace;letter-spacing:.08em;color:#ADCFDE}
 #midiPanel .mtr{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#midiPanel .mg.trg{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr} #midiPanel .mg.mgr{grid-template-columns:repeat(9,1fr);grid-template-rows:1fr} #asgRow .hbtn{font-size:12px!important;letter-spacing:.06em!important}
+#midiPanel .mg.trg{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr} #midiPanel .mg.mgr{grid-template-columns:repeat(9,1fr);grid-template-rows:1fr} 
 #midiPanel .mlr{display:flex;align-items:center;gap:10px;min-height:22px} #midiPanel .mlr .mt{flex:0 0 auto} #midiPanel #tSus{flex:1;min-width:0;accent-color:#ADCFDE;height:22px;touch-action:none} #midiPanel .susv{flex:0 0 auto;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.06em;color:#ADCFDE;min-width:62px;text-align:right}
 #midiPanel .mdone{border:0;border-radius:8px;background:#ADCFDE;color:#313043;font:700 12px 'Space Grotesk',sans-serif;letter-spacing:.1em;padding:7px 14px;cursor:pointer}
-#asgRow{display:flex;gap:8px;padding:6px 14px 2px}
-#asgRow .hbtn{flex:1;height:40px;font:700 13px 'Space Grotesk',sans-serif;letter-spacing:.1em;border-radius:10px;background:linear-gradient(160deg,#424C60,#313043);color:#FFFFFF;border:1px solid rgba(173,207,222,.35)}
+#asgRow{display:none;flex-direction:column;gap:8px;padding:8px 14px 10px} #setup[data-scr="midi"] #asgRow{display:flex}
+#setup .scrOut,#setup .scrIn,#setup .scrNote{display:none} #setup[data-scr="out"] .scrOut,#setup[data-scr="in"] .scrIn,#setup[data-scr="out"] .scrNote,#setup[data-scr="in"] .scrNote{display:block}
+#setup[data-scr="out"] #midiIn,#setup[data-scr="out"] #midiBase,#setup[data-scr="in"] #midiOut{display:none!important} #setup .scrNote{color:#ADCFDE}
+#asgRow .hbtn{flex:0 0 auto;height:44px;width:100%;font:700 15px 'Space Grotesk',sans-serif;letter-spacing:.1em;border-radius:10px;background:linear-gradient(160deg,#424C60,#313043);color:#FFFFFF;border:1px solid rgba(173,207,222,.35)}
 #midiPanel .ms{font:700 10px 'JetBrains Mono',monospace;letter-spacing:.06em;color:rgba(255,255,255,.6)}
 #midiPanel .mg{flex:1;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(2,1fr);gap:5px;min-height:0}
 #midiPanel .mg.snd{grid-template-columns:repeat(5,1fr)}
@@ -789,7 +791,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.25</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.26</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -957,7 +959,7 @@ body.seed #bPlayF{display:none!important}
 </section>
 
 <section id="secOut">
-  <h2>5 · Output</h2>
+  <h2 class="hidden">MIDI</h2>
   <div class="row">
     <button id="midiBtn">Connect MIDI</button>
   </div>
@@ -967,7 +969,10 @@ body.seed #bPlayF{display:none!important}
     <select id="midiIn"></select>
     <select id="midiBase"></select>
   </div>
-  <div class="status" id="midiStatus">Connect MIDI, then pick the port. What plays where is set with ASSIGN MIDI and ASSIGN SOUND above: each section plays one of 10 sounds here, or goes out on a MIDI channel with no sound here. MIDI in lets the FM-1 keys trigger pads.</div>
+  <div class="status" id="midiStatus">Connect MIDI, then pick the port.</div>
+  <div class="status scrOut">Each section's channel is set in ASSIGN MIDI: a section on MIDI goes out on its channel with no sound here.</div>
+  <div class="status scrIn">Pick the input port. More MIDI IN settings are coming.</div>
+  <div class="status scrNote">MIDI needs Chrome or Edge on a computer. Browsers on iPad and iPhone can't use MIDI, so there everything plays through the built-in sounds.</div>
 </section>
 
 </div>
@@ -1944,12 +1949,12 @@ function playhead(i){ const it=pads[i]; if(!it||it._sl==null||src!=='file') retu
   ph.animate([{left:'0%'},{left:'calc(100% - 2px)'}],{duration:ms,easing:'linear'}).onfinish=()=>ph.remove(); }
 
 /* ---------- SETUP: the old pages, for the rest ---------- */
-const SET={midi:['#secOut'],key:['#secKey']};
-function openSetup(t){ closeSetup(); qa('[data-set]').forEach(b=>{ b.classList.toggle('on',b.dataset.set===t); b.classList.toggle('hidden',b.dataset.set!==t); }); SET[t].forEach(id=>q('#setBody').appendChild(q(id))); q('#setup').style.display='block';
+const SET={midi:[],key:['#secKey'],out:['#secOut'],in:['#secOut']}; /* WEB 1.26: SETUP main screen is the stacked buttons; MIDI OUT and MIDI IN are their own screens */
+function openSetup(t){ closeSetup(); qa('[data-set]').forEach(b=>{ b.classList.toggle('on',b.dataset.set===t); b.classList.toggle('hidden',b.dataset.set!==t); }); SET[t].forEach(id=>q('#setBody').appendChild(q(id))); q('#setup').style.display='block'; q('#setup').dataset.scr=t; q('#setClose').textContent=(t==='out'||t==='in')?'BACK':'CLOSE';
  }
 q('#bwKey').onclick=()=>{ if(!probing()) openSetup('key'); };
 function closeSetup(){ [...q('#setBody').children].forEach(c=>q('#oldUI').appendChild(c)); q('#padHost').appendChild(q('#pads')); q('#setup').style.display='none'; }
-qa('[data-set]').forEach(b=>b.onclick=()=>openSetup(b.dataset.set)); q('#bSetup').onclick=()=>{ if(!probing()) openSetup('midi'); }; q('#setClose').onclick=()=>{ closeSetup(); refresh(); };
+qa('[data-set]').forEach(b=>b.onclick=()=>openSetup(b.dataset.set)); q('#bSetup').onclick=()=>{ if(!probing()) openSetup('midi'); }; q('#setClose').onclick=()=>{ const sc=q('#setup').dataset.scr; if(sc==='out'||sc==='in'){ openSetup('midi'); return; } closeSetup(); refresh(); };
 
 /* ---------- drop a MIDI file onto the file window ---------- */
 ['dragover','drop'].forEach(t=>addEventListener(t,e=>e.preventDefault()));
@@ -2743,7 +2748,7 @@ let midiCtx=null;
   let tsel={t:'trig',v:'loop'};
   const trLabel=i=>{ const t=trigOf(i), g=mgOf(i); return (t?TRN[t]:'AS IS')+(t==='hold'&&susOf(i)?' · '+susTxt(susOf(i)):'')+(g?' · MG '+g:''); };
   const drawTrigPanel=()=>{ const ea=mode===2?'PADS':'PAD ROWS';
-    panel.innerHTML=`<div class="mtr"><div class="mt">TRIGGER · ${mode===2?'EACH PAD':'PAD ROWS'}</div><button class="mdone" data-done="1">DONE</button></div><div class="ms">LIGHT A TRIGGER OR A MUTE GROUP, THEN TAP ${ea}. PADS IN A MUTE GROUP CUT EACH OTHER OFF</div>
+    panel.innerHTML=`<div class="mtr"><div class="mt">ASSIGN TRIGGER · ${mode===2?'EACH PAD':'PAD ROWS'}</div><button class="mdone" data-done="1">BACK</button></div><div class="ms">LIGHT A TRIGGER OR A MUTE GROUP, THEN TAP ${ea}. PADS IN A MUTE GROUP CUT EACH OTHER OFF</div>
       <div class="mg trg">${Object.keys(TRN).map(k=>`<button data-tt="${k}" style="--mc:#ADCFDE" class="${tsel.t==='trig'&&tsel.v===k?'on':''}">${TRN[k]}</button>`).join('')}</div>
       <div class="mlr"><div class="mt">MUTE GROUP</div>${tsel.t==='trig'&&tsel.v==='hold'?`<input type="range" id="tSus" min="0" max="16" step="1" value="${tsus}" aria-label="Sustain"><span class="susv">${susTxt(tsus)}</span>`:''}</div><div class="mg mgr">${Array.from({length:8},(_,k)=>`<button data-tm="${k+1}" style="--mc:#DC7B78" class="${tsel.t==='mg'&&tsel.v===k+1?'on':''}">${k+1}</button>`).join('')}<button data-tm="0" style="--mc:#DC7B78" class="${tsel.t==='mg'&&tsel.v===0?'on':''}">OFF</button></div>`;
     panel.querySelectorAll('button[data-tt]').forEach(b=>b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); tsel={t:'trig',v:b.dataset.tt}; drawTrigPanel(); }));
@@ -2761,9 +2766,9 @@ let midiCtx=null;
       else idx.forEach(i=>{ const el=q(`#pads .pad[data-i="${i}"]`); zoneT(rectIn([el]),trLabel(i),String(i+1),'it',()=>{ const k='pad:'+i; if(tsel.t==='trig'){ m.it[k]=tsel.v; m.sit[k]=tsel.v==='hold'?tsus:0; } else m.mit[k]=tsel.v; save(); draw(); }); }); }); };
   const drawPanel=()=>{ if(kind==='trig'){ drawTrigPanel(); return; } const ea=mode===2?'KEYS AND PADS':'SECTIONS';
     panel.innerHTML=kind==='midi'
-      ?`<div class="mtr"><div class="mt">ASSIGN MIDI · ${mode===2?'EACH KEY AND PAD':'EACH SECTION'}</div><button class="mdone" data-done="1">DONE</button></div><div class="ms">LIGHT A CHANNEL, THEN TAP ${ea}. A SECTION ON MIDI PLAYS ONLY MIDI, NO SOUND HERE. OFF: BACK TO ITS SOUND</div>
+      ?`<div class="mtr"><div class="mt">ASSIGN MIDI · ${mode===2?'EACH KEY AND PAD':'EACH SECTION'}</div><button class="mdone" data-done="1">BACK</button></div><div class="ms">LIGHT A CHANNEL, THEN TAP ${ea}. A SECTION ON MIDI PLAYS ONLY MIDI, NO SOUND HERE. OFF: BACK TO ITS SOUND</div>
       <div class="mg">${Array.from({length:16},(_,k)=>`<button data-ch="${k+1}" style="--mc:${col(k+1)}" class="${sel===k+1?'on':''}">${k+1}</button>`).join('')}<button data-ch="off" class="off${sel==='off'?' on':''}" style="--mc:#DC7B78">OFF · NO MIDI</button></div>`
-      :`<div class="mtr"><div class="mt">ASSIGN SOUND · ${mode===2?'EACH KEY AND PAD':'EACH SECTION'}</div><button class="mdone" data-done="1">DONE</button></div><div class="ms">LIGHT A SOUND, THEN TAP ${ea}. A SECTION ON MIDI GOES BACK TO PLAYING HERE</div>
+      :`<div class="mtr"><div class="mt">ASSIGN SOUND · ${mode===2?'EACH KEY AND PAD':'EACH SECTION'}</div><button class="mdone" data-done="1">BACK</button></div><div class="ms">LIGHT A SOUND, THEN TAP ${ea}. A SECTION ON MIDI GOES BACK TO PLAYING HERE</div>
       <div class="mg snd">${SOUNDS.map((x,k)=>`<button data-ch="${-k-1}" style="--mc:${col(-1)}" class="${sel===-k-1?'on':''}">${x.n}</button>`).join('')}</div>`;
     panel.querySelectorAll('button[data-ch]').forEach(b=>b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); sel=b.dataset.ch==='off'?'off':+b.dataset.ch; drawPanel(); }));
     const dn=panel.querySelector('[data-done]'); if(dn) dn.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); close(); }); };
@@ -2781,10 +2786,12 @@ let midiCtx=null;
         if(mode===1) its.forEach(([el,k])=>{ if(m.it[k]==null) return; const r=rectIn([el]); if(!r) return; const d=document.createElement('div'); d.className='mk'; d.style.cssText=`left:${r.l+r.w-16}px;top:${r.t+2}px;--mc:${col(m.it[k])}`; d.textContent=m.it[k]>0?m.it[k]:vName(m.it[k]).slice(0,1); layer.appendChild(d); }); }
       else its.forEach(([el,k,t])=>{ const z=zone(rectIn([el]),chOf(g,k),'','it',()=>{ const v=valFor(g,k); if(v==null) delete m.it[k]; else m.it[k]=v; save(); draw(); }); if(z&&el.classList.contains('wk')&&g==='seedKb'){ z.style.justifyContent='flex-end'; z.style.paddingBottom='3px'; z.style.zIndex='0'; } else if(z&&el.classList.contains('bk')) z.style.zIndex='1'; }); }); };
   const open=(md,kd)=>{ kind=kd; mode=md; sel=kd==='midi'?1:-1; if(kd==='trig') tsel={t:'trig',v:'loop'}; document.body.classList.add('midiOn'); panel.classList.add('on'); layer.style.display='block'; try{ panic(); }catch(e){} try{ const sc=q('#setClose'); if(q('#setup')&&getComputedStyle(q('#setup')).display!=='none'&&sc) sc.click(); }catch(e){} drawPanel(); draw(); };
-  const close=()=>{ const kd=kind; mode=0; document.body.classList.remove('midiOn'); panel.classList.remove('on'); layer.style.display='none'; layer.innerHTML=''; say(kd==='midi'?'ASSIGN MIDI':kd==='trig'?'TRIGGER':'ASSIGN SOUND','SAVED'); };
+  const close=()=>{ const kd=kind; mode=0; document.body.classList.remove('midiOn'); panel.classList.remove('on'); layer.style.display='none'; layer.innerHTML=''; say(kd==='midi'?'ASSIGN MIDI':kd==='trig'?'ASSIGN TRIGGER':'ASSIGN SOUND','SAVED'); try{ if(typeof openSetup==='function') openSetup('midi'); }catch(e){} };
   { const row=document.createElement('div'); row.id='asgRow';
-    row.innerHTML='<button class="hbtn" id="bAsgMidi" data-probe="ASSIGN MIDI: tap to give each section a MIDI channel, hold to give each key and pad its own. A section on MIDI plays only MIDI.">ASSIGN MIDI</button><button class="hbtn" id="bAsgSnd" data-probe="ASSIGN SOUND: tap to give each section one of the sounds, hold to give each key and pad its own.">ASSIGN SOUND</button><button class="hbtn" id="bAsgTrg" data-probe="TRIGGER: how pads play (THROUGH, LOOP, HOLD, REVERSE) and MUTE GROUPS. Tap: pad rows. Hold: each pad.">TRIGGER</button>';
+    row.innerHTML='<button class="hbtn" id="bAsgSnd" data-probe="ASSIGN SOUND: tap to give each section one of the sounds, hold to give each key and pad its own.">ASSIGN SOUND</button><button class="hbtn" id="bAsgMidi" data-probe="ASSIGN MIDI: tap to give each section a MIDI channel, hold to give each key and pad its own. A section on MIDI plays only MIDI.">ASSIGN MIDI</button><button class="hbtn" id="bAsgTrg" data-probe="ASSIGN TRIGGER: how pads play (THROUGH, LOOP, HOLD, REVERSE) and MUTE GROUPS. Tap: pad rows. Hold: each pad.">ASSIGN TRIGGER</button><button class="hbtn" id="bMOut" data-probe="MIDI OUT: connect MIDI and pick the output port. Needs Chrome or Edge on a computer.">MIDI OUT</button><button class="hbtn" id="bMIn" data-probe="MIDI IN: pick the input port. Needs Chrome or Edge on a computer.">MIDI IN</button>';
     const sh=q('#setup .sh'); if(sh) sh.after(row);
+    const sub=t=>{ if(probing()) return; if(typeof openSetup==='function') openSetup(t); };
+    row.querySelector('#bMOut').addEventListener('click',()=>sub('out')); row.querySelector('#bMIn').addEventListener('click',()=>sub('in'));
     [['#bAsgMidi','midi'],['#bAsgSnd','sound'],['#bAsgTrg','trig']].forEach(([id,kd])=>{ const b=row.querySelector(id); let ht=null, held=false;
       b.addEventListener('pointerdown',e=>{ if(probing()) return; e.preventDefault(); held=false; ht=setTimeout(()=>{ ht=null; held=true; open(2,kd); say(kd==='midi'?'ASSIGN MIDI':kd==='trig'?'TRIGGER':'ASSIGN SOUND',kd==='trig'?'EACH PAD ON ITS OWN':'EACH KEY AND PAD ON ITS OWN'); },450); });
       b.addEventListener('pointerup',()=>{ if(held){ held=false; return; } if(ht){ clearTimeout(ht); ht=null; open(1,kd); say(kd==='midi'?'ASSIGN MIDI':kd==='trig'?'TRIGGER':'ASSIGN SOUND',kd==='midi'?'LIGHT A CHANNEL, TAP SECTIONS':kd==='trig'?'LIGHT A TRIGGER OR GROUP, TAP PAD ROWS':'LIGHT A SOUND, TAP SECTIONS'); } });
