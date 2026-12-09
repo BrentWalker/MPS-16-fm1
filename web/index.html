@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.27">
+<meta name="mps16-web-build" content="1.28">
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
 <title>MPS-16 ver WEB</title>
@@ -790,7 +790,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.27</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.28</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -2359,7 +2359,7 @@ const _sp4=startPad; startPad=function(i){ const p=pads[i]; if(!S.poly&&p&&p.typ
     if(edge==='a') p.a=clamp(t,0,p.b-st); else p.b=clamp(t,p.a+st,p.src.len); drawTrim(); jogShow(); });
   const up=e=>{ if(!edge||e.pointerId!==pid) return; const p=P(); const ed=edge; edge=null; pid=null; if(!p||(p.a===a0&&p.b===b0)) return;
     editPad=lastPad; noPlay=true; let ok=true; try{ ok=rebuildPad(); }finally{ noPlay=false; } if(ok===false){ p.a=a0; p.b=b0; } editPad=-1;
-    renderPads(); refresh(); say(ed==='a'?'START':'END',fmtPos((P().src.off||0)+(ed==='a'?P().a:P().b))); };
+    renderPads(); refresh(); /* WEB 1.28: no message after trimming */ };
   c.addEventListener('pointerup',up); c.addEventListener('pointercancel',up); })();
 
 /* ===== BUILD MODE faders (library and chord-builder pads): STRUM, HUMANIZE, LENGTH, INVERSION, for the picked pad. LOCK ===== */
@@ -3497,6 +3497,11 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
     return r; };
   const _rpT=releasePad; releasePad=function(i){ const it=pads[i]; if(it&&T&&active[i]&&!latchOn){ const t=T.trigOf(i); if(t==='loop'||t==='reverse'||(t==='through'&&it.type==='chord')){ held[i]=0; return; }
       if(t==='hold'&&T.susOf&&T.susOf(i)>0){ held[i]=0; const st=active[i], ms=T.susOf(i)/16*bpb()*beatMs(); st.timers.push(setTimeout(()=>{ if(active[i]===st&&!held[i]&&!latched[i]) stopPad(i); },ms)); return; } } return _rpT.apply(this,arguments); }; }
+/* WEB 1.28: nothing pops up while you work inside PAD EDIT (the edit screen, its flags, TAB, OCT). Its bottom buttons keep their messages */
+{ let busy=0, until=0; const inPE=t=>!!(t&&t.closest&&t.closest('#lowIn')&&!t.closest('#peBar,#midiPanel,#setup,#probeOut,#probeX'));
+  addEventListener('pointerdown',e=>{ if(inPE(e.target)) busy=1; },true);
+  const done=()=>{ if(busy){ busy=0; until=performance.now()+800; } }; addEventListener('pointerup',done,true); addEventListener('pointercancel',done,true);
+  const _sayPE=say; say=function(){ if(busy||performance.now()<until) return; return _sayPE.apply(this,arguments); }; }
 /* WEB 1.3: a long jog value shrinks just enough to fit its line */
 { const jv=q('#jVal'); const fitJ=()=>{ const L=jv.textContent.length, f=L>14?Math.max(11,Math.floor(17*14/L))+'px':''; if(jv.style.fontSize!==f) jv.style.fontSize=f; }; new MutationObserver(fitJ).observe(jv,{childList:true,characterData:true,subtree:true}); fitJ(); }
 const fitCss=document.createElement('style'); fitCss.id='fitCss'; document.head.appendChild(fitCss);
