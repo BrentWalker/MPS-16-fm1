@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.39">
+<meta name="mps16-web-build" content="1.40">
 <!-- TEST BUILD: WEB 1.37 is locked as the branch web-1.37 (see README). Everything after it starts with the sound designer, WEB 1.38. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -702,6 +702,14 @@ img,svg,canvas{-webkit-user-drag:none;-webkit-touch-callout:none!important}
 #sdFoot #peBar{position:static!important;flex:1;display:flex;gap:10px;height:var(--footH,44px)}
 #sdFoot #peBar button{height:var(--footH,44px)!important;border-radius:10px!important;font-size:14px!important}
 body.sdOn #midiPanel{display:none!important}
+#bpmPad{position:absolute;z-index:60;background:#313043;border-radius:10px;padding:8px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px}
+#bpmPad .bpD{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 auto;padding:2px 0}
+#bpmPad .bpD small{font:700 9px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#ADCFDE}
+#bpmPad .bpD b{font:700 30px 'Space Grotesk',sans-serif;color:#FFFFFF;line-height:1.05}#bpmPad .bpD b.dim{color:#57556F}
+#bpmPad .bpG{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:5px}
+#bpmPad button{border:0;border-radius:7px;background:#424C60;color:#FFFFFF;font:700 17px 'Space Grotesk',sans-serif;cursor:pointer;touch-action:none;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 #57556F;min-height:0}
+#bpmPad button:active{background:#57556F;transform:translateY(1px)}#bpmPad button.ok{background:#ADCFDE;color:#313043;font-size:14px;letter-spacing:.08em}
+#tapBox{cursor:pointer}
 #midiPanel .mdone{border:0;border-radius:8px;background:#ADCFDE;color:#313043;font:700 12px 'Space Grotesk',sans-serif;letter-spacing:.1em;padding:7px 14px;cursor:pointer}
 #asgRow{display:none;flex-direction:column;gap:8px;padding:8px 14px 10px} #setup[data-scr="midi"] #asgRow{display:flex}
 #setup .scrOut,#setup .scrIn,#setup .scrNote{display:none} #setup[data-scr="out"] .scrOut,#setup[data-scr="in"] .scrIn,#setup[data-scr="out"] .scrNote,#setup[data-scr="in"] .scrNote{display:block}
@@ -831,7 +839,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.39</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.40</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -2540,11 +2548,13 @@ document.addEventListener('contextmenu',e=>{ if(!/INPUT|TEXTAREA/.test(e.target.
 
 /* TAP TEMPO (SEED): tap in time; every progression pad follows */
 (()=>{ let taps=[]; const b=q('#bTap'), out=q('#tapBpm'); const show=()=>{ out.textContent=src==='lib'?PROG_BPM():Math.round(S.bpm); }; show();
-  b.addEventListener('pointerdown',e=>{ if(probing()) return; e.preventDefault(); audio(); b.classList.add('on'); setTimeout(()=>b.classList.remove('on'),90);
-    const t=performance.now(); if(taps.length&&t-taps[taps.length-1]>2000) taps=[]; taps.push(t); taps=taps.slice(-5);
+  const doTap=t=>{ audio(); b.classList.add('on'); setTimeout(()=>b.classList.remove('on'),90);
+    if(taps.length&&t-taps[taps.length-1]>2000) taps=[]; taps.push(t); taps=taps.slice(-5);
     if(taps.length<2){ say('TAP TEMPO','KEEP TAPPING'); return; }
     const iv=[]; for(let k=1;k<taps.length;k++) iv.push(taps[k]-taps[k-1]); const bpm=clamp(Math.round(60000/avg(iv)),50,300);
-    if(src==='lib'){ S.progBpm=bpm; pads.forEach(p=>{ if(p&&isBuild(p)&&p.type==='phrase'&&!p.hold){ p.fx=p.fx||{}; p.fx.bpm=bpm; } }); } else { S.bpm=bpm; } save(); show(); renderStrip(); say('TEMPO',bpm+' BPM'); });
+    if(src==='lib'){ S.progBpm=bpm; pads.forEach(p=>{ if(p&&isBuild(p)&&p.type==='phrase'&&!p.hold){ p.fx=p.fx||{}; p.fx.bpm=bpm; } }); } else { S.bpm=bpm; } save(); show(); renderStrip(); say('TEMPO',bpm+' BPM'); };
+  b.addEventListener('pointerdown',e=>{ if(probing()) return; e.preventDefault(); doTap(performance.now()); });
+  window.__tapAt=doTap; /* WEB 1.40: the whole tempo box taps, not only TAP */
   const _rf3=refresh; refresh=function(){ _rf3(); show(); }; })();
 q('#bSetup').textContent='SETUP'; q('#bAnalyze').textContent='HELP'; q('#bStop').innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>'; q('#bStop').setAttribute('aria-label','Stop all sound');
 
@@ -2565,10 +2575,32 @@ const _rf4=refresh; refresh=function(){ _rf4(); try{ renderTrkGrid(); }catch(e){
   [['#bpmDn',-1],['#bpmUp',1]].forEach(([id,d])=>{ const b=q(id); let t1=null,t2=null; const stop=()=>{ clearTimeout(t1); clearInterval(t2); t1=t2=null; };
     b.addEventListener('pointerdown',e=>{ if(probing()) return; e.preventDefault(); setBpm(cur()+d); t1=setTimeout(()=>{ t2=setInterval(()=>setBpm(cur()+d),90); },420); });
     b.addEventListener('pointerup',stop); b.addEventListener('pointerleave',stop); b.addEventListener('pointercancel',stop); });
-  let ht=null; out.addEventListener('pointerdown',e=>{ if(probing()) return; e.preventDefault(); ht=setTimeout(()=>{ const inp=document.createElement('input'); inp.type='number'; inp.inputMode='numeric'; inp.min=50; inp.max=300; inp.value=cur(); out.style.display='none'; out.after(inp); inp.focus(); inp.select();
-      let fin=false; const done=ok=>{ if(fin) return; fin=true; if(ok&&inp.value) setBpm(+inp.value); out.style.display=''; say('TEMPO',cur()+' BPM'); if(inp.isConnected) inp.remove(); };
-      inp.addEventListener('keydown',k=>{ if(k.key==='Enter') done(true); if(k.key==='Escape') done(false); }); inp.addEventListener('blur',()=>done(true)); },450); });
-  const cl=()=>clearTimeout(ht); out.addEventListener('pointerup',cl); out.addEventListener('pointerleave',cl); out.addEventListener('pointercancel',cl); })();
+  /* WEB 1.40: hold the number for a digits-only keypad drawn in the tempo box (50 to 300). OK sets it, a tap outside the box cancels.
+     A quick tap on the number, or anywhere else in the box except − and + (and SAMPLE's track squares), is a tap tempo beat */
+  const box=q('#tapBox'); let pad=null, ht=null, downT=0, onNum=false;
+  const closePad=ok=>{ if(!pad) return; const v=pad.dataset.v; pad.remove(); pad=null; document.removeEventListener('pointerdown',outside,true);
+    if(ok&&v){ setBpm(+v); say('TEMPO',cur()+' BPM'); } };
+  const outside=e=>{ if(pad&&!pad.contains(e.target)&&!box.contains(e.target)) closePad(false); };
+  const BK='<svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M7 1h13v12H7L1 7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 4.5l5 5M15 4.5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  const openPad=()=>{ if(pad) return; pad=document.createElement('div'); pad.id='bpmPad'; pad.dataset.v='';
+    pad.innerHTML='<div class="bpD"><small>TYPE A TEMPO</small><b>'+cur()+'</b></div><div class="bpG">'+['1','2','3','4','5','6','7','8','9','bk','0','ok'].map(k=>`<button data-k="${k}" class="${k==='ok'?'ok':''}"${k==='bk'?' aria-label="Delete"':''}>${k==='bk'?BK:k==='ok'?'OK':k}</button>`).join('')+'</div>';
+    /* it covers the whole tempo panel: the tempo box, plus SAMPLE's track squares under it */
+    const st=q('#stage'), sr=st.getBoundingClientRect(), k=(sr.width/st.offsetWidth)||1, g=q('#trkGrid'); let a=box.getBoundingClientRect(), L=a.left,T=a.top,Rr=a.right,B=a.bottom;
+    if(g&&g.offsetParent){ const c=g.getBoundingClientRect(); if(c.width){ L=Math.min(L,c.left); Rr=Math.max(Rr,c.right); B=Math.max(B,c.bottom); } }
+    Object.assign(pad.style,{left:((L-sr.left)/k)+'px',top:((T-sr.top)/k)+'px',width:((Rr-L)/k)+'px',height:((B-T)/k)+'px'}); st.appendChild(pad);
+    const D=pad.querySelector('.bpD b'), H=pad.querySelector('.bpD small');
+    const showV=()=>{ const v=pad.dataset.v; D.textContent=v||cur(); D.classList.toggle('dim',!v); const n=+v; H.textContent=!v?'TYPE A TEMPO':(n<50||n>300)?'50 TO 300':'BPM'; };
+    pad.querySelectorAll('button').forEach(bt=>bt.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); const k=bt.dataset.k; let v=pad.dataset.v;
+      if(k==='ok'){ closePad(true); return; } if(k==='bk') v=v.slice(0,-1); else if(v.length<3) v=(v==='0'?'':v)+k; pad.dataset.v=v; showV(); }));
+    pad.addEventListener('pointerdown',e=>e.stopPropagation()); showV();
+    if(pad.animate) pad.animate([{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:160,easing:'ease-out'});
+    setTimeout(()=>document.addEventListener('pointerdown',outside,true),0); };
+  const skip=t=>!t||!t.closest||t.closest('#bpmDn,#bpmUp,#bTap,#trkGrid,#bpmPad,input,select');
+  box.addEventListener('pointerdown',e=>{ if(probing()||skip(e.target)||pad) return; e.preventDefault(); onNum=!!e.target.closest('#tapBpm'); downT=performance.now();
+    if(!onNum){ if(window.__tapAt) window.__tapAt(downT); return; }
+    ht=setTimeout(()=>{ ht=null; openPad(); },450); });
+  box.addEventListener('pointerup',()=>{ if(onNum&&ht){ clearTimeout(ht); ht=null; if(window.__tapAt) window.__tapAt(downT); } onNum=false; });
+  box.addEventListener('pointercancel',()=>{ clearTimeout(ht); ht=null; onNum=false; }); })();
 /* tempo box: large in SEED, compact in SAMPLE, morphs between them */
 (()=>{ const box=q('#tapBox'); if(!box) return;
   const parts=()=>[box.querySelector('small'),q('#tapBpm'),q('#bpmDn'),q('#bTap'),q('#bpmUp')].filter(Boolean);
