@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.29">
+<meta name="mps16-web-build" content="1.30">
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
 <title>MPS-16 ver WEB</title>
@@ -661,6 +661,7 @@ img,svg,canvas{-webkit-user-drag:none;-webkit-touch-callout:none!important}
 #midiPanel .mtr{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #midiPanel .mg.trg{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr} #midiPanel .mg.mgr{grid-template-columns:repeat(9,1fr);grid-template-rows:1fr} 
 #midiPanel .mlr{display:flex;align-items:center;gap:10px;min-height:22px} #midiPanel .mlr .mt{flex:0 0 auto} #midiPanel #tSus{flex:1;min-width:0;accent-color:#ADCFDE;height:22px;touch-action:none} #midiPanel .susv{flex:0 0 auto;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.06em;color:#ADCFDE;min-width:62px;text-align:right}
+#bStop.shAlt{font:700 13px 'Space Grotesk',sans-serif;letter-spacing:.06em;white-space:nowrap;overflow:hidden} #pOct button.shAlt,#jPM button.shAlt{font-size:12px!important;letter-spacing:.04em;white-space:nowrap;overflow:hidden}
 #midiPanel .mdone{border:0;border-radius:8px;background:#ADCFDE;color:#313043;font:700 12px 'Space Grotesk',sans-serif;letter-spacing:.1em;padding:7px 14px;cursor:pointer}
 #asgRow{display:none;flex-direction:column;gap:8px;padding:8px 14px 10px} #setup[data-scr="midi"] #asgRow{display:flex}
 #setup .scrOut,#setup .scrIn,#setup .scrNote{display:none} #setup[data-scr="out"] .scrOut,#setup[data-scr="in"] .scrIn,#setup[data-scr="out"] .scrNote,#setup[data-scr="in"] .scrNote{display:block}
@@ -790,7 +791,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.29</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.30</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -2763,7 +2764,7 @@ let midiCtx=null;
   const valFor=(g,k)=>{ const m=M(); m.sg=m.sg||{}; m.sit=m.sit||{}; if(sel!=='off'){ if(sel<0){ if(k) m.sit[k]=sel; else m.sg[g]=sel; } else { const cur=k?(m.it[k]!=null?m.it[k]:null):(m.g[g]||DEF[g]||-1); if(cur!=null&&cur<0){ if(k) m.sit[k]=cur; else m.sg[g]=cur; } } return sel; }
     return k?(m.sit[k]!=null?m.sit[k]:null):(m.sg[g]||DEF[g]||-1); };
   const rectIn=els=>{ const sr=stage.getBoundingClientRect(), k=sr.width/stage.offsetWidth||1; let L=1e9,T=1e9,R=-1e9,B=-1e9; els.forEach(e=>{ if(!e) return; const r=e.getBoundingClientRect(); if(!r.width) return; L=Math.min(L,r.left); T=Math.min(T,r.top); R=Math.max(R,r.right); B=Math.max(B,r.bottom); }); if(L>R) return null; return {l:(L-sr.left)/k,t:(T-sr.top)/k,w:(R-L)/k,h:(B-T)/k}; };
-  const zone=(r,ch,label,cls,onTap)=>{ if(!r) return null; const z=document.createElement('div'); z.className='mz'+(cls?' '+cls:''); z.style.cssText=`left:${r.l-3}px;top:${r.t-3}px;width:${r.w+6}px;height:${r.h+6}px;--mc:${col(ch)}`; z.innerHTML=(cls==='it'?(ch>0?String(ch):vName(ch).slice(0,4)):vName(ch))+(label?`<small>${label}</small>`:'');
+  const zone=(r,ch,label,cls,onTap)=>{ if(!r) return null; const z=document.createElement('div'); z.className='mz'+(cls?' '+cls:''); z.style.cssText=`left:${r.l-3}px;top:${r.t-3}px;width:${r.w+6}px;height:${r.h+6}px;--mc:${col(ch)}`; z.innerHTML=(cls==='it'?(ch>0?String(ch):(window.mpsAbbr?window.mpsAbbr(vName(ch),4):vName(ch).slice(0,4))):vName(ch))+(label?`<small>${label}</small>`:'');
     z.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); onTap(); z.classList.add('flash'); setTimeout(()=>z.classList.remove('flash'),180); }); layer.appendChild(z); return z; };
   const groupEls={ seedKb:()=>qa('#chHead .pno button'), seedCh:()=>{ const st=q('#bwBody .strip.short'); return st?[st]:[]; }, padKb:()=>qa('#kb [data-pc]'), prog:()=>[8,9,10,11,12,13,14,15].map(i=>q(`#pads .pad[data-i="${i}"]`)), chord:()=>[0,1,2,3,4,5,6,7].map(i=>q(`#pads .pad[data-i="${i}"]`)) };
   const itemsOf=g=>g==='seedKb'?qa('#chHead .pno button').map(b=>[b,'seedKb:'+NN.indexOf(b.textContent),b.textContent]):g==='padKb'?(()=>{ const ws=qa('#kb .wk'); return qa('#kb [data-pc]').map(d=>{ const up=d.classList.contains('wk')&&ws.indexOf(d)===ws.length-1&&ws.length>7; return [d,'padKb:'+d.dataset.pc+(up?'u':''),d.textContent]; }); })():g==='prog'||g==='chord'?groupEls[g]().filter(Boolean).map(d=>[d,'pad:'+d.dataset.i,String(+d.dataset.i+1)]):[];
@@ -3502,6 +3503,33 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
   addEventListener('pointerdown',e=>{ if(inPE(e.target)) busy=1; },true);
   const done=()=>{ if(busy){ busy=0; until=performance.now()+800; } }; addEventListener('pointerup',done,true); addEventListener('pointercancel',done,true);
   const _sayPE=say; say=function(){ if(busy||performance.now()<until) return; return _sayPE.apply(this,arguments); }; }
+/* WEB 1.30: SHORTENING RULE, everywhere text would be cut: drop vowels left to right (a vowel that starts a word stays, Y is not a vowel), then letters off the end. No dots.
+   Typed names are kept as typed; only what is shown is shortened. Text that shrinks to fit shrinks first */
+{ const isV=c=>/[AEIOUaeiou]/.test(c), isL=c=>/[A-Za-z]/.test(c);
+  const steps=full=>{ const ch=[...full], out=[full], rm=new Set(); ch.forEach((c,i)=>{ if(isV(c)&&i>0&&isL(ch[i-1])){ rm.add(i); out.push(ch.filter((_,k)=>!rm.has(k)).join('')); } });
+    let t=out[out.length-1]; while(t.length>1){ t=t.slice(0,-1).replace(/[\s·.,:\-]+$/,''); if(t) out.push(t); } return out; };
+  window.mpsAbbr=(t,n)=>{ t=String(t); if(t.length<=n) return t; return steps(t).find(x=>x.length<=n)||t.slice(0,n); };
+  const SEL='#bwFile,#jMode,#jVal,#kb .tk span,#padTitle,#pInfo,#pName,#padArea .pad .l,#savesList .nm,#trkLane .tr2 span,.blk .nm,.dialU .dLed b,.dialU .dLed small,.padName,#asgRow .hbtn,#peBar button,#pOct button,#jPM button,.bankB,#midiLayer .mz';
+  const mem=new WeakMap(); let busy=false, q2=0;
+  const over=el=>el.scrollWidth>el.clientWidth+1||(el.clientHeight>0&&el.scrollHeight>el.clientHeight+1&&getComputedStyle(el).overflowY!=='visible');
+  const fit=(el,force)=>{ if(el.children.length||!el.offsetParent) return; const t=el.textContent; let m=mem.get(el);
+    if(!m||(t!==m.shown&&t!==m.full)) m={full:t,shown:t}; else if(!force&&t===m.shown) return;
+    if(el.textContent!==m.full) el.textContent=m.full; if(!over(el)){ m.shown=m.full; mem.set(el,m); return; }
+    const st=steps(m.full); let shown=st[st.length-1]; for(const x of st.slice(1)){ el.textContent=x; if(!over(el)){ shown=x; break; } } el.textContent=shown; m.shown=shown; mem.set(el,m); };
+  const run=force=>{ q2=0; busy=true; try{ document.querySelectorAll(SEL).forEach(el=>{ try{ fit(el,force); }catch(_){} }); } finally{ setTimeout(()=>{ busy=false; },0); } };
+  const later=force=>{ if(q2) return; q2=requestAnimationFrame(()=>run(force)); };
+  new MutationObserver(()=>{ if(!busy) later(false); }).observe(document.body,{childList:true,subtree:true,characterData:true});
+  addEventListener('resize',()=>setTimeout(()=>run(true),200)); setTimeout(()=>run(true),400); setTimeout(()=>run(true),1600); window.mpsFitText=()=>run(true); }
+/* WEB 1.30: holding SHIFT shows each button's second job: STOP → CLEAR PADS, PAD EDIT OCT reads ALL PADS (its − / + move every pad), SAMPLE's − / + under the jog → NUDGE − / NUDGE + */
+{ const sb=q('#bShift'); const stp=q('#bStop'), oc=q('#pOct'), jpm=q('#jPM'); const keep=new WeakMap();
+  const set=(el,html)=>{ if(!el) return; if(!keep.has(el)) keep.set(el,el.innerHTML); el.innerHTML=html; el.classList.add('shAlt'); };
+  const back=el=>{ if(el&&keep.has(el)){ el.innerHTML=keep.get(el); keep.delete(el); el.classList.remove('shAlt'); } };
+  const apply=()=>{ const on=sb&&sb.classList.contains('on');
+    if(on){ set(stp,'CLEAR PADS'); if(oc){ const lb=oc.querySelector('b'); if(lb) set(lb,'ALL PADS'); }
+      if(jpm&&src==='file') jpm.querySelectorAll('button').forEach((b,k)=>set(b,k===0?'NUDGE −':'NUDGE +')); }
+    else { back(stp); if(oc){ oc.querySelectorAll('button').forEach(back); back(oc.querySelector('b')); } if(jpm) jpm.querySelectorAll('button').forEach(back); }
+    if(window.mpsFitText) setTimeout(window.mpsFitText,0); };
+  if(sb) new MutationObserver(apply).observe(sb,{attributes:true,attributeFilter:['class']}); }
 /* WEB 1.3: a long jog value shrinks just enough to fit its line */
 { const jv=q('#jVal'); const fitJ=()=>{ const L=jv.textContent.length, f=L>14?Math.max(11,Math.floor(17*14/L))+'px':''; if(jv.style.fontSize!==f) jv.style.fontSize=f; }; new MutationObserver(fitJ).observe(jv,{childList:true,characterData:true,subtree:true}); fitJ(); }
 const fitCss=document.createElement('style'); fitCss.id='fitCss'; document.head.appendChild(fitCss);
