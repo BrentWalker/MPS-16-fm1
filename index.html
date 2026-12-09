@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.4">
+<meta name="mps16-web-build" content="1.5">
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
 <title>MPS-16 ver WEB</title>
@@ -809,7 +809,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.4</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.5</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -3389,7 +3389,7 @@ const sap=document.createElement('div'); sap.style.cssText='position:fixed;top:0
 function layoutFor(H){ const m=20, bot=H-20, r=Math.round; /* WEB 1.1: outer margin, inner margin and every gap are 10 */
   const W=200, JH=326, rx=1346-W, R=rx-10, dz=m+JH+10, slot=(bot-dz+10)/3, dh=r(slot-10), ks=Math.max(56,Math.min(90,dh-76)); /* WEB 1.2: right column 200 wide, nothing scaled so text keeps its size */
   const oldTop=r(clamp(300-(1024-H)*0.45,210,300)), topH=r(clamp(250-(1024-H)*0.35,200,250)), gain=Math.max(0,oldTop-topH), kbH=86+gain, y0=m+topH+10, avail=bot-y0;
-  const pnH=r(clamp((topH-100)*0.4,40,60)), stH=topH-pnH-124;
+  const pnH=r(clamp((topH-92)*0.5,40,74)), stH=topH-92-pnH; /* WEB 1.5: SEED fills the space the tabs left, shared between the piano and the chord strip */
   const fh=r(clamp((avail-64)*0.4,160,228)), eh=avail-64-fh, pw=R-450, ph=bot-y0-kbH-16;
   fitCss.textContent=`
 .unit{left:10px!important;top:10px!important;width:1346px!important;height:${H-20}px!important}
@@ -3425,11 +3425,13 @@ body.seed #modeCol #bLoad{opacity:.35;pointer-events:none}
 .strip{height:${topH-80}px!important}
 .blk canvas{height:${Math.max(40,topH-204)}px!important}
 #bwBody .strip.short{height:${Math.max(96,topH-150)}px!important}
-body.seed #bwBody{top:34px!important;height:${topH-44}px!important;display:flex!important;flex-direction:column;gap:8px}
+body.seed #bwBody{top:8px!important;height:${topH-18}px!important;display:flex!important;flex-direction:column;gap:8px}
 body.seed #chHead{height:${pnH+2}px!important;margin:0!important}
 body.seed #chKeys{height:26px!important;margin:0!important;flex:0 0 26px}
 body.seed #bwBody .strip.short{height:${stH}px!important;margin:0!important}
 #chHead .pno{height:${pnH}px!important}
+body.seed .bwHead{left:auto!important;top:${8+pnH+2+8}px!important;z-index:5}
+body.seed #chKeys{padding-right:90px!important;box-sizing:border-box}
 #chHead .pno button.wk{height:${pnH}px!important}
 #chHead .pno button.bk{height:${r(pnH*0.6)}px!important}
 .bezel:has(#lowIn){left:20px!important;top:${y0}px!important;height:${eh}px!important}
