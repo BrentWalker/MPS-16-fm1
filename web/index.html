@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.36">
+<meta name="mps16-web-build" content="1.37">
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
 <title>MPS-16 ver WEB</title>
@@ -791,7 +791,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.36</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.37</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -2965,28 +2965,32 @@ const _drL=drawTrim; drawTrim=function(){ const r=_drL.apply(this,arguments); he
   const K=()=>(q('#stage').getBoundingClientRect().width/q('#stage').offsetWidth)||1;
   const scroller=()=>{ const c=q('#bwBody .lib.blk')||q('#bwBody .strip > .blk'); let e=c&&c.parentElement; while(e&&e!==document.body){ if(getComputedStyle(e).overflowX==='auto'||getComputedStyle(e).overflowX==='scroll') return e; e=e.parentElement; } return null; };
   const on=()=>src==='lib'||(src==='file'&&notes.length>0);
+  /* WEB 1.37: the window box is never narrower than a fifth of the bar, in SEED and SAMPLE alike. It works like a scroll bar:
+     box at the far left = start of the strip, far right = the end */
+  const geo=()=>{ const W=nav.clientWidth, sw=Math.max(sc.scrollWidth,1), cw=sc.clientWidth, max=Math.max(0,sw-cw), tv=Math.min(W,cw*W/sw), vw=Math.max(tv,Math.min(W,W/5)), room=Math.max(0,W-vw);
+    return {W,max,vw,room,vx:max>0?sc.scrollLeft/max*room:0}; };
   function draw(){ raf=0; foot.classList.toggle('nav',on()); if(!on()) return; const s2=scroller(); if(s2!==sc){ if(sc) sc.removeEventListener('scroll',later2); sc=s2; if(sc) sc.addEventListener('scroll',later2,{passive:true}); }
     const W=nav.clientWidth, H=26, dpr=devicePixelRatio||1; if(!W) return; cv.width=W*dpr; cv.height=H*dpr; const g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
     g.fillStyle='#313043'; g.fillRect(0,0,W,H); if(!sc) return; const k=K(), r0=sc.getBoundingClientRect(), sw=Math.max(sc.scrollWidth,1), f=W/sw;
     qa('.blk',sc).forEach(b=>{ const r=b.getBoundingClientRect(), x=((r.left-r0.left)/k+sc.scrollLeft)*f, w=Math.max(1,r.width/k*f-1);
       g.fillStyle=b.classList.contains('lit')||b.classList.contains('sel')?'#DC7B78':b.classList.contains('used')?'#7EB3D2':'#57556F'; g.fillRect(x,3,w,H-6); });
-    const vx=sc.scrollLeft*f, vw=Math.min(W,sc.clientWidth*f); g.fillStyle='rgba(173,207,222,.18)'; g.fillRect(vx,0,vw,H); g.strokeStyle='#ADCFDE'; g.lineWidth=1.5; g.strokeRect(vx+.75,.75,Math.max(2,vw-1.5),H-1.5); g.fillStyle='#ADCFDE'; const hw=Math.min(10,Math.max(4,vw/4)); g.fillRect(vx,0,hw,H); g.fillRect(Math.max(vx,vx+vw-hw),0,hw,H); g.fillStyle='#313043'; [vx+hw/2,Math.max(vx,vx+vw-hw)+hw/2].forEach(cx=>{ g.fillRect(cx-2,7,1.5,H-14); g.fillRect(cx+0.5,7,1.5,H-14); }); }
+    const G=geo(), vx=G.vx, vw=G.vw; g.fillStyle='rgba(173,207,222,.18)'; g.fillRect(vx,0,vw,H); g.strokeStyle='#ADCFDE'; g.lineWidth=1.5; g.strokeRect(vx+.75,.75,Math.max(2,vw-1.5),H-1.5); g.fillStyle='#ADCFDE'; const hw=Math.min(10,Math.max(4,vw/4)); g.fillRect(vx,0,hw,H); g.fillRect(Math.max(vx,vx+vw-hw),0,hw,H); g.fillStyle='#313043'; [vx+hw/2,Math.max(vx,vx+vw-hw)+hw/2].forEach(cx=>{ g.fillRect(cx-2,7,1.5,H-14); g.fillRect(cx+0.5,7,1.5,H-14); }); }
   function later2(){ if(!raf) raf=requestAnimationFrame(draw); }
   window.spwNavDraw=later2;
   const pts=new Map(); let grab=null, pin=null, edge=null;
   const xOf=e=>(e.clientX-nav.getBoundingClientRect().left)/K();
-  const moveTo=x=>{ if(!sc) return; const W=nav.clientWidth, sw=sc.scrollWidth; sc.scrollLeft=(x-grab)/W*sw; later2(); };
+  const moveTo=x=>{ if(!sc) return; const G=geo(); sc.scrollLeft=G.room>0?clamp(x-grab,0,G.room)/G.room*G.max:0; later2(); };
   nav.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); try{ nav.setPointerCapture(e.pointerId); }catch(_){} sc=scroller(); if(!sc) return; pts.set(e.pointerId,xOf(e));
-    if(pts.size===1){ const W=nav.clientWidth, f=W/sc.scrollWidth, vx=sc.scrollLeft*f, vw=sc.clientWidth*f, x=xOf(e); pin=null; edge=null;
-      const eg=Math.max(18,Math.min(30,vw/3)), inner=Math.min(12,Math.max(4,vw/4)), atL=vx<=1, atR=vx+vw>=W-1; /* WEB 1.21: zoom only on the handles; a handle against the end of the strip grabs instead */ if(!atL&&x>=vx-eg&&x<=vx+inner) edge={side:'L',R:vx+vw}; else if(!atR&&x<=vx+vw+eg&&x>=vx+vw-inner) edge={side:'R',L:vx}; else if(atL&&!atR&&x>=vx+vw-inner&&x<=vx+vw+eg) edge={side:'R',L:vx}; else if(atR&&!atL&&x>=vx-eg&&x<=vx+inner) edge={side:'L',R:vx+vw}; else if(atL&&atR){ if(x<=vx+inner+eg/2) edge={side:'L',R:vx+vw}; else if(x>=vx+vw-inner-eg/2) edge={side:'R',L:vx}; } if(edge) return;
+    if(pts.size===1){ const G=geo(), W=G.W, vx=G.vx, vw=G.vw, x=xOf(e); pin=null; edge=null;
+      const eg=Math.max(18,Math.min(30,vw/3)), inner=Math.min(12,Math.max(4,vw/4)), atL=vx<=1, atR=vx+vw>=W-1; /* WEB 1.21: zoom only on the handles; a handle against the end of the strip grabs instead */ if(!atL&&x>=vx-eg&&x<=vx+inner) edge={side:'L',R:vx+vw}; else if(!atR&&x<=vx+vw+eg&&x>=vx+vw-inner) edge={side:'R',L:vx}; else if(atL&&!atR&&x>=vx+vw-inner&&x<=vx+vw+eg) edge={side:'R',L:vx}; else if(atR&&!atL&&x>=vx-eg&&x<=vx+inner) edge={side:'L',R:vx+vw}; else if(atL&&atR){ if(x<=vx+inner+eg/2) edge={side:'L',R:vx+vw}; else if(x>=vx+vw-inner-eg/2) edge={side:'R',L:vx}; } if(edge){ edge.z0=S[window.__spwZKey()]||1; edge.w0=vw; return; }
       grab=(x>=vx&&x<=vx+vw)?x-vx:vw/2; moveTo(x); }
     else if(pts.size===2){ const a=[...pts.values()]; pin={d0:Math.abs(a[0]-a[1])||1,z0:S[window.__spwZKey()]||1,c:(sc.scrollLeft+sc.clientWidth/2)/sc.scrollWidth}; } });
   nav.addEventListener('pointermove',e=>{ if(!pts.has(e.pointerId)) return; pts.set(e.pointerId,xOf(e));
     if(pin&&pts.size>=2){ const a=[...pts.values()], lim=src==='file'?[1,8]:[0.6,2], z=clamp(pin.z0*Math.abs(a[0]-a[1])/pin.d0,lim[0],lim[1]); S[window.__spwZKey()]=z; try{ window.__spwSize(); }catch(_){} sc.scrollLeft=pin.c*sc.scrollWidth-sc.clientWidth/2; later2(); }
     else if(edge&&pts.size===1){ const W=nav.clientWidth, x=clamp(xOf(e),0,W), lim=src==='file'?[1,8]:[0.6,2]; let Lx,Rx; if(edge.side==='L'){ Rx=edge.R; Lx=Math.min(x,Rx-6); } else { Lx=edge.L; Rx=Math.max(x,Lx+6); }
-      const z=clamp(W/Math.max(6,Rx-Lx),lim[0],lim[1]); S[window.__spwZKey()]=z; try{ window.__spwSize(); }catch(_){} const f=W/sc.scrollWidth, vw=sc.clientWidth*f; sc.scrollLeft=(edge.side==='L'?(Rx-vw):Lx)/f; later2(); }
+      const z=clamp(edge.z0*edge.w0/Math.max(6,Rx-Lx),lim[0],lim[1]); S[window.__spwZKey()]=z; try{ window.__spwSize(); }catch(_){} const G=geo(), bx=edge.side==='L'?(Rx-G.vw):Lx; sc.scrollLeft=G.room>0?clamp(bx,0,G.room)/G.room*G.max:0; later2(); }
     else if(!pin&&pts.size===1) moveTo(xOf(e)); });
-  const up=e=>{ pts.delete(e.pointerId); if(!pts.size&&edge){ edge=null; save(); } if(pin&&pts.size<2){ pin=null; save(); if(pts.size===1){ const x=[...pts.values()][0], W=nav.clientWidth, f=W/sc.scrollWidth; grab=x-sc.scrollLeft*f; } } };
+  const up=e=>{ pts.delete(e.pointerId); if(!pts.size&&edge){ edge=null; save(); } if(pin&&pts.size<2){ pin=null; save(); if(pts.size===1){ const x=[...pts.values()][0]; grab=x-geo().vx; } } };
   nav.addEventListener('pointerup',up); nav.addEventListener('pointercancel',up);
   const _rBn=renderBig; renderBig=function(){ const r=_rBn.apply(this,arguments); later2(); setTimeout(later2,60); return r; };
   addEventListener('resize',()=>setTimeout(later2,200));
@@ -3520,14 +3524,14 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
   const later=force=>{ if(q2) return; q2=requestAnimationFrame(()=>run(force)); };
   new MutationObserver(()=>{ if(!busy) later(false); }).observe(document.body,{childList:true,subtree:true,characterData:true});
   addEventListener('resize',()=>setTimeout(()=>run(true),200)); setTimeout(()=>run(true),400); setTimeout(()=>run(true),1600); window.mpsFitText=()=>run(true); }
-/* WEB 1.30: holding SHIFT shows each button's second job: STOP → CLEAR PADS, PAD EDIT OCT reads ALL PADS (its − / + move every pad), SAMPLE's − / + under the jog → NUDGE − / NUDGE + */
+/* WEB 1.30: holding SHIFT shows each button's second job: STOP → CLEAR / PADS, PAD EDIT's OCT → ALL PADS (its − / + move every pad), SAMPLE's − / + under the jog → NUDGE / − and NUDGE / + */
 { const sb=q('#bShift'); const stp=q('#bStop'), oc=q('#pOct'), jpm=q('#jPM'); const keep=new WeakMap();
   const set=(el,html)=>{ if(!el) return; if(!keep.has(el)) keep.set(el,el.innerHTML); el.innerHTML=html; el.classList.add('shAlt'); };
   const back=el=>{ if(el&&keep.has(el)){ el.innerHTML=keep.get(el); keep.delete(el); el.classList.remove('shAlt'); } };
   const apply=()=>{ const on=sb&&sb.classList.contains('on');
     if(on){ set(stp,'<span class="two">CLEAR<br>PADS</span>'); if(oc){ const lb=oc.querySelector('b'); if(lb) set(lb,'ALL PADS'); }
       if(jpm&&src==='file') jpm.querySelectorAll('button').forEach((b,k)=>set(b,'<span class="two">NUDGE<br>'+(k===0?'−':'+')+'</span>')); }
-    else { back(stp); if(oc){ oc.querySelectorAll('button').forEach(back); back(oc.querySelector('b')); } if(jpm) jpm.querySelectorAll('button').forEach(back); }
+    else { back(stp); if(oc) back(oc.querySelector('b')); if(jpm) jpm.querySelectorAll('button').forEach(back); }
     if(window.mpsFitText) setTimeout(window.mpsFitText,0); };
   if(sb) new MutationObserver(apply).observe(sb,{attributes:true,attributeFilter:['class']}); }
 /* WEB 1.33 / 1.36: the player window animates when SEED and SAMPLE swap. Taps are never blocked.
