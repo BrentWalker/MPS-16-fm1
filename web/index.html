@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.14">
+<meta name="mps16-web-build" content="1.15">
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
 <title>MPS-16 ver WEB</title>
@@ -783,7 +783,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.14</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.15</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -1688,7 +1688,7 @@ q('#sfDemo').options[0].text='DEMO SONG';
 function fitStage(){ const k=Math.min(innerWidth/1366, Math.max(innerHeight,500)/1024); q('#stage').style.transform=`scale(${k})`; const w=q('#stageWrap'); w.style.width=1366*k+'px'; w.style.height=1024*k+'px'; }
 addEventListener('resize',()=>{ fitStage(); refresh(); }); fitStage();
 
-let msgT=0; function say(a,b){ const m=q('#msg'); m.innerHTML=a+(b?'<br><span style="color:#7C5D48">'+b+'</span>':''); m.style.display='flex'; clearTimeout(msgT); msgT=setTimeout(()=>m.style.display='none',900); }
+let msgT=0; function say(a,b){ const m=q('#msg'); m.innerHTML=a+(b?'<br><span style="color:#7C5D48">'+b+'</span>':''); m.style.display='flex'; clearTimeout(msgT); msgT=setTimeout(()=>m.style.display='none',1500); }
 const selName=sel=>q(sel).options[q(sel).selectedIndex].text;
 const setSel=(sel,v)=>{ q(sel).value=v; q(sel).dispatchEvent(new Event('change')); };
 
