@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.6">
+<meta name="mps16-web-build" content="1.7">
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
 <title>MPS-16 ver WEB</title>
@@ -809,7 +809,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.6</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.7</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -1001,8 +1001,8 @@ const nn=p=>NN[((p%12)+12)%12]+(Math.floor(p/12)-1);
 /* ---------- state ---------- */
 const S={view:'wave',tags:true,root:0,scale:'off',steps:0,bpm:90,trans:0,oct:0,inv:0,strum:0,strumDir:'up',arp:'off',arpRate:0.25,arpOct:1,gate:0.8,humTime:0,humVel:0,vel:100,fileVel:true,bass:false,phraseMode:'oneshot',synth:true,ch:1,base:36};
 let pads=new Array(16).fill(null), active=new Array(16).fill(null), selected=null, song=null;
-try{const saved=JSON.parse(localStorage.getItem('mps16-web')||'null'); if(saved){Object.assign(S,saved.S||{}); if(saved.pads) pads=saved.pads;}}catch(e){}
-function save(){try{localStorage.setItem('mps16-web',JSON.stringify({S,pads}))}catch(e){}}
+try{const saved=JSON.parse(localStorage.getItem('mps16-web')||'null'); if(saved){Object.assign(S,saved.S||{}); if(saved.pads) pads=saved.pads; window.__mpsSv=saved;}}catch(e){}
+function save(){try{ const B=window.mpsBanks, V=window.__mpsSv; localStorage.setItem('mps16-web',JSON.stringify(B?{S,pads,banks:B.snap(),bank:B.cur()}:(V&&V.banks?{S,pads,banks:V.banks,bank:V.bank}:{S,pads}))); }catch(e){}}
 
 /* ---------- synth ---------- */
 let ctx=null,master=null; const voices=new Map(); let vid=0;
@@ -3082,7 +3082,7 @@ function smpReshape(what,val){ snap(); let n=0;
   /* saves: pads or the whole session, kept in the app; download as .mid or a session file */
   const KEY='mps16-saves', list=()=>{ try{ return JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){ return []; } };
   const put=a=>{ localStorage.setItem(KEY,JSON.stringify(a)); };
-  function sessData(){ return {S:JSON.parse(JSON.stringify(S)),pads:JSON.parse(JSON.stringify(pads)),song:song?JSON.parse(JSON.stringify(song)):null,src}; }
+  function sessData(){ const B=window.mpsBanks; return {S:JSON.parse(JSON.stringify(S)),pads:JSON.parse(JSON.stringify(pads)),song:song?JSON.parse(JSON.stringify(song)):null,src,banks:B?JSON.parse(JSON.stringify(B.snap())):null,bank:B?B.cur():0}; }
   function saveSet(kind,name){ try{ const a=list(); a.unshift({id:Date.now(),name,kind,at:Date.now(),data:kind==='pads'?{pads:JSON.parse(JSON.stringify(pads)),bpm:TEMPO()}:sessData()}); put(a); say('SAVED',name); return true; }
     catch(e){ say('COULD NOT SAVE','THE APP STORAGE IS FULL · DELETE AN OLD SAVE'); return false; } }
   window.mpsSave=saveSet;
@@ -3112,7 +3112,7 @@ function smpReshape(what,val){ snap(); let n=0;
   function download(it){ if(it.kind==='pads'){ const pp=it.data.pads; dl(midiOf(pp,it.data.bpm||S.bpm,pp.map((p,k)=>p?('PAD '+(k+1)+(p.title?' '+p.title:'')):'')),fname(it.name)+'.mid','audio/midi'); if(!DLNS) say('DOWNLOADED',it.name); return; }
     else dl(JSON.stringify({mps16:1,name:it.name,kind:'session',data:it.data}),fname(it.name)+'.mps16.json','application/json'); if(!DLNS) say('DOWNLOADED',it.name); }
   function openSet(it){ if(it.kind==='pads'){ snap(); const pp=it.data.pads; for(let k=0;k<16;k++) pads[k]=pp[k]||null; save(); renderPads(); refresh(); panelClose(); say('PADS OPENED',it.name); return; }
-    const d=it.data; try{ localStorage.setItem('mps16-web',JSON.stringify({S:d.S,pads:d.pads})); sessionStorage.setItem('mps16-restore',JSON.stringify({song:d.song,src:d.src,name:it.name})); }catch(e){ say('COULD NOT OPEN','STORAGE IS FULL'); return; } location.reload(); }
+    const d=it.data; try{ localStorage.setItem('mps16-web',JSON.stringify(d.banks?{S:d.S,pads:d.pads,banks:d.banks,bank:d.bank||0}:{S:d.S,pads:d.pads})); sessionStorage.setItem('mps16-restore',JSON.stringify({song:d.song,src:d.src,name:it.name})); }catch(e){ say('COULD NOT OPEN','STORAGE IS FULL'); return; } location.reload(); }
   /* the LOAD panel */
   const panel=document.createElement('div'); panel.id='savesPanel'; panel.innerHTML='<div id="savesBox"><div>LOAD</div><div class="row"><button class="air" data-l="midi">OPEN A MIDI FILE</button><button data-l="sess">OPEN A SESSION FILE</button><button data-l="close">CLOSE</button></div><div class="row"><button data-l="savepads">SAVE PADS NOW</button><button data-l="savesess">SAVE SESSION NOW</button></div><div id="savesList"></div></div>'; document.body.appendChild(panel);
   let sure=null;
@@ -3382,6 +3382,31 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
 /* ===== FIT ANY LANDSCAPE SCREEN: the layout stretches to the screen's shape (iPad 12.9 to iPad mini), no empty edges ===== */
 /* WEB 1.2: SEED, SAMPLE and LOAD move out of the player window into their own column */
 { const mc=document.createElement('div'); mc.className='abs'; mc.id='modeCol'; q('#stage').appendChild(mc); [q('[data-src="lib"]'),q('[data-src="file"]'),q('#bLoad')].forEach(b=>{ if(b) mc.appendChild(b); }); }
+/* WEB 1.7: BANKS. Four sets of 16 pads (64 in all). Only the bank you are on can be changed.
+   Pads left playing or latched in another bank keep going until you let go or unlatch them (LATCH off stops them). */
+{ const NB=4, L='ABCD'; let cur=0; const banks=[null,null,null,null], orph=[];
+  try{ const sv=window.__mpsSv; if(sv&&Array.isArray(sv.banks)&&sv.banks.length===NB){ for(let b=0;b<NB;b++) banks[b]=sv.banks[b]; cur=Math.max(0,Math.min(NB-1,sv.bank|0)); } }catch(e){}
+  banks[cur]=pads;
+  const fresh=()=>new Array(16).fill(null);
+  const snap=()=>banks.map((b,k)=>{ const a=k===cur?pads:b; return a?a.slice(0,16):fresh(); });
+  window.mpsBanks={snap,cur:()=>cur};
+  const killSt=st=>{ try{ st.timers.forEach(clearTimeout); if(st.arp) clearInterval(st.arp); st.handles.forEach(h=>{ try{ noteOff(h); }catch(e){} }); }catch(e){} };
+  const col=document.createElement('div'); col.className='abs'; col.id='bankCol'; q('#stage').appendChild(col);
+  col.innerHTML=[0,1,2,3].map(b=>`<button class="bankB" data-b="${b}" data-probe="BANK ${L[b]}: its own 16 pads. Tap to switch. Seeding, FILL PADS, drops and edits only change the bank you are on.">BANK<b>${L[b]}</b></button>`).join('');
+  const show=()=>{ qa('#bankCol .bankB').forEach(x=>x.classList.toggle('on',+x.dataset.b===cur)); };
+  function go(n){ if(n===cur) { show(); return; } banks[cur]=pads;
+    for(let i=0;i<16;i++){ const st=active[i]; if(st&&st._bank==null) st._bank=cur; }
+    cur=n; if(!banks[n]) banks[n]=fresh(); pads=banks[n];
+    if(lastPad==null||!pads[lastPad]){ const f=pads.findIndex(Boolean); lastPad=f<0?null:f; }
+    show(); renderPads(); refresh(); save(); say('BANK '+L[n],pads.some(Boolean)?'':'EMPTY · FILL IT HERE'); }
+  col.addEventListener('pointerdown',e=>{ const b=e.target.closest('.bankB'); if(!b||probing()) return; e.preventDefault(); go(+b.dataset.b); });
+  /* a pad still sounding from another bank: playing this slot here sets it free to finish (or ring until LATCH goes off) */
+  const _spB=startPad; startPad=function(i){ const st=active[i]; if(st&&st._bank!=null&&st._bank!==cur){ orph.push(st); active[i]=null; latched[i]=0; held[i]=0; }
+    const r=_spB.apply(this,arguments); if(active[i]) active[i]._bank=cur; return r; };
+  const _rpB=renderPads; renderPads=function(){ const r=_rpB.apply(this,arguments); qa('#pads .pad').forEach(d=>{ const st=active[+d.dataset.i]; if(st&&st._bank!=null&&st._bank!==cur) d.classList.remove('on'); }); return r; };
+  const _slB=setLatch; setLatch=function(v){ const r=_slB.apply(this,arguments); if(!v){ orph.splice(0).forEach(killSt); } return r; };
+  const _pnB=panic; panic=function(){ orph.splice(0).forEach(killSt); return _pnB.apply(this,arguments); };
+  show(); }
 /* TEMP: build number above MIDI in PAD EDIT, read from the mps16-web-build meta tag */
 { const pb=q('#peBar'); if(pb){ const t=document.createElement('div'); t.id='verTag'; t.textContent='WEB '+((document.querySelector('meta[name="mps16-web-build"]')||{}).content||''); t.style.cssText="position:absolute;left:16px;bottom:54px;z-index:4;font:700 10px 'JetBrains Mono',monospace;letter-spacing:.14em;color:#ADCFDE;pointer-events:none"; pb.parentElement.appendChild(t); } }
 /* WEB 1.3: a long jog value shrinks just enough to fit its line */
@@ -3393,6 +3418,7 @@ function layoutFor(H){ const m=20, bot=H-20, r=Math.round; /* WEB 1.1: outer mar
   const oldTop=r(clamp(300-(1024-H)*0.45,210,300)), topH=r(clamp(250-(1024-H)*0.35,200,250)), gain=Math.max(0,oldTop-topH), kbH=86+gain, y0=m+topH+10, avail=bot-y0;
   const pnH=r(clamp((topH-92)*0.5,40,74)), stH=topH-92-pnH; /* WEB 1.5: SEED fills the space the tabs left, shared between the piano and the chord strip */
   const fh=r(clamp((avail-64)*0.4,160,228)), eh=avail-64-fh, pw=R-450, ph=bot-y0-kbH-16;
+  const krw=Math.round(Math.min(78,Math.max(58,kbH*0.62))), kw=(pw-krw-12)/8, bkL=r(450+3), bkW=r(kw-6), pL=bkL+bkW+10, pW=R-pL; /* WEB 1.7: BANK A to D under the first white key */
   fitCss.textContent=`
 .unit{left:10px!important;top:10px!important;width:1346px!important;height:${H-20}px!important}
 #trkLane{left:20px!important;top:${m}px!important}
@@ -3420,6 +3446,11 @@ function layoutFor(H){ const m=20, bot=H-20, r=Math.round; /* WEB 1.1: outer mar
 #modeCol [data-src="file"].on+#bLoad{background:#7EB3D2;color:#313043}
 body.seed #modeCol #bLoad{opacity:.35;pointer-events:none}
 #modeCol .tab:active,#modeCol #bLoad:active{transform:translateY(2px);box-shadow:0 2px 0 #313043}
+#bankCol{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:10px}
+#bankCol .bankB{border:0;border-radius:8px;background:linear-gradient(180deg,#57556F,#424C60);box-shadow:0 5px 0 #313043;color:#FFFFFF;font:700 10px 'JetBrains Mono',monospace;letter-spacing:.14em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;touch-action:none;padding:0}
+#bankCol .bankB b{font:700 26px 'Space Grotesk',sans-serif;letter-spacing:0}
+#bankCol .bankB.on{background:#ADCFDE;color:#313043}
+#bankCol .bankB:active{transform:translateY(2px);box-shadow:0 3px 0 #313043}
 #dl0{top:${r(dz)}px!important}#dl1{top:${r(dz+slot)}px!important}#dl2{top:${r(dz+2*slot)}px!important}
 #trkLane{height:${topH}px!important}
 .bezel:has(#bigGlass){left:300px!important;top:${m}px!important;width:${R-300}px!important;height:${topH}px!important}
@@ -3456,8 +3487,9 @@ div.abs:has(>#bRec){left:104px!important;width:166px!important;gap:8px!important
 #kb .wk{top:${r(kbH*0.52)}px!important;height:${r(kbH*0.46)}px!important}
 #kb b{font-size:${r(clamp(kbH/6.5,12,17))}px!important}
 #kbLegend{left:450px!important;top:${y0+kbH+1}px!important;width:${pw}px!important}
-#padArea{left:450px!important;top:${y0+kbH+16}px!important;width:${pw}px!important;height:${ph}px!important}
-#padArea .pads,#bcPads{width:${pw}px!important;height:${ph}px!important}`; }
+#padArea{left:${pL}px!important;top:${y0+kbH+16}px!important;width:${pW}px!important;height:${ph}px!important}
+#bankCol{left:${bkL}px;top:${y0+kbH+16}px;width:${bkW}px;height:${ph}px}
+#padArea .pads,#bcPads{width:${pW}px!important;height:${ph}px!important}`; }
 fitStage=function(){ const sat=sap.offsetHeight||0, de=document.documentElement, vv=window.visualViewport;
   const vw=Math.max(innerWidth||0,de.clientWidth||0)||1366, vhRaw=Math.max(innerHeight||0,de.clientHeight||0,vv?vv.height:0)||1024, vh=Math.max(300,vhRaw-sat);
   let k=vw/1366, H=vh/k; if(H>1024) H=1024; if(H<760){ H=760; k=vh/760; }
