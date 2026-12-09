@@ -6,7 +6,7 @@ Live: https://brentwalker.github.io/MPS-16-fm1/web/
 
 ## How it ships
 
-1. Edit `index.html` here on the `web` branch and bump `WEB_BUILD` in it.
+1. Edit `index.html` here on the `web` branch and bump the build number in it (the `mps16-web-build` meta tag and the `webBuild` label in the MIDI setup panel).
 2. Commit here, so every build has history.
 3. Copy the files into `web/` on the `gh-pages` branch and push. GitHub Pages deploys it.
 

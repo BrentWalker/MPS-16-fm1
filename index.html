@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
+<meta name="mps16-web-build" content="1.0">
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
 <title>MPS-16 ver WEB</title>
@@ -417,7 +418,7 @@ div.abs:has(>#bRec){left:144px!important;top:944px!important;width:200px!importa
 #jPM button{flex:1;border:0;background:linear-gradient(180deg,#57556F,#424C60);box-shadow:0 4px 0 #313043;color:#FFFFFF;font:700 26px 'Space Grotesk',sans-serif;cursor:pointer;touch-action:manipulation}
 #jPM button:first-child{border-radius:14px 6px 6px 14px}#jPM button:last-child{border-radius:6px 14px 14px 6px}
 #jPM button:active{transform:translateY(2px);box-shadow:0 2px 0 #313043}
-#jFill{position:absolute;left:30px;right:30px;top:400px;height:34px;border:0;border-radius:12px;background:linear-gradient(180deg,#7C5D48,#5f4636);box-shadow:0 4px 0 #313043;color:#FFFFFF;font:700 13px 'Space Grotesk',sans-serif;letter-spacing:.16em;cursor:pointer;touch-action:none;display:none}
+#jFill{position:absolute;left:30px;right:30px;top:400px;height:34px;border:0;border-radius:12px;background:linear-gradient(180deg,#7C5D48,#7C5D48);box-shadow:0 4px 0 #313043;color:#FFFFFF;font:700 13px 'Space Grotesk',sans-serif;letter-spacing:.16em;cursor:pointer;touch-action:none;display:none}
 body:not(.seed) #jFill{display:block}
 #jFill:active,#jFill.on{transform:translateY(2px);box-shadow:0 2px 0 #313043}
 #jFill.on{background:linear-gradient(180deg,#DC7B78,#7C5D48)}
@@ -808,7 +809,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.0</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
