@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.45">
+<meta name="mps16-web-build" content="1.46">
 <!-- TEST BUILD: WEB 1.37 is locked as the branch web-1.37 (see README). Everything after it starts with the sound designer, WEB 1.38. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -716,6 +716,7 @@ body.sdOn #midiPanel{display:none!important}
 #vwSw button{border:0;border-radius:5px;background:transparent;color:#ADCFDE;width:34px;height:20px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:none;opacity:.6}
 #vwSw button.on{background:#ADCFDE;color:#313043;opacity:1}
 body.seed #vwSw{display:none!important}
+#peBar #bAnalyze.on{background:#ADCFDE!important;color:#313043!important;border-color:#ADCFDE!important}
 #midiPanel .mdone{border:0;border-radius:8px;background:#ADCFDE;color:#313043;font:700 12px 'Space Grotesk',sans-serif;letter-spacing:.1em;padding:7px 14px;cursor:pointer}
 #asgRow{display:none;flex-direction:column;gap:8px;padding:8px 14px 10px} #setup[data-scr="midi"] #asgRow{display:flex}
 #setup .scrOut,#setup .scrIn,#setup .scrNote{display:none} #setup[data-scr="out"] .scrOut,#setup[data-scr="in"] .scrIn,#setup[data-scr="out"] .scrNote,#setup[data-scr="in"] .scrNote{display:block}
@@ -846,7 +847,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.45</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.46</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -1722,7 +1723,7 @@ $('#pUnlock').onclick=()=>{ if(editPad!=null&&pads[editPad]){ pads[editPad].lock
 /* ANALYZE (PROBE in the code): every control says what it is and does, and nothing plays */
 let probe=false;
 $('#probeBtn').onclick=()=>{ probe=!probe; document.body.classList.toggle('probe',probe); $('#probeBtn').classList.toggle('on',probe);
-  $('#probeOut').style.display=probe?'block':'none'; $('#probeOut').innerHTML=probe?'<b>ANALYZE</b>: tap any control or pad to see what it is and what it does. Nothing plays or changes. Tap ANALYZE again to leave.':''; };
+  $('#probeOut').style.display=probe?'block':'none'; $('#probeOut').innerHTML=probe?'<b>ANALYZE</b>: tap any control or pad to see what it is and what it does. Nothing plays or changes. Tap the X to leave.':''; };
 const probeText=el=>{ const p=el.closest('[data-probe]'); if(p) return p.dataset.probe;
   const pad=el.closest('.pad'); if(pad){ const i=+pad.dataset.i, it=pads[i]; const nm=it?(it.title?bridgedTitle(it.title):(it.type==='chord'?keyName(it.pitches):'')):''; return 'A PAD '+(i+1)+(nm?': '+nm:'')+'. '+(!it?'Empty.':it.lock?'Locked: yours, kept when the song refills the pads.':S.mode==='surface'?'A slice of the song, played as PLAY (K4) says.':'Its chord or phrase. A chord or slice dropped on it replaces it and locks it.'); }
   const lab=el.closest('label,.ctl,.ctl2,.row'); const t=(el.textContent||el.value||'').trim()||(lab&&lab.textContent.trim().slice(0,80))||'';
@@ -2579,7 +2580,7 @@ document.addEventListener('contextmenu',e=>{ if(!/INPUT|TEXTAREA/.test(e.target.
   b.addEventListener('pointerdown',e=>{ if(probing()) return; e.preventDefault(); doTap(performance.now()); });
   window.__tapAt=doTap; /* WEB 1.40: the whole tempo box taps, not only TAP */
   const _rf3=refresh; refresh=function(){ _rf3(); show(); }; })();
-q('#bSetup').textContent='SETUP'; q('#bAnalyze').textContent='HELP'; q('#bStop').innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>'; q('#bStop').setAttribute('aria-label','Stop all sound');
+q('#bSetup').textContent='SETUP'; q('#bAnalyze').textContent='INFO'; q('#bStop').innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>'; q('#bStop').setAttribute('aria-label','Stop all sound');
 
 function renderTrkGrid(){ const box=q('#trkGrid'); if(!box) return; const tr=(song&&song.tracks)||[]; const key=(song&&song.name||'')+'|'+tr.map(t=>t.on?1:0).join('')+'|'+lane.solo; if(box._k===key&&box.children.length) return; box._k=key; box.innerHTML='';
   for(let i=0;i<16;i++){ const t=tr[i], b=document.createElement('button'); b.textContent=i+1; b.style.setProperty('--tc',TC[i%TC.length]);
@@ -3636,9 +3637,9 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
   const set=(el,html)=>{ if(!el) return; if(!keep.has(el)) keep.set(el,el.innerHTML); el.innerHTML=html; el.classList.add('shAlt'); };
   const back=el=>{ if(el&&keep.has(el)){ el.innerHTML=keep.get(el); keep.delete(el); el.classList.remove('shAlt'); } };
   const apply=()=>{ const on=sb&&sb.classList.contains('on');
-    if(on){ set(stp,'<span class="two">CLEAR<br>PADS</span>'); if(oc){ const lb=oc.querySelector('b'); if(lb) set(lb,'ALL PADS'); }
+    if(on){ set(stp,'<span class="two">CLEAR<br>PADS</span>'); if(!document.body.classList.contains('probe')) set(q('#bAnalyze'),'ANALYZE'); if(oc){ const lb=oc.querySelector('b'); if(lb) set(lb,'ALL PADS'); }
       if(jpm&&src==='file') jpm.querySelectorAll('button').forEach((b,k)=>set(b,'<span class="two">NUDGE<br>'+(k===0?'−':'+')+'</span>')); }
-    else { back(stp); if(oc) back(oc.querySelector('b')); if(jpm) jpm.querySelectorAll('button').forEach(back); }
+    else { back(stp); back(q('#bAnalyze')); if(window.__infoUpd) setTimeout(window.__infoUpd,0); if(oc) back(oc.querySelector('b')); if(jpm) jpm.querySelectorAll('button').forEach(back); }
     if(window.mpsFitText) setTimeout(window.mpsFitText,0); };
   if(sb) new MutationObserver(apply).observe(sb,{attributes:true,attributeFilter:['class']}); }
 /* WEB 1.33 / 1.36: the player window animates when SEED and SAMPLE swap. Taps are never blocked.
@@ -3851,6 +3852,15 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
       L.clear(); if(!same&&all.length>1){ all.forEach(i=>L.add(i)); lastPad=all[0]; lastB=n; } else lastB=null;
       try{ useShift(); }catch(_){} renderPads(); refresh(); const BN='ABCD'[n];
       say(L.size?'BANK '+BN+' LINKED':'BANK '+BN,L.size?L.size+' PADS · THE FADERS CHANGE THEM ALL':(all.length>1?'UNLINKED':'NOTHING TO LINK')); },0); },true); }
+/* WEB 1.46: INFO (was HELP) turns every pop-up message on or off (off to start; the choice is saved). Holding SHIFT shows ANALYZE on it:
+   SHIFT + tap turns ANALYZE on, a tap turns it off. ANALYZE's own text still shows when INFO is off */
+{ const ib=q('#bAnalyze'); const upd=()=>{ if(!ib) return; const pr=document.body.classList.contains('probe'); if(!ib.classList.contains('shAlt')) ib.textContent=pr?'ANALYZE':'INFO'; ib.classList.toggle('on',pr||!!S.info); };
+  if(ib) ib.onclick=()=>{ const pr=document.body.classList.contains('probe');
+    if(pr||shiftOn){ q('#probeBtn').click(); if(!pr) try{ useShift(); }catch(_){} }
+    else { S.info=!S.info; save(); if(S.info) say('INFO','ON · POP-UPS SHOW'); else { const m=q('#msg'); if(m) m.style.display='none'; } }
+    setTimeout(upd,0); };
+  const _sayI=say; say=function(){ if(!S.info){ const m=q('#msg'); if(m) m.style.display='none'; return; } return _sayI.apply(this,arguments); };
+  new MutationObserver(upd).observe(document.body,{attributes:true,attributeFilter:['class']}); upd(); window.__infoUpd=upd; }
 /* WEB 1.3: a long jog value shrinks just enough to fit its line */
 { const jv=q('#jVal'); const fitJ=()=>{ const L=jv.textContent.length, f=L>14?Math.max(11,Math.floor(17*14/L))+'px':''; if(jv.style.fontSize!==f) jv.style.fontSize=f; }; new MutationObserver(fitJ).observe(jv,{childList:true,characterData:true,subtree:true}); fitJ(); }
 const fitCss=document.createElement('style'); fitCss.id='fitCss'; document.head.appendChild(fitCss);
