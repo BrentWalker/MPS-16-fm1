@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.21">
+<meta name="mps16-web-build" content="1.22">
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
 <title>MPS-16 ver WEB</title>
@@ -226,6 +226,7 @@ body{background:#313043}
 #ghost{border-color:#DC7B78;background:rgba(220,123,120,.25);color:#FFFFFF}
 #padArea .pad.drop{outline-color:#DC7B78}
 #bigGlass.dropping::after{border-color:#DC7B78;background:rgba(220,123,120,.14);color:#FFFFFF}
+#bigGlass.dropping.padDrop::after{content:'DROP THE PAD HERE'}
 #bEdit.on{background:#DC7B78;color:#313043;border-color:#DC7B78}
 
 
@@ -361,7 +362,7 @@ div.abs:has(>#knK1),#bHome,div.abs:has(>[data-exp="next"]),#expWho,#kbSide,#fxPa
 .fxs{gap:14px!important;margin-top:10px!important}
 .fx1 b{font-size:11px!important;white-space:nowrap}
 .fx1.off{opacity:.35}
-div.abs:has(>#bRec){top:944px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+div.abs:has(>#bUndo){top:944px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
 .red{height:44px!important}
 #bShift{top:944px;height:44px;border-radius:8px;background:#313043;color:#FFFFFF;border:1px solid rgba(255,255,255,.18);font:700 13px 'Space Grotesk',sans-serif;letter-spacing:.06em;cursor:pointer}
 #bShift.on{background:#ADCFDE;color:#313043}
@@ -628,7 +629,6 @@ body.seed #jRing .pushIco,body.seed .dK .pushIco{display:block}
 #peBar{position:absolute;left:14px;right:14px;bottom:12px;display:flex;gap:8px;z-index:4}
 #peBar button{flex:1;height:38px!important;width:auto!important;border-radius:8px!important;font:700 12px 'Space Grotesk',sans-serif!important;letter-spacing:.08em!important;padding:0!important;display:flex!important;align-items:center;justify-content:center;gap:6px;box-shadow:0 3px 0 #313043}
 #peBar button:active{transform:translateY(2px);box-shadow:0 1px 0 #313043}
-#peBar #bMidiX{background:#313043;color:#ADCFDE;border:1px solid rgba(173,207,222,.4)}
 #lowIn div.pnRow:has(>#pName){display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between;gap:12px;min-height:34px}
 #lowIn .pnRow>span:not(#pOct):not(#pName){display:none!important}
 #lowIn #pageHelp{display:none!important}
@@ -658,6 +658,10 @@ img,svg,canvas{-webkit-user-drag:none;-webkit-touch-callout:none!important}
 #midiPanel{position:absolute;left:0;right:0;top:0;bottom:58px;z-index:30;background:#424C60;border-radius:8px;padding:12px 14px 6px;box-sizing:border-box;display:none;flex-direction:column;gap:8px}
 #midiPanel.on{display:flex}
 #midiPanel .mt{font:700 11px 'JetBrains Mono',monospace;letter-spacing:.08em;color:#ADCFDE}
+#midiPanel .mtr{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#midiPanel .mdone{border:0;border-radius:8px;background:#ADCFDE;color:#313043;font:700 12px 'Space Grotesk',sans-serif;letter-spacing:.1em;padding:7px 14px;cursor:pointer}
+#asgRow{display:flex;gap:8px;padding:6px 14px 2px}
+#asgRow .hbtn{flex:1;height:40px;font:700 13px 'Space Grotesk',sans-serif;letter-spacing:.1em;border-radius:10px;background:linear-gradient(160deg,#424C60,#313043);color:#FFFFFF;border:1px solid rgba(173,207,222,.35)}
 #midiPanel .ms{font:700 10px 'JetBrains Mono',monospace;letter-spacing:.06em;color:rgba(255,255,255,.6)}
 #midiPanel .mg{flex:1;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(2,1fr);gap:5px;min-height:0}
 #midiPanel .mg.snd{grid-template-columns:repeat(5,1fr)}
@@ -666,7 +670,6 @@ img,svg,canvas{-webkit-user-drag:none;-webkit-touch-callout:none!important}
 #midiPanel .mg button{border-radius:7px;border:2px solid var(--mc);background:#313043;color:#FFFFFF;font:700 15px 'JetBrains Mono',monospace;padding:0;cursor:pointer;touch-action:none;min-height:0}
 #midiPanel .mg button.on{background:var(--mc);color:#313043}
 #midiPanel .mg button.off{grid-column:1/-1;font-size:12px;letter-spacing:.1em}
-#bMidiX.on{background:#ADCFDE!important;color:#313043!important;border-color:#ADCFDE!important}
 #jPush{display:none!important}
 #jRing .pushIco{display:block!important}
 #lowIn .smpOnly{display:none!important}
@@ -745,7 +748,8 @@ body.seed #bPlayF{display:none!important}
   </div>
   <div class="abs" style="left:712px;top:458px;width:510px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
     <button class="red home" id="bHome" data-probe="HOME: back to the song on the pads, from anywhere.">HOME</button>
-    <button class="red" id="bRec" data-probe="REC: tap it, then tap a pad or the player to record into. Play pads, keys or MIDI. Tap REC again to stop.">REC</button>
+    <button class="red" id="bSave" data-probe="SAVE: save your pads or the whole session. Opens the same panel as LOAD.">SAVE</button>
+    <button class="red" id="bRec" data-probe="REC: records into the selected pad. Tap REC, then START (or REC again). Play pads, keys or MIDI. Tap REC again to stop.">REC</button>
     <button class="red" id="bUndo" data-probe="UNDO: takes back the last change to the pads.">UNDO</button>
   </div>
   <div class="abs" id="kb" style="left:712px;top:512px;width:420px;height:84px" data-probe="THE KEYBOARD: one octave. A blue dot marks your key's notes, a red dot home. NEXT, OUTSIDE and BRIDGE change its job. With a multi-track file, TRACKS turns the song's parts on and off here."></div>
@@ -783,7 +787,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.21</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.22</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -961,7 +965,7 @@ body.seed #bPlayF{display:none!important}
     <select id="midiIn"></select>
     <select id="midiBase"></select>
   </div>
-  <div class="status" id="midiStatus">Connect MIDI, then pick the port. What plays where is set with the MIDI button: each section plays one of 10 sounds here, or goes out on a MIDI channel with no sound here. MIDI in lets the FM-1 keys trigger pads.</div>
+  <div class="status" id="midiStatus">Connect MIDI, then pick the port. What plays where is set with ASSIGN MIDI and ASSIGN SOUND above: each section plays one of 10 sounds here, or goes out on a MIDI channel with no sound here. MIDI in lets the FM-1 keys trigger pads.</div>
 </section>
 
 </div>
@@ -1909,11 +1913,11 @@ q('#pClear').addEventListener('pointerdown',()=>snap(),true);
     if(!drag) return; const del=nearEdge(e);
     g.textContent=del?((typeof linked!=='undefined'&&linked.has(from)&&linked.size>1)?'DELETE '+linked.size+' LINKED PADS':'DELETE PAD '+(from+1)):(shiftNow()?'COPY PAD '+(from+1):'PAD '+(from+1)); g.style.background=del?'#DC7B78':''; g.style.color=del?'#313043':'';
     g.style.left=(e.clientX-30)+'px'; g.style.top=(e.clientY-20)+'px'; qa('#pads .pad').forEach(x=>x.classList.remove('drop'));
-    if(!del){ const t=document.elementFromPoint(e.clientX,e.clientY), p=t&&t.closest('#pads .pad'); if(p&&+p.dataset.i!==from) p.classList.add('drop'); } },true);
-  const clear=()=>{ const g=q('#ghost'); g.style.display='none'; g.style.background=''; g.style.color=''; qa('#pads .pad').forEach(x=>x.classList.remove('drop')); };
+    const gl=q('#bigGlass'); if(!del){ const t=document.elementFromPoint(e.clientX,e.clientY), p=t&&t.closest('#pads .pad'); if(p&&+p.dataset.i!==from) p.classList.add('drop'); const onG=!!(t&&t.closest('#bigGlass')); if(gl){ gl.classList.toggle('dropping',onG); gl.classList.toggle('padDrop',onG); } if(onG) g.textContent='PAD '+(from+1)+' INTO THE PLAYER'; } else if(gl) gl.classList.remove('dropping','padDrop'); },true);
+  const clear=()=>{ const g=q('#ghost'); g.style.display='none'; g.style.background=''; g.style.color=''; qa('#pads .pad').forEach(x=>x.classList.remove('drop')); const gl=q('#bigGlass'); if(gl) gl.classList.remove('dropping','padDrop'); };
   const end=e=>{ if(from==null) return; const f=from; from=null; if(!drag) return; drag=false; clear();
     if(nearEdge(e)){ snap(); const grp=(typeof linked!=='undefined'&&linked.has(f)&&linked.size>1)?[...linked]:[f]; grp.forEach(k=>{ try{ stopPad(k); }catch(_){} pads[k]=null; if(lastPad===k) lastPad=null; }); if(grp.length>1) linked.clear(); save(); setTimeout(()=>{ renderPads(); refresh(); },0); say('DELETED',(grp.length>1?grp.length+' LINKED PADS':'PAD '+(f+1))+' · UNDO BRINGS IT BACK'); return; }
-    const t=document.elementFromPoint(e.clientX,e.clientY), p=t&&t.closest('#pads .pad'); if(!p) return; const to=+p.dataset.i; if(to===f) return;
+    const t=document.elementFromPoint(e.clientX,e.clientY); if(t&&t.closest('#bigGlass')){ if(window.mpsPadToPlayer) window.mpsPadToPlayer(f); return; } const p=t&&t.closest('#pads .pad'); if(!p) return; const to=+p.dataset.i; if(to===f) return;
     snap();
     if(shiftNow()&&pads[to]&&pads[to].hold){ say('PAD '+(to+1)+' IS LOCKED','HOLD LOCK AND TAP IT TO UNLOCK'); return; }
     if(shiftNow()){ pads[to]=JSON.parse(JSON.stringify(pads[f])); pads[to].lock=true; if(typeof useShift==='function') useShift(); lastPad=to; save(); setTimeout(()=>{ renderPads(); refresh(); },0); say('COPIED','PAD '+(f+1)+' TO PAD '+(to+1)); return; }
@@ -2628,9 +2632,8 @@ const _rlHd=releasePad; releasePad=function(i){ const st=active[i]; if(st&&st.hd
 (()=>{ const host=q('#lowIn'); if(!host) return; const hdr=q('#pName').parentElement, oct=q('#pOct'), info=q('#pInfo');
   hdr.classList.add('pnRow'); hdr.style.alignItems='center'; if(oct) hdr.appendChild(oct); if(info) hdr.after(info);
   const bar=document.createElement('div'); bar.id='peBar';
-  const mx=document.createElement('button'); mx.id='bMidiX'; mx.className='hbtn'; mx.textContent='MIDI'; mx.dataset.probe='MIDI ASSIGN: tap to give each section a MIDI channel, hold to give each key and pad its own. Tap MIDI again to finish.';
   { const b0=q('#bSetup'); const row=b0&&b0.closest('div.abs'); if(row&&!row.contains(host)) row.id='oldSetRow'; }
-  bar.appendChild(mx); ['#bSetup','#bAnalyze','#bStop'].forEach(id=>{ const b=q(id); if(b) bar.appendChild(b); }); host.appendChild(bar);
+  ['#bSetup','#bAnalyze','#bRec','#bStop'].forEach(id=>{ const b=q(id); if(b) bar.appendChild(b); }); host.appendChild(bar);
 })();
 
 /* no magnifier, no text selection: hold-and-drag surfaces take the touch themselves (buttons, inputs and selects keep their taps) */
@@ -2722,13 +2725,21 @@ let midiCtx=null;
   q('#bwBody').addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#chHead .pno button'); if(!b) return; const pc=NN.indexOf(b.textContent); midiCtx={g:'seedKb',k:'seedKb:'+pc}; setTimeout(()=>{ if(midiCtx&&midiCtx.g==='seedKb') midiCtx=null; },0); },true);
 
   /* the assign screen */
-  let mode=0, sel=-1; const stage=q('#stage'), host=q('#lowIn'), btn=q('#bMidiX');
+  let mode=0, sel=-1; const stage=q('#stage'), host=q('#lowIn');
   const layer=document.createElement('div'); layer.id='midiLayer'; layer.style.display='none'; stage.appendChild(layer);
   const panel=document.createElement('div'); panel.id='midiPanel'; host.appendChild(panel);
-  const drawPanel=()=>{ panel.innerHTML=`<div class="mt">MIDI ASSIGN · ${mode===2?'EACH KEY AND PAD':'EACH SECTION'}</div><div class="ms">LIGHT A SOUND OR A MIDI CHANNEL, THEN TAP ${mode===2?'KEYS AND PADS':'SECTIONS'}. TAP MIDI TO FINISH${mode===1?' · HOLD MIDI: ONE AT A TIME':''}</div>
-    <div class="ml">SOUND · PLAYS HERE, NO MIDI</div><div class="mg snd">${SOUNDS.map((x,k)=>`<button data-ch="${-k-1}" style="--mc:${col(-1)}" class="${sel===-k-1?'on':''}">${x.n}</button>`).join('')}</div>
-    <div class="ml">MIDI · OUT ON THE CHANNEL, NO SOUND HERE</div><div class="mg">${Array.from({length:16},(_,k)=>`<button data-ch="${k+1}" style="--mc:${col(k+1)}" class="${sel===k+1?'on':''}">${k+1}</button>`).join('')}</div>`;
-    panel.querySelectorAll('button').forEach(b=>b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); sel=+b.dataset.ch; drawPanel(); })); };
+  let kind='midi'; /* WEB 1.22: ASSIGN MIDI and ASSIGN SOUND are two screens, opened from SETUP */
+  const drawPanel=()=>{ const ea=mode===2?'KEYS AND PADS':'SECTIONS';
+    panel.innerHTML=kind==='midi'
+      ?`<div class="mtr"><div class="mt">ASSIGN MIDI · ${mode===2?'EACH KEY AND PAD':'EACH SECTION'}</div><button class="mdone" data-done="1">DONE</button></div><div class="ms">LIGHT A CHANNEL, THEN TAP ${ea}. A SECTION ON MIDI PLAYS ONLY MIDI, NO SOUND HERE. OFF: BACK TO ITS SOUND</div>
+      <div class="mg">${Array.from({length:16},(_,k)=>`<button data-ch="${k+1}" style="--mc:${col(k+1)}" class="${sel===k+1?'on':''}">${k+1}</button>`).join('')}<button data-ch="off" class="off${sel==='off'?' on':''}" style="--mc:#DC7B78">OFF · NO MIDI</button></div>`
+      :`<div class="mtr"><div class="mt">ASSIGN SOUND · ${mode===2?'EACH KEY AND PAD':'EACH SECTION'}</div><button class="mdone" data-done="1">DONE</button></div><div class="ms">LIGHT A SOUND, THEN TAP ${ea}. A SECTION ON MIDI GOES BACK TO PLAYING HERE</div>
+      <div class="mg snd">${SOUNDS.map((x,k)=>`<button data-ch="${-k-1}" style="--mc:${col(-1)}" class="${sel===-k-1?'on':''}">${x.n}</button>`).join('')}</div>`;
+    panel.querySelectorAll('button[data-ch]').forEach(b=>b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); sel=b.dataset.ch==='off'?'off':+b.dataset.ch; drawPanel(); }));
+    const dn=panel.querySelector('[data-done]'); if(dn) dn.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); close(); }); };
+  /* what a tap gives: a channel, a sound, or OFF (back to the sound the section or key had) */
+  const valFor=(g,k)=>{ const m=M(); m.sg=m.sg||{}; m.sit=m.sit||{}; if(sel!=='off'){ if(sel<0){ if(k) m.sit[k]=sel; else m.sg[g]=sel; } else { const cur=k?(m.it[k]!=null?m.it[k]:null):(m.g[g]||DEF[g]||-1); if(cur!=null&&cur<0){ if(k) m.sit[k]=cur; else m.sg[g]=cur; } } return sel; }
+    return k?(m.sit[k]!=null?m.sit[k]:null):(m.sg[g]||DEF[g]||-1); };
   const rectIn=els=>{ const sr=stage.getBoundingClientRect(), k=sr.width/stage.offsetWidth||1; let L=1e9,T=1e9,R=-1e9,B=-1e9; els.forEach(e=>{ if(!e) return; const r=e.getBoundingClientRect(); if(!r.width) return; L=Math.min(L,r.left); T=Math.min(T,r.top); R=Math.max(R,r.right); B=Math.max(B,r.bottom); }); if(L>R) return null; return {l:(L-sr.left)/k,t:(T-sr.top)/k,w:(R-L)/k,h:(B-T)/k}; };
   const zone=(r,ch,label,cls,onTap)=>{ if(!r) return null; const z=document.createElement('div'); z.className='mz'+(cls?' '+cls:''); z.style.cssText=`left:${r.l-3}px;top:${r.t-3}px;width:${r.w+6}px;height:${r.h+6}px;--mc:${col(ch)}`; z.innerHTML=(cls==='it'?(ch>0?String(ch):vName(ch).slice(0,4)):vName(ch))+(label?`<small>${label}</small>`:'');
     z.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); onTap(); z.classList.add('flash'); setTimeout(()=>z.classList.remove('flash'),180); }); layer.appendChild(z); return z; };
@@ -2736,15 +2747,18 @@ let midiCtx=null;
   const itemsOf=g=>g==='seedKb'?qa('#chHead .pno button').map(b=>[b,'seedKb:'+NN.indexOf(b.textContent),b.textContent]):g==='padKb'?(()=>{ const ws=qa('#kb .wk'); return qa('#kb [data-pc]').map(d=>{ const up=d.classList.contains('wk')&&ws.indexOf(d)===ws.length-1&&ws.length>7; return [d,'padKb:'+d.dataset.pc+(up?'u':''),d.textContent]; }); })():g==='prog'||g==='chord'?groupEls[g]().filter(Boolean).map(d=>[d,'pad:'+d.dataset.i,String(+d.dataset.i+1)]):[];
   const draw=()=>{ layer.innerHTML=''; if(!mode) return; const m=M();
     GROUPS.forEach(([g,label])=>{ const its=itemsOf(g);
-      if(mode===1||g==='seedCh'){ zone(rectIn(groupEls[g]()),chOf(g),label,(g==='prog'||g==='chord')?'zg low':'zg side',()=>{ m.g[g]=sel; Object.keys(m.it).forEach(k=>{ if(k.split(':')[0]===(g==='prog'||g==='chord'?'pad':g)&&(g!=='prog'&&g!=='chord'||itemsOf(g).some(x=>x[1]===k))) delete m.it[k]; }); save(); draw(); say(label,sel>0?'MIDI CHANNEL '+sel+', NO SOUND HERE':'SOUND: '+vName(sel)); });
+      if(mode===1||g==='seedCh'){ zone(rectIn(groupEls[g]()),chOf(g),label,(g==='prog'||g==='chord')?'zg low':'zg side',()=>{ const v=valFor(g); m.g[g]=v; Object.keys(m.it).forEach(k=>{ if(k.split(':')[0]===(g==='prog'||g==='chord'?'pad':g)&&(g!=='prog'&&g!=='chord'||itemsOf(g).some(x=>x[1]===k))) delete m.it[k]; }); save(); draw(); say(label,v>0?'MIDI CHANNEL '+v+', NO SOUND HERE':'SOUND: '+vName(v)); });
         if(mode===1) its.forEach(([el,k])=>{ if(m.it[k]==null) return; const r=rectIn([el]); if(!r) return; const d=document.createElement('div'); d.className='mk'; d.style.cssText=`left:${r.l+r.w-16}px;top:${r.t+2}px;--mc:${col(m.it[k])}`; d.textContent=m.it[k]>0?m.it[k]:vName(m.it[k]).slice(0,1); layer.appendChild(d); }); }
-      else its.forEach(([el,k,t])=>{ const z=zone(rectIn([el]),chOf(g,k),'','it',()=>{ m.it[k]=sel; save(); draw(); }); if(z&&el.classList.contains('wk')&&g==='seedKb'){ z.style.justifyContent='flex-end'; z.style.paddingBottom='3px'; z.style.zIndex='0'; } else if(z&&el.classList.contains('bk')) z.style.zIndex='1'; }); }); };
-  const open=md=>{ mode=md; document.body.classList.add('midiOn'); btn.classList.add('on'); panel.classList.add('on'); layer.style.display='block'; try{ panic(); }catch(e){} drawPanel(); draw(); };
-  const close=()=>{ mode=0; document.body.classList.remove('midiOn'); btn.classList.remove('on'); panel.classList.remove('on'); layer.style.display='none'; layer.innerHTML=''; say('MIDI ASSIGN','SAVED'); };
-  let ht=null, held=false;
-  btn.addEventListener('pointerdown',e=>{ if(probing()) return; e.preventDefault(); held=false; ht=setTimeout(()=>{ ht=null; held=true; open(2); say('MIDI ASSIGN','EACH KEY AND PAD ON ITS OWN'); },450); });
-  btn.addEventListener('pointerup',()=>{ if(held){ held=false; return; } if(ht){ clearTimeout(ht); ht=null; if(mode) close(); else { open(1); say('MIDI ASSIGN','LIGHT A CHANNEL, TAP SECTIONS'); } } });
-  btn.addEventListener('pointercancel',()=>{ if(ht){ clearTimeout(ht); ht=null; } });
+      else its.forEach(([el,k,t])=>{ const z=zone(rectIn([el]),chOf(g,k),'','it',()=>{ const v=valFor(g,k); if(v==null) delete m.it[k]; else m.it[k]=v; save(); draw(); }); if(z&&el.classList.contains('wk')&&g==='seedKb'){ z.style.justifyContent='flex-end'; z.style.paddingBottom='3px'; z.style.zIndex='0'; } else if(z&&el.classList.contains('bk')) z.style.zIndex='1'; }); }); };
+  const open=(md,kd)=>{ kind=kd; mode=md; sel=kd==='midi'?1:-1; document.body.classList.add('midiOn'); panel.classList.add('on'); layer.style.display='block'; try{ panic(); }catch(e){} try{ const sc=q('#setClose'); if(q('#setup')&&getComputedStyle(q('#setup')).display!=='none'&&sc) sc.click(); }catch(e){} drawPanel(); draw(); };
+  const close=()=>{ const kd=kind; mode=0; document.body.classList.remove('midiOn'); panel.classList.remove('on'); layer.style.display='none'; layer.innerHTML=''; say(kd==='midi'?'ASSIGN MIDI':'ASSIGN SOUND','SAVED'); };
+  { const row=document.createElement('div'); row.id='asgRow';
+    row.innerHTML='<button class="hbtn" id="bAsgMidi" data-probe="ASSIGN MIDI: tap to give each section a MIDI channel, hold to give each key and pad its own. A section on MIDI plays only MIDI.">ASSIGN MIDI</button><button class="hbtn" id="bAsgSnd" data-probe="ASSIGN SOUND: tap to give each section one of the sounds, hold to give each key and pad its own.">ASSIGN SOUND</button>';
+    const sh=q('#setup .sh'); if(sh) sh.after(row);
+    [['#bAsgMidi','midi'],['#bAsgSnd','sound']].forEach(([id,kd])=>{ const b=row.querySelector(id); let ht=null, held=false;
+      b.addEventListener('pointerdown',e=>{ if(probing()) return; e.preventDefault(); held=false; ht=setTimeout(()=>{ ht=null; held=true; open(2,kd); say(kd==='midi'?'ASSIGN MIDI':'ASSIGN SOUND','EACH KEY AND PAD ON ITS OWN'); },450); });
+      b.addEventListener('pointerup',()=>{ if(held){ held=false; return; } if(ht){ clearTimeout(ht); ht=null; open(1,kd); say(kd==='midi'?'ASSIGN MIDI':'ASSIGN SOUND',kd==='midi'?'LIGHT A CHANNEL, TAP SECTIONS':'LIGHT A SOUND, TAP SECTIONS'); } });
+      b.addEventListener('pointercancel',()=>{ if(ht){ clearTimeout(ht); ht=null; } }); }); }
   addEventListener('resize',()=>{ if(mode) setTimeout(draw,120); });
   const _rfM=refresh; refresh=function(){ _rfM.apply(this,arguments); if(mode) requestAnimationFrame(draw); };
   window.__midiChOf=chOf; window.__setMidiOut=o=>{ midiOut=o; };
@@ -2994,16 +3008,16 @@ function smpReshape(what,val){ snap(); let n=0;
     const g=q('#bigGlass'); if(g){ g.classList.toggle('recPick',on); g.classList.remove('recTarget'); } btn.classList.toggle('recArm',on||R.st==='wait'); }
   function mark(){ if(!R.tg) return; if(R.tg.kind==='pad') qa(`.pad[data-i="${R.tg.i}"]`).forEach(el=>el.classList.add('recTarget')); else { const g=q('#bigGlass'); if(g) g.classList.add('recTarget'); } }
   function showBar(){ if(R.st==='idle'){ bar.classList.remove('on'); return; } bar.classList.add('on'); let h='<span class="dot"></span>';
-    if(R.st==='arm'){ h+='<span>REC · TAP A PAD OR THE PLAYER</span><span class="rgp"><button data-rs="count" class="'+(S.recStart==='count'?'on':'')+'">COUNT-IN</button><button data-rs="note" class="'+(S.recStart==='note'?'on':'')+'">FIRST NOTE</button></span><span class="rgp"><button data-rc="1" class="'+(S.recClick?'on':'')+'">CLICK '+(S.recClick?'ON':'OFF')+'</button></span><span class="rgp"><button data-rx="1">CANCEL</button></span>'; }
+    if(R.st==='arm'){ h+='<span>REC · '+(R.tg?tgName(R.tg):'TAP A PAD')+'</span>'+(R.tg?'<span class="rgp"><button data-rgo="1" class="on">START</button></span>':'')+'<span class="rgp"><button data-rs="count" class="'+(S.recStart==='count'?'on':'')+'">COUNT-IN</button><button data-rs="note" class="'+(S.recStart==='note'?'on':'')+'">FIRST NOTE</button></span><span class="rgp"><button data-rc="1" class="'+(S.recClick?'on':'')+'">CLICK '+(S.recClick?'ON':'OFF')+'</button></span><span class="rgp"><button data-rx="1">CANCEL</button></span>'; }
     else if(R.st==='count') h+='<span id="recCount">COUNT-IN · '+tgName(R.tg)+'</span>';
     else if(R.st==='wait') h+='<span>WAITING FOR A NOTE · '+tgName(R.tg)+'</span><span class="rgp"><button data-rx="1">CANCEL</button></span>';
     else if(R.st==='rec') h+='<span id="recTime">RECORDING · '+tgName(R.tg)+'</span><span class="rgp"><button data-rstop="1" class="on">STOP</button></span>';
     bar.innerHTML=h; }
   bar.addEventListener('pointerdown',e=>{ const b=e.target.closest('button'); if(!b) return; e.preventDefault(); e.stopPropagation();
-    if(b.dataset.rs){ S.recStart=b.dataset.rs; save(); showBar(); } else if(b.dataset.rc){ S.recClick=!S.recClick; save(); showBar(); } else if(b.dataset.rx) cancel(); else if(b.dataset.rstop) finish(); });
+    if(b.dataset.rs){ S.recStart=b.dataset.rs; save(); showBar(); } else if(b.dataset.rc){ S.recClick=!S.recClick; save(); showBar(); } else if(b.dataset.rx) cancel(); else if(b.dataset.rstop) finish(); else if(b.dataset.rgo){ if(R.tg) choose(R.tg); } });
   function clearT(){ R.tm.forEach(clearTimeout); R.tm=[]; clearInterval(R.clk); R.clk=0; }
   function cancel(msg){ clearT(); R.st='idle'; R.tg=null; R.ev=[]; R.open=[]; blink(false); ask.classList.remove('on'); btn.classList.remove('rec','recArm'); btn.textContent='REC'; showBar(); if(msg!==false) say('REC','CANCELLED'); }
-  function arm(){ audio(); R.st='arm'; R.tg=null; blink(true); btn.classList.add('rec'); showBar(); say('REC','TAP A PAD OR THE PLAYER TO RECORD INTO'); }
+  function arm(){ audio(); R.st='arm'; const i=lastPad; R.tg=(i!=null&&!(pads[i]&&pads[i].hold))?{kind:'pad',i}:null; blink(!R.tg); if(R.tg) mark(); btn.classList.add('rec'); showBar(); say('REC',R.tg?'PAD '+(R.tg.i+1)+' · TAP START OR REC TO GO':'TAP A PAD TO RECORD INTO'); } /* WEB 1.22: REC lives in PAD EDIT and records into the selected pad */
   /* the click */
   function tick(when,acc){ if(!ctx) return; const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.value=acc?1760:1180; o.type='sine'; g.gain.setValueAtTime(0,when); g.gain.linearRampToValueAtTime(acc?.5:.32,when+.002); g.gain.exponentialRampToValueAtTime(.0001,when+.05); o.connect(g); g.connect(master); o.start(when); o.stop(when+.06); }
   const ctxAt=t=>ctx.currentTime+(t-performance.now())/1000;
@@ -3033,22 +3047,37 @@ function smpReshape(what,val){ snap(); let n=0;
   /* picking where to record: pads and the player swallow the tap */
   let swallow=null;
   addEventListener('pointerdown',e=>{ if(R.st!=='arm') return; if(e.target.closest('#recBar,#recAsk,#bRec')) return;
-    const pe=e.target.closest('.pad[data-i]'), sp=!pe&&e.target.closest('#bigGlass')&&!e.target.closest('button,select,input,label');
+    const pe=e.target.closest('.pad[data-i]'), sp=false;
     if(!pe&&!sp) return; e.preventDefault(); e.stopImmediatePropagation(); swallow=e.pointerId;
     if(pe){ const i=+pe.dataset.i; if(pads[i]&&pads[i].hold){ say('PAD '+(i+1)+' IS LOCKED','PICK ANOTHER PAD OR UNLOCK IT'); return; } choose({kind:'pad',i}); } else choose({kind:'spw'}); },true);
   ['pointerup','click','pointercancel'].forEach(t=>addEventListener(t,e=>{ if(swallow!=null&&e.pointerId===swallow||swallow!=null&&t==='click'){ e.preventDefault(); e.stopImmediatePropagation(); if(t!=='pointerup') swallow=null; else setTimeout(()=>swallow=null,60); } },true));
+  let pend=null;
   function choose(tg){ R.tg=tg; const has=tg.kind==='pad'?!!pads[tg.i]:!!(song&&notes.length); if(!has){ start(); return; } R.st='ask'; blink(false); mark(); askShow(); }
   function stamp(){ const d=new Date(); return (d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'); }
-  function askShow(){ const b=ask.querySelector('.box'); const what=R.tg.kind==='pad'?'PAD '+(R.tg.i+1)+' HAS NOTES ON IT.':'THE PLAYER HAS A FILE IN IT.';
-    b.innerHTML='<div>'+what+'</div><div class="sub">Save first? Recording replaces it.</div><div class="row"><button class="air" data-a="pads">SAVE PADS</button><button class="air" data-a="session">SAVE SESSION</button><button class="red" data-a="over">RECORD OVER</button><button data-a="cancel">CANCEL</button></div>'; ask.classList.add('on'); }
+  function askShow(){ const b=ask.querySelector('.box'); const what=pend?'THE PLAYER HAS A FILE IN IT.':R.tg.kind==='pad'?'PAD '+(R.tg.i+1)+' HAS NOTES ON IT.':'THE PLAYER HAS A FILE IN IT.';
+    b.innerHTML='<div>'+what+'</div><div class="sub">Save first? '+(pend?'The pad replaces it.':'Recording replaces it.')+'</div><div class="row"><button class="air" data-a="pads">SAVE PADS</button><button class="air" data-a="session">SAVE SESSION</button><button class="red" data-a="over">'+(pend?'REPLACE':'RECORD OVER')+'</button><button data-a="cancel">CANCEL</button></div>'; ask.classList.add('on'); }
   function askName(kind){ const b=ask.querySelector('.box'); b.innerHTML='<div>NAME THIS '+(kind==='pads'?'PAD SET':'SESSION')+'</div><div class="row"><input id="recName" maxlength="40" value="'+(kind==='pads'?'PADS ':'SESSION ')+stamp()+'"></div><div class="row"><button class="air" data-a="do-'+kind+'">SAVE AND RECORD</button><button data-a="back">BACK</button></div>';
     setTimeout(()=>{ const i=q('#recName'); if(i){ i.focus(); i.select(); } },30); }
   ask.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const a=b.dataset.a;
-    if(a==='pads'||a==='session') askName(a); else if(a==='back') askShow(); else if(a==='over') start(); else if(a==='cancel') cancel();
-    else if(a&&a.startsWith('do-')){ const kind=a.slice(3), nm=(q('#recName').value||'').trim()||stamp(); if(saveSet(kind,nm)) start(); } });
+    const go=()=>{ if(pend){ const f=pend; pend=null; ask.classList.remove('on'); f(); } else start(); };
+    if(a==='pads'||a==='session') askName(a); else if(a==='back') askShow(); else if(a==='over') go(); else if(a==='cancel'){ if(pend){ pend=null; ask.classList.remove('on'); say('KEPT','THE PLAYER FILE STAYS'); } else cancel(); }
+    else if(a&&a.startsWith('do-')){ const kind=a.slice(3), nm=(q('#recName').value||'').trim()||stamp(); if(saveSet(kind,nm)) go(); } });
   btn.onclick=null; btn.addEventListener('click',e=>{ if(probing()) return; e.stopImmediatePropagation(); audio();
-    if(R.st==='idle') arm(); else if(R.st==='rec') finish(); else cancel(); },true);
+    if(R.st==='idle') arm(); else if(R.st==='rec') finish(); else if(R.st==='arm'&&R.tg) choose(R.tg); else cancel(); },true);
   window.recState=()=>R.st;
+  /* WEB 1.22: any pad dropped on the player becomes the file in SAMPLE (the pads stay as they are) */
+  function padToPlayer(i){ const p=pads[i]; if(!p) return; let L0=4; try{ L0=typeof padLen==='function'?padLen(p):(p.len||4); }catch(_){ L0=p.len||4; }
+    let ns=p.type==='chord'?(p.pitches||[]).map(x=>({p:x,s:0,d:(p.fx&&p.fx.clen)||L0,v:p.vel||100})):JSON.parse(JSON.stringify(p.notes||[]));
+    try{ if(typeof perform==='function') ns=perform(p,ns)||ns; }catch(_){}
+    let a=0,b=L0; try{ if(typeof win==='function'){ const w=win(p); if(w&&w.length===2){ a=w[0]; b=w[1]; } } }catch(_){}
+    if(!(b>a)){ a=0; b=L0; } ns=ns.filter(n=>n.s>=a-1e-6&&n.s<b-1e-6).map(n=>({p:clamp(Math.round(n.p+(p.tune||0)),0,127),s:n.s-a,d:Math.max(0.05,Math.min(n.d,b-n.s)),v:Math.round(n.v||100)}));
+    if(!ns.length){ say('PAD '+(i+1),'HAS NO NOTES TO PUT IN THE PLAYER'); return; }
+    const nm='PAD '+(i+1); song={name:nm,tracks:[{name:nm,notes:ns}],tsNum:bpb(),bpm:TEMPO()}; S.bpm=TEMPO();
+    const fb=q('[data-src="file"]'); if(fb&&src!=='file') fb.click(); initTracks(); renderTracks(); try{ $('#srcStatus').textContent=nm+' IN THE PLAYER'; }catch(_){}
+    const of=omFill; omFill=function(){}; try{ loadNotes(); } finally{ omFill=of; }
+    renderPads(); refresh(); say(nm+' IN THE PLAYER','READY TO SLICE · FILL PADS PUTS ITS SLICES ON PADS'); }
+  window.mpsPadToPlayer=i=>{ if(!pads[i]) return; if(R.st!=='idle'){ say('REC','FINISH RECORDING FIRST'); return; }
+    if(song&&notes.length){ pend=()=>padToPlayer(i); askShow(); return; } padToPlayer(i); };
 
   /* saves: pads or the whole session, kept in the app; download as .mid or a session file */
   const KEY='mps16-saves', list=()=>{ try{ return JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){ return []; } };
@@ -3089,7 +3118,9 @@ function smpReshape(what,val){ snap(); let n=0;
   let sure=null;
   function panelDraw(){ const a=list(), box=q('#savesList'); if(!a.length){ box.innerHTML='<div class="empty">Nothing saved yet. Save pads or a session here, or when REC asks.</div>'; return; }
     box.innerHTML=a.map(it=>'<div class="it" data-id="'+it.id+'"><span class="nm">'+it.name.replace(/[<&>]/g,'')+'<span class="kd">'+(it.kind==='pads'?'PADS':'SESSION')+'</span></span><button class="air" data-s="open">OPEN</button><button data-s="dl">'+(it.kind==='pads'?'.MID':'FILE')+'</button><button data-s="del" class="'+(sure===it.id?'red':'')+'">'+(sure===it.id?'SURE?':'DELETE')+'</button></div>').join(''); }
-  function panelOpen(){ sure=null; panelDraw(); panel.classList.add('on'); }
+  function panelOpen(side){ sure=null; panelDraw(); const t=q('#savesBox > div'); if(t) t.textContent=side==='save'?'SAVE':'LOAD'; qa('#savesBox [data-l="savepads"],#savesBox [data-l="savesess"]').forEach(b=>b.classList.toggle('air',side==='save')); panel.classList.add('on'); }
+  window.mpsSavePanel=()=>panelOpen('save');
+  q('#bSave').onclick=e=>{ if(probing()) return; panelOpen('save'); };
   function panelClose(){ panel.classList.remove('on'); }
   panel.addEventListener('click',e=>{ if(e.target===panel){ panelClose(); return; } const b=e.target.closest('button'); if(!b) return;
     if(b.dataset.l==='close') panelClose(); else if(b.dataset.l==='midi'){ panelClose(); const fb=q('[data-src="file"]'); if(fb&&src!=='file') fb.click(); q('#file').click(); }
@@ -3487,9 +3518,9 @@ body.seed #chKeys{padding-right:90px!important;box-sizing:border-box}
 ${eh<330?'#pageHelp{display:none}':''}
 #fxStrip{left:20px!important;top:${y0+eh+10}px!important;height:${fh}px!important}
 .fx1 .tr{height:${fh-106}px!important}
-#bShift,div.abs:has(>#bRec){top:${bot-44}px!important}
+#bShift,div.abs:has(>#bUndo){top:${bot-44}px!important}
 #bShift{left:20px!important;width:78px!important}
-div.abs:has(>#bRec){left:104px!important;width:166px!important;gap:8px!important}
+div.abs:has(>#bUndo){left:104px!important;width:166px!important;gap:8px!important}
 #bLock{left:278px!important;top:${bot-44}px;width:78px;height:44px}
 #bLatch{left:362px!important;top:${bot-44}px;width:78px;height:44px}
 
