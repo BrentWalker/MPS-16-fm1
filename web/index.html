@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.19">
+<meta name="mps16-web-build" content="1.20">
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
 <title>MPS-16 ver WEB</title>
@@ -558,8 +558,8 @@ body.seed #bwCount{display:none}
 #kb .kBass.kMute.kAlso{box-shadow:inset 0 0 0 4px #7C5D48,inset 0 -10px 0 #DC7B78!important}
 #kb .kHome b::after{content:'';display:block;width:4px;height:4px;border-radius:50%;background:currentColor;margin:2px auto 0;opacity:.7}
 #kbLegend i.le{background:#7C5D48}#kbLegend i.lo{background:transparent;box-shadow:inset 0 0 0 1.5px #7C5D48}
-#spwNav{display:none;flex:1;position:relative;height:34px;box-sizing:border-box;margin:0 0 0 4px;padding:4px 0 8px;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#spwNav canvas{display:block;width:100%;height:22px;border-radius:5px;pointer-events:none}
+#spwNav{display:none;flex:1;position:relative;height:36px;box-sizing:border-box;margin:0 0 0 4px;padding:2px 0 8px;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#spwNav canvas{display:block;width:100%;height:26px;border-radius:5px;pointer-events:none}
 #bwFoot.nav #spwNav{display:block}#bwFoot.nav #bwHint{display:none!important}
 @keyframes recBlink{0%,100%{box-shadow:0 0 0 0 rgba(220,123,120,0)}50%{box-shadow:0 0 0 4px #DC7B78}}
 .recPick{animation:recBlink .9s ease-in-out infinite!important}
@@ -783,7 +783,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.19</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.20</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -2927,11 +2927,11 @@ const _drL=drawTrim; drawTrim=function(){ const r=_drL.apply(this,arguments); he
   const scroller=()=>{ const c=q('#bwBody .lib.blk')||q('#bwBody .strip > .blk'); let e=c&&c.parentElement; while(e&&e!==document.body){ if(getComputedStyle(e).overflowX==='auto'||getComputedStyle(e).overflowX==='scroll') return e; e=e.parentElement; } return null; };
   const on=()=>src==='lib'||(src==='file'&&notes.length>0);
   function draw(){ raf=0; foot.classList.toggle('nav',on()); if(!on()) return; const s2=scroller(); if(s2!==sc){ if(sc) sc.removeEventListener('scroll',later2); sc=s2; if(sc) sc.addEventListener('scroll',later2,{passive:true}); }
-    const W=nav.clientWidth, H=22, dpr=devicePixelRatio||1; if(!W) return; cv.width=W*dpr; cv.height=H*dpr; const g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
+    const W=nav.clientWidth, H=26, dpr=devicePixelRatio||1; if(!W) return; cv.width=W*dpr; cv.height=H*dpr; const g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
     g.fillStyle='#313043'; g.fillRect(0,0,W,H); if(!sc) return; const k=K(), r0=sc.getBoundingClientRect(), sw=Math.max(sc.scrollWidth,1), f=W/sw;
     qa('.blk',sc).forEach(b=>{ const r=b.getBoundingClientRect(), x=((r.left-r0.left)/k+sc.scrollLeft)*f, w=Math.max(1,r.width/k*f-1);
       g.fillStyle=b.classList.contains('lit')||b.classList.contains('sel')?'#DC7B78':b.classList.contains('used')?'#7EB3D2':'#57556F'; g.fillRect(x,3,w,H-6); });
-    const vx=sc.scrollLeft*f, vw=Math.min(W,sc.clientWidth*f); g.fillStyle='rgba(173,207,222,.18)'; g.fillRect(vx,0,vw,H); g.strokeStyle='#ADCFDE'; g.lineWidth=1.5; g.strokeRect(vx+.75,.75,Math.max(2,vw-1.5),H-1.5); g.fillStyle='#ADCFDE'; const hw=Math.min(10,Math.max(4,vw/4)); g.fillRect(vx,0,hw,H); g.fillRect(Math.max(vx,vx+vw-hw),0,hw,H); g.fillStyle='#313043'; [vx+hw/2,Math.max(vx,vx+vw-hw)+hw/2].forEach(cx=>{ g.fillRect(cx-2,6,1.5,H-12); g.fillRect(cx+0.5,6,1.5,H-12); }); }
+    const vx=sc.scrollLeft*f, vw=Math.min(W,sc.clientWidth*f); g.fillStyle='rgba(173,207,222,.18)'; g.fillRect(vx,0,vw,H); g.strokeStyle='#ADCFDE'; g.lineWidth=1.5; g.strokeRect(vx+.75,.75,Math.max(2,vw-1.5),H-1.5); g.fillStyle='#ADCFDE'; const hw=Math.min(10,Math.max(4,vw/4)); g.fillRect(vx,0,hw,H); g.fillRect(Math.max(vx,vx+vw-hw),0,hw,H); g.fillStyle='#313043'; [vx+hw/2,Math.max(vx,vx+vw-hw)+hw/2].forEach(cx=>{ g.fillRect(cx-2,7,1.5,H-14); g.fillRect(cx+0.5,7,1.5,H-14); }); }
   function later2(){ if(!raf) raf=requestAnimationFrame(draw); }
   window.spwNavDraw=later2;
   const pts=new Map(); let grab=null, pin=null, edge=null;
@@ -3404,6 +3404,25 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
     D.t=()=>idle()?'-':t0(); if(f0) D.f=()=>idle()?0.5:f0(); else D.f=()=>idle()?0.5:0;
     D.s=d=>{ if(idle()) return; return s0(d); };
     if(tp0) D.tap=(d=1)=>{ if(idle()) return; return tp0(d); }; }); }
+/* WEB 1.20: a bigger invisible touch zone for the SPW bar. The window around the bar clips, so this zone sits on the stage:
+   from just under the chips down through the window's border, and hands the finger to the bar */
+{ const nav=q('#spwNav'), foot=q('#bwFoot'), st=q('#stage'); const hit=document.createElement('div'); hit.id='spwHit';
+  hit.style.cssText='position:absolute;z-index:30;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:none'; st.appendChild(hit);
+  const K=()=>(st.getBoundingClientRect().width/st.offsetWidth)||1;
+  const place=()=>{ const on=foot.classList.contains('nav')&&nav.offsetParent; if(!on){ hit.style.display='none'; return; }
+    const k=K(), s0=st.getBoundingClientRect(), cv=nav.querySelector('canvas').getBoundingClientRect(), bz=q('.bezel:has(#bigGlass)').getBoundingClientRect();
+    const blks=[...document.querySelectorAll('#bwBody .blk')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect().bottom); const chipB=blks.length?Math.max(...blks):cv.top-20;
+    const top=Math.max((chipB-s0.top)/k+3,(cv.top-s0.top)/k-14), bot=(bz.bottom-s0.top)/k+8;
+    hit.style.left=((cv.left-s0.left)/k)+'px'; hit.style.width=(cv.width/k)+'px'; hit.style.top=top+'px'; hit.style.height=Math.max(0,bot-top)+'px'; hit.style.display='block'; };
+  const fwd=(type,e)=>{ const cv=nav.querySelector('canvas').getBoundingClientRect(); const y=Math.min(Math.max(e.clientY,cv.top+1),cv.bottom-1);
+    nav.dispatchEvent(new PointerEvent(type,{clientX:e.clientX,clientY:y,pointerId:e.pointerId,pointerType:e.pointerType,isPrimary:e.isPrimary,bubbles:true,cancelable:true})); };
+  hit.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); try{ hit.setPointerCapture(e.pointerId); }catch(_){} fwd('pointerdown',e); });
+  ['pointermove','pointerup','pointercancel'].forEach(t=>hit.addEventListener(t,e=>{ e.preventDefault(); fwd(t,e); }));
+  hit.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+  new MutationObserver(()=>requestAnimationFrame(place)).observe(foot,{attributes:true,attributeFilter:['class']});
+  const _fsH=fitStage; fitStage=function(){ const r=_fsH.apply(this,arguments); requestAnimationFrame(place); return r; };
+  const _rbH=renderBig; renderBig=function(){ const r=_rbH.apply(this,arguments); requestAnimationFrame(place); setTimeout(place,80); return r; };
+  addEventListener('resize',()=>setTimeout(place,100)); setTimeout(place,300); setTimeout(place,1500); }
 /* WEB 1.3: a long jog value shrinks just enough to fit its line */
 { const jv=q('#jVal'); const fitJ=()=>{ const L=jv.textContent.length, f=L>14?Math.max(11,Math.floor(17*14/L))+'px':''; if(jv.style.fontSize!==f) jv.style.fontSize=f; }; new MutationObserver(fitJ).observe(jv,{childList:true,characterData:true,subtree:true}); fitJ(); }
 const fitCss=document.createElement('style'); fitCss.id='fitCss'; document.head.appendChild(fitCss);
