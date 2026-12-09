@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.0">
+<meta name="mps16-web-build" content="1.1">
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
 <title>MPS-16 ver WEB</title>
@@ -809,7 +809,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.0</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.1</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -3382,18 +3382,19 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
 /* ===== FIT ANY LANDSCAPE SCREEN: the layout stretches to the screen's shape (iPad 12.9 to iPad mini), no empty edges ===== */
 const fitCss=document.createElement('style'); fitCss.id='fitCss'; document.head.appendChild(fitCss);
 const sap=document.createElement('div'); sap.style.cssText='position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none'; document.body.appendChild(sap);
-function layoutFor(H){ const m=40, bot=H-36, r=Math.round;
-  const s=Math.min(1,(bot-m)/928), cs=s*0.83, rx=1322-r(259*s), R=rx-20, dz=m+r(462*cs)+14, slot=(bot-dz)/3;
-  const oldTop=r(clamp(300-(1024-H)*0.45,210,300)), topH=r(clamp(250-(1024-H)*0.35,200,250)), gain=Math.max(0,oldTop-topH), kbH=86+gain, y0=m+topH+16, avail=bot-y0;
+function layoutFor(H){ const m=20, bot=H-20, r=Math.round; /* WEB 1.1: outer margin, inner margin and every gap are 10 */
+  const s=Math.min(1,(bot-m)/928), cs=s*0.83, rx=1346-r(259*s), R=rx-10, dz=m+r(462*cs)+10, slot=(bot-dz+10)/3;
+  const oldTop=r(clamp(300-(1024-H)*0.45,210,300)), topH=r(clamp(250-(1024-H)*0.35,200,250)), gain=Math.max(0,oldTop-topH), kbH=86+gain, y0=m+topH+10, avail=bot-y0;
   const pnH=r(clamp((topH-100)*0.4,40,60)), stH=topH-pnH-124;
-  const fh=r(clamp((avail-76)*0.4,160,228)), eh=avail-76-fh, pw=R-480, ph=bot-y0-kbH-16;
+  const fh=r(clamp((avail-64)*0.4,160,228)), eh=avail-64-fh, pw=R-450, ph=bot-y0-kbH-16;
   fitCss.textContent=`
-.unit{height:${H-40}px!important}
-#jogU{left:${rx}px!important;transform:scale(${cs});transform-origin:0 0}
+.unit{left:10px!important;top:10px!important;width:1346px!important;height:${H-20}px!important}
+#trkLane{left:20px!important;top:${m}px!important}
+#jogU{left:${rx}px!important;top:${m}px!important;transform:scale(${cs});transform-origin:0 0}
 #dl0,#dl1,#dl2{left:${rx}px!important;height:${r((slot-10)/s)}px!important;transform:scale(${s});transform-origin:0 0}
 #dl0{top:${r(dz)}px!important}#dl1{top:${r(dz+slot)}px!important}#dl2{top:${r(dz+2*slot)}px!important}
 #trkLane{height:${topH}px!important}
-.bezel:has(#bigGlass){width:${R-234}px!important;height:${topH}px!important}
+.bezel:has(#bigGlass){left:210px!important;top:${m}px!important;width:${R-210}px!important;height:${topH}px!important}
 #bwBody{height:${topH-74}px!important}
 .strip{height:${topH-80}px!important}
 .blk canvas{height:${Math.max(40,topH-204)}px!important}
@@ -3405,27 +3406,27 @@ body.seed #bwBody .strip.short{height:${stH}px!important;margin:0!important}
 #chHead .pno{height:${pnH}px!important}
 #chHead .pno button.wk{height:${pnH}px!important}
 #chHead .pno button.bk{height:${r(pnH*0.6)}px!important}
-.bezel:has(#lowIn){top:${y0}px!important;height:${eh}px!important}
+.bezel:has(#lowIn){left:20px!important;top:${y0}px!important;height:${eh}px!important}
 ${eh<330?'#pageHelp{display:none}':''}
-#fxStrip{top:${y0+eh+16}px!important;height:${fh}px!important}
+#fxStrip{left:20px!important;top:${y0+eh+10}px!important;height:${fh}px!important}
 .fx1 .tr{height:${fh-106}px!important}
 #bShift,div.abs:has(>#bRec){top:${bot-44}px!important}
-#bShift{width:78px!important}
-div.abs:has(>#bRec){left:128px!important;width:166px!important;gap:8px!important}
-#bLock{left:302px;top:${bot-44}px;width:78px;height:44px}
-#bLatch{left:386px;top:${bot-44}px;width:78px;height:44px}
+#bShift{left:20px!important;width:78px!important}
+div.abs:has(>#bRec){left:104px!important;width:166px!important;gap:8px!important}
+#bLock{left:278px!important;top:${bot-44}px;width:78px;height:44px}
+#bLatch{left:362px!important;top:${bot-44}px;width:78px;height:44px}
 
-#tapBox{top:${m+8}px!important;height:64px!important}
+#tapBox{left:30px!important;top:${m+8}px!important;height:64px!important}
 #tapBox.big{height:${topH-18}px!important}
 #tapBox.big b{font-size:${Math.max(48,Math.min(84,topH-130))}px!important}
-#trkGrid{top:${m+80}px!important;height:${topH-80-12}px!important}
-#setup{top:${y0}px!important;height:${avail}px!important}
-#kb{top:${y0}px!important;width:${pw}px!important;height:${kbH}px!important}
+#trkGrid{left:30px!important;top:${m+80}px!important;height:${topH-80-12}px!important}
+#setup{left:20px!important;top:${y0}px!important;height:${avail}px!important}
+#kb{left:450px!important;top:${y0}px!important;width:${pw}px!important;height:${kbH}px!important}
 #kb .bk2{top:0!important;height:${r(kbH*0.46)}px!important}
 #kb .wk{top:${r(kbH*0.52)}px!important;height:${r(kbH*0.46)}px!important}
 #kb b{font-size:${r(clamp(kbH/6.5,12,17))}px!important}
-#kbLegend{top:${y0+kbH+1}px!important;width:${pw}px!important}
-#padArea{top:${y0+kbH+16}px!important;width:${pw}px!important;height:${ph}px!important}
+#kbLegend{left:450px!important;top:${y0+kbH+1}px!important;width:${pw}px!important}
+#padArea{left:450px!important;top:${y0+kbH+16}px!important;width:${pw}px!important;height:${ph}px!important}
 #padArea .pads,#bcPads{width:${pw}px!important;height:${ph}px!important}`; }
 fitStage=function(){ const sat=sap.offsetHeight||0, de=document.documentElement, vv=window.visualViewport;
   const vw=Math.max(innerWidth||0,de.clientWidth||0)||1366, vhRaw=Math.max(innerHeight||0,de.clientHeight||0,vv?vv.height:0)||1024, vh=Math.max(300,vhRaw-sat);
