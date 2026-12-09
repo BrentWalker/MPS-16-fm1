@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.16">
+<meta name="mps16-web-build" content="1.17">
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
 <title>MPS-16 ver WEB</title>
@@ -783,7 +783,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.16</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.17</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -2038,16 +2038,16 @@ const PAGES=[
  {n:'TRANSPOSE',help:[['JOG','TAP: MODE (MAJOR, MINOR, DORIAN...) · TURN: KEY'],['DIALS','TAP: STYLE · TURN: EXAMPLES'],['LIBRARY','DRAG ANY CHORD ONTO A PAD']],
   enter(){ armed=false; scI=-1; setSrc('lib'); }, leave(){ setSrc('file'); }, fast:1,
   jog:{t:()=>{ const o=jxCur(), r=NN[o.r]; return (r.length<2?r+'\u00a0':r)+' '+FIND_NAME[o.sc].toUpperCase(); }, s:(d,fine)=>jxTurn(d,fine), tap:()=>jxTap()},
-  dials:[{get n(){ const st=SEQ_STYLES[S.seqStyle||0]; return 'SET '+((S.seqSet||0)+1)+' OF '+seqSets(S.seqStyle||0).length; },t:()=>SEQ_STYLES[S.seqStyle||0].n,
+  dials:[{get n(){ const st=SEQ_STYLES[S.seqStyle||0]; return 'PROGRESSION · '+((S.seqSet||0)+1)+' OF '+seqSets(S.seqStyle||0).length; },t:()=>SEQ_STYLES[S.seqStyle||0].n,
     f:()=>{ const n=seqSets(S.seqStyle||0).length; return n>1?(S.seqSet||0)/(n-1):0; },
-    tap:(d=1)=>{ const L=SEQ_STYLES.length, si=(((S.seqStyle||0)+d)%L+L)%L; applySeq(si,0); kitRebuild('SEQUENCE',SEQ_STYLES[si].n); },
-    s:d=>{ const si=S.seqStyle||0, n=seqSets(si).length, k=clamp((S.seqSet||0)+d,0,n-1); if(k===(S.seqSet||0)) return; applySeq(si,k); kitRebuild('SEQUENCE',SEQ_STYLES[si].n+' '+(k+1)); }},
-   {get n(){ return 'PLAYS · '+PLAYS[playsFam()].n; },t:()=>PLAYS[playsFam()].v[playsVar()][0],
+    tap:(d=1)=>{ const L=SEQ_STYLES.length, si=(((S.seqStyle||0)+d)%L+L)%L; applySeq(si,0); kitRebuild('PROGRESSION',SEQ_STYLES[si].n); },
+    s:d=>{ const si=S.seqStyle||0, n=seqSets(si).length, k=clamp((S.seqSet||0)+d,0,n-1); if(k===(S.seqSet||0)) return; applySeq(si,k); kitRebuild('PROGRESSION',SEQ_STYLES[si].n+' '+(k+1)); }},
+   {get n(){ return 'PLAY STYLE · '+PLAYS[playsFam()].n; },t:()=>PLAYS[playsFam()].v[playsVar()][0],
     f:()=>{ const v=PLAYS[playsFam()].v; return v.length>1?playsVar()/(v.length-1):0; },
-    tap:(d=1)=>{ const L=PLAYS.length, fi=((playsFam()+d)%L+L)%L; setPlays(PLAYS[fi].v[0][1]); kitRebuild('PLAYS',PLAYS[fi].n); },
-    s:d=>{ const fi=playsFam(), v=PLAYS[fi].v, k=clamp(playsVar()+d,0,v.length-1); if(k===playsVar()) return; setPlays(v[k][1]); kitRebuild('PLAYS',PLAYS[fi].n+' · '+v[k][0]); }},
-   {n:'TYPE',t:()=>selName('#ctype').toUpperCase(),f:()=>{ const c=q('#ctype'); return c.selectedIndex/(c.options.length-1); },
-    s:d=>{ const c=q('#ctype'); const k=clamp(c.selectedIndex+d,0,c.options.length-1); if(k===c.selectedIndex) return; c.selectedIndex=k; c.dispatchEvent(new Event('change')); kitRebuild('TYPE',selName('#ctype').toUpperCase()); }}]},
+    tap:(d=1)=>{ const L=PLAYS.length, fi=((playsFam()+d)%L+L)%L; setPlays(PLAYS[fi].v[0][1]); kitRebuild('PLAY STYLE',PLAYS[fi].n); },
+    s:d=>{ const fi=playsFam(), v=PLAYS[fi].v, k=clamp(playsVar()+d,0,v.length-1); if(k===playsVar()) return; setPlays(v[k][1]); kitRebuild('PLAY STYLE',PLAYS[fi].n+' · '+v[k][0]); }},
+   {n:'CHORD TYPE',t:()=>selName('#ctype').toUpperCase(),f:()=>{ const c=q('#ctype'); return c.selectedIndex/(c.options.length-1); },
+    s:d=>{ const c=q('#ctype'); const k=clamp(c.selectedIndex+d,0,c.options.length-1); if(k===c.selectedIndex) return; c.selectedIndex=k; c.dispatchEvent(new Event('change')); kitRebuild('CHORD TYPE',selName('#ctype').toUpperCase()); }}]},
  {n:'EXPAND',help:[],jog:{t:()=>'',s:()=>{}},dials:[]},
  {n:'MIDI',help:[],jog:{t:()=>'',s:()=>{}},dials:[]}];
 
@@ -2793,16 +2793,16 @@ PAGES[0].jog.s=(d,fine)=>{ if(!notes.length){ say('NO FILE','DROP A MIDI FILE IN
   const n=smpPend||omSlices.length, N=clamp(n+d,1,64); smpPend=N;
   smpT=setTimeout(()=>{ const v=smpPend; smpPend=null; if(m==='chords') OM.chCount=v; else OM.evN=v; smpBuild(); say(MODEN[m],omSlices.length+' SLICES'); },250); };
 PAGES[0].dials=[
-  { get n(){ return 'SLICE · '+MODEN[OM.smode||'even']; }, t:()=>{ const o=+OM.startOff||0; return notes.length?(o?(o>0?'+':'')+(Math.round(o*100)/100)+' BEAT':'START 0'):'-'; },
+  { get n(){ return 'SLICE START · '+MODEN[OM.smode||'even']; }, t:()=>{ const o=+OM.startOff||0; return notes.length?(o?(o>0?'+':'')+(Math.round(o*100)/100)+' BEAT':'0'):'-'; },
     f:()=>((+OM.startOff||0)+2)/4,
     s:d=>{ if(!notes.length) return; OM.startOff=clamp(Math.round(((+OM.startOff||0)+d/32)*32)/32,-2,2); smpBuild(); },
     tap:(d=1)=>{ if(!notes.length) return; const n=omSlices.length, k=((MODES.indexOf(OM.smode||'even')+d)%4+4)%4; OM.smode=MODES[k];
       if(OM.smode==='even') OM.evN=n||16; if(OM.smode==='chords') OM.chCount=OM.chN||((chordB()||[0,0]).length-1); if(OM.smode==='grid') OM.gridLen=Math.max(bpb(),...PLAYL().slice(1).filter(x=>x>=L/64-1e-6).slice(0,1)); smpBuild(true); } },
   { n:'SLICE LENGTH', t:()=>notes.length?((OM.playPct==null?100:+OM.playPct)+'%'):'-', f:()=>(OM.playPct==null?100:+OM.playPct)/100,
     s:d=>{ if(!notes.length) return; const was=pads.map(p=>p&&!p.hold&&p._sl!=null&&p._sl>=0?p._sl:null); OM.playPct=clamp((OM.playPct==null?100:+OM.playPct)+2*d,2,100); smpBuild(); smpRelink(was); } },
-  { get n(){ return 'TYPE · '+SMP_BN[S.smpBass||'bass']; }, t:()=>SMP_TN[S.smpType||'asis'], f:()=>SMP_TY.indexOf(S.smpType||'asis')/(SMP_TY.length-1),
-    s:d=>{ if(!notes.length) return; const k=clamp(SMP_TY.indexOf(S.smpType||'asis')+d,0,SMP_TY.length-1); if(SMP_TY[k]===(S.smpType||'asis')) return; S.smpType=SMP_TY[k]; save(); smpReshape('TYPE',SMP_TN[S.smpType]); },
-    tap:(d=1)=>{ if(!notes.length) return; const k=((SMP_BM.indexOf(S.smpBass||'bass')+d)%3+3)%3; S.smpBass=SMP_BM[k]; save(); smpReshape('TYPE',SMP_BN[S.smpBass]); } } ];
+  { get n(){ return 'CHORD TYPE · '+SMP_BN[S.smpBass||'bass']; }, t:()=>SMP_TN[S.smpType||'asis'], f:()=>SMP_TY.indexOf(S.smpType||'asis')/(SMP_TY.length-1),
+    s:d=>{ if(!notes.length) return; const k=clamp(SMP_TY.indexOf(S.smpType||'asis')+d,0,SMP_TY.length-1); if(SMP_TY[k]===(S.smpType||'asis')) return; S.smpType=SMP_TY[k]; save(); smpReshape('CHORD TYPE',SMP_TN[S.smpType]); },
+    tap:(d=1)=>{ if(!notes.length) return; const k=((SMP_BM.indexOf(S.smpBass||'bass')+d)%3+3)%3; S.smpBass=SMP_BM[k]; save(); smpReshape('CHORD TYPE',SMP_BN[S.smpBass]); } } ];
 /* SAMPLE has one page: the jog never leaves SLICES there; transpose only applies in SAMPLE */
 const _gpS=goPage; goPage=function(k){ if(src==='file'&&k!==0&&k!==4&&!goPage.free) k=0; return _gpS(k); };
 const _jsS=jogStep; jogStep=function(d,fine){ if(src==='file'&&!picking&&!probing()){ audio(); const pg=PAGES[0]; Promise.resolve(pg.jog.s(d,fine)).then(()=>jogShow()); return; } return _jsS(d,fine); };
@@ -2830,8 +2830,8 @@ S.smpTrans=0; const _rBS=renderBig; renderBig=function(){ S.trans=0; if(S.view==
     let P2=P; if(m==='noroot'){ const r=((b%12)+12)%12, q2=P.filter(p=>((p%12)+12)%12!==r); if(q2.length>=2) P2=q2; }
     return f(P2,NaN,o).filter(x=>Number.isFinite(x[0])); }; });
   const D=PAGES[4].dials[2];
-  Object.defineProperty(D,'n',{get(){ return 'TYPE · '+BN[S.bassMode||'bass']; },configurable:true});
-  D.tap=(d=1)=>{ const k=((BM.indexOf(S.bassMode||'bass')+d)%3+3)%3; S.bassMode=BM[k]; save(); try{ buildLib(); }catch(e){} kitRebuild('TYPE',BN[S.bassMode]); };
+  Object.defineProperty(D,'n',{get(){ return 'CHORD TYPE · '+BN[S.bassMode||'bass']; },configurable:true});
+  D.tap=(d=1)=>{ const k=((BM.indexOf(S.bassMode||'bass')+d)%3+3)%3; S.bassMode=BM[k]; save(); try{ buildLib(); }catch(e){} kitRebuild('CHORD TYPE',BN[S.bassMode]); };
   PAGES[4].help=[['JOG','TAP: MODE (MAJOR, MINOR, DORIAN...) · TURN: KEY'],['DIALS','TAP: STYLE · TURN: EXAMPLES · TYPE TAP: WITH BASS, NO BASS, NO ROOT'],['LIBRARY','DRAG ANY CHORD ONTO A PAD']]; })();
 
 /* SAMPLE: play the whole file, with a playhead across the slices */
@@ -3176,14 +3176,14 @@ function smpReshape(what,val){ snap(); let n=0;
   const avg=()=>{ if(!omSlices.length) return 0; const a=omSlices[0], z=omSlices[omSlices.length-1]; return ((z.fe!=null?z.fe:z.e)-a.s)/omSlices.length; };
   const LN={0.25:'1/16',0.5:'1/8',1:'1/4',2:'1/2'}, lenName=x=>LN[x]||fmtLen(x).toUpperCase();
   const beats=x=>{ const r=Math.round(x*100)/100; return (r>0?'+':'')+r+' BEAT'; };
-  PAGES[0].dials[0]={ get n(){ return 'START · '+LMN[mode()]; },
-    t:()=>{ if(!notes.length) return '-'; if(mode()==='gate') return 'CUT '+(+OM.headPct||0)+'%'; const o=+OM.startOff||0; return o?beats(o):'START 0'; },
+  PAGES[0].dials[0]={ get n(){ return 'SLICE START · '+LMN[mode()]; },
+    t:()=>{ if(!notes.length) return '-'; if(mode()==='gate') return 'CUT '+(+OM.headPct||0)+'%'; const o=+OM.startOff||0; return o?beats(o):'0'; },
     f:()=>mode()==='gate'?(+OM.headPct||0)/100:((+OM.startOff||0)+4)/8,
     s:d=>{ if(!notes.length) return;
       if(mode()==='gate'){ relinkDo(()=>{ OM.headPct=clamp((+OM.headPct||0)+2*d,0,Math.min(96,(OM.playPct==null?100:+OM.playPct)-4)); }); return; }
       const st=mode()==='grid'?0.25:1/32; relinkDo(()=>{ OM.startOff=clamp(Math.round(((+OM.startOff||0)+d*st)/st)*st,-4,4); }); },
     tap:tapMode };
-  PAGES[0].dials[1]={ get n(){ return 'LENGTH · '+LMN[mode()]; },
+  PAGES[0].dials[1]={ get n(){ return 'SLICE LENGTH · '+LMN[mode()]; },
     t:()=>{ if(!notes.length) return '-'; if(mode()==='gate') return (OM.playPct==null?100:+OM.playPct)+'%'; if(OM.smode==='grid'){ const g=OM.gridLen; return LN[g]||(lens().includes(g)?lenName(g):(Math.round(g*100)/100)+' BEAT'); } return omSlices.length+' '+MODEN[OM.smode||'even']; },
     f:()=>{ if(mode()==='gate') return (OM.playPct==null?100:+OM.playPct)/100; const a=OM.smode==='grid'?OM.gridLen:avg(); return clamp(Math.log(a/(L/64))/Math.log(64),0,1); },
     s:d=>{ if(!notes.length) return;
