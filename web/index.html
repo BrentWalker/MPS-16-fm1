@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.22">
+<meta name="mps16-web-build" content="1.23">
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
 <title>MPS-16 ver WEB</title>
@@ -749,7 +749,7 @@ body.seed #bPlayF{display:none!important}
   <div class="abs" style="left:712px;top:458px;width:510px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
     <button class="red home" id="bHome" data-probe="HOME: back to the song on the pads, from anywhere.">HOME</button>
     <button class="red" id="bSave" data-probe="SAVE: save your pads or the whole session. Opens the same panel as LOAD.">SAVE</button>
-    <button class="red" id="bRec" data-probe="REC: records into the selected pad. Tap REC, then START (or REC again). Play pads, keys or MIDI. Tap REC again to stop.">REC</button>
+    <button class="red" id="bRec" data-probe="REC: tap it, then START (or REC again) for the selected pad, or tap another pad or the player to record into. Play pads, keys or MIDI. Tap REC again to stop.">REC</button>
     <button class="red" id="bUndo" data-probe="UNDO: takes back the last change to the pads.">UNDO</button>
   </div>
   <div class="abs" id="kb" style="left:712px;top:512px;width:420px;height:84px" data-probe="THE KEYBOARD: one octave. A blue dot marks your key's notes, a red dot home. NEXT, OUTSIDE and BRIDGE change its job. With a multi-track file, TRACKS turns the song's parts on and off here."></div>
@@ -787,7 +787,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.22</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.23</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -3008,7 +3008,7 @@ function smpReshape(what,val){ snap(); let n=0;
     const g=q('#bigGlass'); if(g){ g.classList.toggle('recPick',on); g.classList.remove('recTarget'); } btn.classList.toggle('recArm',on||R.st==='wait'); }
   function mark(){ if(!R.tg) return; if(R.tg.kind==='pad') qa(`.pad[data-i="${R.tg.i}"]`).forEach(el=>el.classList.add('recTarget')); else { const g=q('#bigGlass'); if(g) g.classList.add('recTarget'); } }
   function showBar(){ if(R.st==='idle'){ bar.classList.remove('on'); return; } bar.classList.add('on'); let h='<span class="dot"></span>';
-    if(R.st==='arm'){ h+='<span>REC · '+(R.tg?tgName(R.tg):'TAP A PAD')+'</span>'+(R.tg?'<span class="rgp"><button data-rgo="1" class="on">START</button></span>':'')+'<span class="rgp"><button data-rs="count" class="'+(S.recStart==='count'?'on':'')+'">COUNT-IN</button><button data-rs="note" class="'+(S.recStart==='note'?'on':'')+'">FIRST NOTE</button></span><span class="rgp"><button data-rc="1" class="'+(S.recClick?'on':'')+'">CLICK '+(S.recClick?'ON':'OFF')+'</button></span><span class="rgp"><button data-rx="1">CANCEL</button></span>'; }
+    if(R.st==='arm'){ h+='<span>REC · '+(R.tg?tgName(R.tg)+' · OR TAP A PAD OR THE PLAYER':'TAP A PAD OR THE PLAYER')+'</span>'+(R.tg?'<span class="rgp"><button data-rgo="1" class="on">START</button></span>':'')+'<span class="rgp"><button data-rs="count" class="'+(S.recStart==='count'?'on':'')+'">COUNT-IN</button><button data-rs="note" class="'+(S.recStart==='note'?'on':'')+'">FIRST NOTE</button></span><span class="rgp"><button data-rc="1" class="'+(S.recClick?'on':'')+'">CLICK '+(S.recClick?'ON':'OFF')+'</button></span><span class="rgp"><button data-rx="1">CANCEL</button></span>'; }
     else if(R.st==='count') h+='<span id="recCount">COUNT-IN · '+tgName(R.tg)+'</span>';
     else if(R.st==='wait') h+='<span>WAITING FOR A NOTE · '+tgName(R.tg)+'</span><span class="rgp"><button data-rx="1">CANCEL</button></span>';
     else if(R.st==='rec') h+='<span id="recTime">RECORDING · '+tgName(R.tg)+'</span><span class="rgp"><button data-rstop="1" class="on">STOP</button></span>';
@@ -3017,7 +3017,7 @@ function smpReshape(what,val){ snap(); let n=0;
     if(b.dataset.rs){ S.recStart=b.dataset.rs; save(); showBar(); } else if(b.dataset.rc){ S.recClick=!S.recClick; save(); showBar(); } else if(b.dataset.rx) cancel(); else if(b.dataset.rstop) finish(); else if(b.dataset.rgo){ if(R.tg) choose(R.tg); } });
   function clearT(){ R.tm.forEach(clearTimeout); R.tm=[]; clearInterval(R.clk); R.clk=0; }
   function cancel(msg){ clearT(); R.st='idle'; R.tg=null; R.ev=[]; R.open=[]; blink(false); ask.classList.remove('on'); btn.classList.remove('rec','recArm'); btn.textContent='REC'; showBar(); if(msg!==false) say('REC','CANCELLED'); }
-  function arm(){ audio(); R.st='arm'; const i=lastPad; R.tg=(i!=null&&!(pads[i]&&pads[i].hold))?{kind:'pad',i}:null; blink(!R.tg); if(R.tg) mark(); btn.classList.add('rec'); showBar(); say('REC',R.tg?'PAD '+(R.tg.i+1)+' · TAP START OR REC TO GO':'TAP A PAD TO RECORD INTO'); } /* WEB 1.22: REC lives in PAD EDIT and records into the selected pad */
+  function arm(){ audio(); R.st='arm'; const i=lastPad; R.tg=(i!=null&&!(pads[i]&&pads[i].hold))?{kind:'pad',i}:null; blink(true); if(R.tg) mark(); btn.classList.add('rec'); showBar(); say('REC',R.tg?'START: PAD '+(R.tg.i+1)+' · OR TAP A PAD OR THE PLAYER':'TAP A PAD OR THE PLAYER TO RECORD INTO'); } /* WEB 1.23: the selected pad is ready, or pick another pad or the player */ /* WEB 1.22: REC lives in PAD EDIT and records into the selected pad */
   /* the click */
   function tick(when,acc){ if(!ctx) return; const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.value=acc?1760:1180; o.type='sine'; g.gain.setValueAtTime(0,when); g.gain.linearRampToValueAtTime(acc?.5:.32,when+.002); g.gain.exponentialRampToValueAtTime(.0001,when+.05); o.connect(g); g.connect(master); o.start(when); o.stop(when+.06); }
   const ctxAt=t=>ctx.currentTime+(t-performance.now())/1000;
@@ -3047,7 +3047,7 @@ function smpReshape(what,val){ snap(); let n=0;
   /* picking where to record: pads and the player swallow the tap */
   let swallow=null;
   addEventListener('pointerdown',e=>{ if(R.st!=='arm') return; if(e.target.closest('#recBar,#recAsk,#bRec')) return;
-    const pe=e.target.closest('.pad[data-i]'), sp=false;
+    const pe=e.target.closest('.pad[data-i]'), sp=!pe&&e.target.closest('#bigGlass')&&!e.target.closest('button,select,input,label');
     if(!pe&&!sp) return; e.preventDefault(); e.stopImmediatePropagation(); swallow=e.pointerId;
     if(pe){ const i=+pe.dataset.i; if(pads[i]&&pads[i].hold){ say('PAD '+(i+1)+' IS LOCKED','PICK ANOTHER PAD OR UNLOCK IT'); return; } choose({kind:'pad',i}); } else choose({kind:'spw'}); },true);
   ['pointerup','click','pointercancel'].forEach(t=>addEventListener(t,e=>{ if(swallow!=null&&e.pointerId===swallow||swallow!=null&&t==='click'){ e.preventDefault(); e.stopImmediatePropagation(); if(t!=='pointerup') swallow=null; else setTimeout(()=>swallow=null,60); } },true));
