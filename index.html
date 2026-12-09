@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.33">
+<meta name="mps16-web-build" content="1.34">
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
 <title>MPS-16 ver WEB</title>
@@ -791,7 +791,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.33</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.34</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -3531,7 +3531,7 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
     if(window.mpsFitText) setTimeout(window.mpsFitText,0); };
   if(sb) new MutationObserver(apply).observe(sb,{attributes:true,attributeFilter:['class']}); }
 /* WEB 1.33: the player window moves like the tempo box when SEED and SAMPLE swap.
-   The key chip and sharp/flat button (in both modes) glide to their new spot with the same spring; everything new pops in row by row, top to bottom, with the tempo grid's pop. Taps are never blocked */
+   The key chip and sharp/flat button (in both modes) glide to their new spot with the same spring; SAMPLE's new contents pop in row by row with the tempo grid's pop; SEED's rows fade in and slide down from the top as whole rows (WEB 1.34). Taps are never blocked */
 { const glass=q('#bigGlass'), cut=q('#cutBox'); let last=null, was=document.body.classList.contains('seed'), ready=false;
   const snap=()=>{ if(cut&&cut.offsetParent) last=cut.getBoundingClientRect(); };
   addEventListener('pointerdown',snap,true); addEventListener('dragstart',snap,true); setTimeout(()=>{ snap(); ready=true; },1200);
@@ -3543,6 +3543,7 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
   const run=seed=>{ if(!glass||!glass.animate) return;
     if(cut&&last){ const b=cut.getBoundingClientRect(), k=(glass.getBoundingClientRect().width/glass.offsetWidth)||1; const dx=(last.left-b.left)/k, dy=(last.top-b.top)/k;
       if(Math.abs(dx)+Math.abs(dy)>1) cut.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'translate(0,0)'}],{duration:560,easing:'cubic-bezier(.22,1.2,.36,1)',fill:'backwards'}); }
+    if(seed){ [...glass.querySelectorAll('#chHead, #chKeys, #bwBody .strip.short, #bwFoot')].filter(e=>e.offsetParent).forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(-36px)'},{opacity:1,transform:'translateY(0)'}],{duration:560,delay:i*60,easing:'cubic-bezier(.22,1.2,.36,1)',fill:'backwards'})); snap(); return; }
     const els=pieces(seed).map(e=>({e,r:e.getBoundingClientRect()})); const rows=[];
     els.sort((x,y)=>x.r.top-y.r.top).forEach(o=>{ const row=rows.find(R=>Math.abs(R.top-o.r.top)<12); if(row) row.items.push(o); else rows.push({top:o.r.top,items:[o]}); });
     rows.forEach((R,ri)=>R.items.sort((x,y)=>x.r.left-y.r.left).forEach((o,ci)=>pop(o.e,120+ri*90+Math.min(ci,14)*18)));
