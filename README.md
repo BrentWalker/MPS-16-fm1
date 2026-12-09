@@ -1,0 +1,14 @@
+# MPS-16 ver WEB
+
+Source for the browser version of MPS-16. The whole app is one self-contained file, `index.html`.
+
+Live: https://brentwalker.github.io/MPS-16-fm1/web/
+
+## How it ships
+
+1. Edit `index.html` here on the `web` branch and bump `WEB_BUILD` in it.
+2. Commit here, so every build has history.
+3. Copy the files into `web/` on the `gh-pages` branch and push. GitHub Pages deploys it.
+
+The FM1 site workflow (`site.yml` on `main`) rebuilds `gh-pages` but carries `web/` forward untouched,
+so FM1 publishes never overwrite the web version, and nothing FM1 goes in `web/`.
