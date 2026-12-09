@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.20">
+<meta name="mps16-web-build" content="1.21">
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
 <title>MPS-16 ver WEB</title>
@@ -783,7 +783,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.20</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.21</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -2939,7 +2939,7 @@ const _drL=drawTrim; drawTrim=function(){ const r=_drL.apply(this,arguments); he
   const moveTo=x=>{ if(!sc) return; const W=nav.clientWidth, sw=sc.scrollWidth; sc.scrollLeft=(x-grab)/W*sw; later2(); };
   nav.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); try{ nav.setPointerCapture(e.pointerId); }catch(_){} sc=scroller(); if(!sc) return; pts.set(e.pointerId,xOf(e));
     if(pts.size===1){ const W=nav.clientWidth, f=W/sc.scrollWidth, vx=sc.scrollLeft*f, vw=sc.clientWidth*f, x=xOf(e); pin=null; edge=null;
-      const eg=Math.max(18,Math.min(30,vw/3)); if(Math.abs(x-vx)<=eg&&x<vx+vw/2) edge={side:'L',R:vx+vw}; else if(Math.abs(x-(vx+vw))<=eg) edge={side:'R',L:vx}; if(edge) return;
+      const eg=Math.max(18,Math.min(30,vw/3)), inner=Math.min(12,Math.max(4,vw/4)), atL=vx<=1, atR=vx+vw>=W-1; /* WEB 1.21: zoom only on the handles; a handle against the end of the strip grabs instead */ if(!atL&&x>=vx-eg&&x<=vx+inner) edge={side:'L',R:vx+vw}; else if(!atR&&x<=vx+vw+eg&&x>=vx+vw-inner) edge={side:'R',L:vx}; else if(atL&&!atR&&x>=vx+vw-inner&&x<=vx+vw+eg) edge={side:'R',L:vx}; else if(atR&&!atL&&x>=vx-eg&&x<=vx+inner) edge={side:'L',R:vx+vw}; else if(atL&&atR){ if(x<=vx+inner+eg/2) edge={side:'L',R:vx+vw}; else if(x>=vx+vw-inner-eg/2) edge={side:'R',L:vx}; } if(edge) return;
       grab=(x>=vx&&x<=vx+vw)?x-vx:vw/2; moveTo(x); }
     else if(pts.size===2){ const a=[...pts.values()]; pin={d0:Math.abs(a[0]-a[1])||1,z0:S[window.__spwZKey()]||1,c:(sc.scrollLeft+sc.clientWidth/2)/sc.scrollWidth}; } });
   nav.addEventListener('pointermove',e=>{ if(!pts.has(e.pointerId)) return; pts.set(e.pointerId,xOf(e));
