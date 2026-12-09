@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.23">
+<meta name="mps16-web-build" content="1.24">
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
 <title>MPS-16 ver WEB</title>
@@ -659,6 +659,7 @@ img,svg,canvas{-webkit-user-drag:none;-webkit-touch-callout:none!important}
 #midiPanel.on{display:flex}
 #midiPanel .mt{font:700 11px 'JetBrains Mono',monospace;letter-spacing:.08em;color:#ADCFDE}
 #midiPanel .mtr{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#midiPanel .mg.trg{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr} #midiPanel .mg.mgr{grid-template-columns:repeat(9,1fr);grid-template-rows:1fr} #asgRow .hbtn{font-size:12px!important;letter-spacing:.06em!important}
 #midiPanel .mdone{border:0;border-radius:8px;background:#ADCFDE;color:#313043;font:700 12px 'Space Grotesk',sans-serif;letter-spacing:.1em;padding:7px 14px;cursor:pointer}
 #asgRow{display:flex;gap:8px;padding:6px 14px 2px}
 #asgRow .hbtn{flex:1;height:40px;font:700 13px 'Space Grotesk',sans-serif;letter-spacing:.1em;border-radius:10px;background:linear-gradient(160deg,#424C60,#313043);color:#FFFFFF;border:1px solid rgba(173,207,222,.35)}
@@ -787,7 +788,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.23</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.24</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -2729,7 +2730,31 @@ let midiCtx=null;
   const layer=document.createElement('div'); layer.id='midiLayer'; layer.style.display='none'; stage.appendChild(layer);
   const panel=document.createElement('div'); panel.id='midiPanel'; host.appendChild(panel);
   let kind='midi'; /* WEB 1.22: ASSIGN MIDI and ASSIGN SOUND are two screens, opened from SETUP */
-  const drawPanel=()=>{ const ea=mode===2?'KEYS AND PADS':'SECTIONS';
+  /* WEB 1.24: TRIGGER (THROUGH, LOOP, HOLD, REVERSE) and MUTE GROUP (1 to 8, OFF) for the pads, on one screen */
+  const TRN={through:'THROUGH',loop:'LOOP',hold:'HOLD',reverse:'REVERSE'};
+  const TM=()=>{ if(!S.trigMap) S.trigMap={g:{},it:{},mg:{},mit:{}}; ['g','it','mg','mit'].forEach(k=>S.trigMap[k]=S.trigMap[k]||{}); return S.trigMap; };
+  const trigOf=i=>{ const m=TM(), k='pad:'+i; return m.it[k]||m.g[i<8?'chord':'prog']||null; };
+  const mgOf=i=>{ const m=TM(), k='pad:'+i; return m.mit[k]!=null?m.mit[k]:(m.mg[i<8?'chord':'prog']||0); };
+  window.__trig={trigOf,mgOf};
+  let tsel={t:'trig',v:'loop'};
+  const trLabel=i=>{ const t=trigOf(i), g=mgOf(i); return (t?TRN[t]:'AS IS')+(g?' · MG '+g:''); };
+  const drawTrigPanel=()=>{ const ea=mode===2?'PADS':'PAD ROWS';
+    panel.innerHTML=`<div class="mtr"><div class="mt">TRIGGER · ${mode===2?'EACH PAD':'PAD ROWS'}</div><button class="mdone" data-done="1">DONE</button></div><div class="ms">LIGHT A TRIGGER OR A MUTE GROUP, THEN TAP ${ea}. PADS IN A MUTE GROUP CUT EACH OTHER OFF</div>
+      <div class="ml">TRIGGER</div><div class="mg trg">${Object.keys(TRN).map(k=>`<button data-tt="${k}" style="--mc:#ADCFDE" class="${tsel.t==='trig'&&tsel.v===k?'on':''}">${TRN[k]}</button>`).join('')}</div>
+      <div class="ml">MUTE GROUP</div><div class="mg mgr">${Array.from({length:8},(_,k)=>`<button data-tm="${k+1}" style="--mc:#DC7B78" class="${tsel.t==='mg'&&tsel.v===k+1?'on':''}">${k+1}</button>`).join('')}<button data-tm="0" style="--mc:#DC7B78" class="${tsel.t==='mg'&&tsel.v===0?'on':''}">OFF</button></div>`;
+    panel.querySelectorAll('button[data-tt]').forEach(b=>b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); tsel={t:'trig',v:b.dataset.tt}; drawTrigPanel(); }));
+    panel.querySelectorAll('button[data-tm]').forEach(b=>b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); tsel={t:'mg',v:+b.dataset.tm}; drawTrigPanel(); }));
+    const dn=panel.querySelector('[data-done]'); if(dn) dn.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); close(); }); };
+  const zoneT=(r,text,label,cls,onTap)=>{ if(!r) return null; const z=document.createElement('div'); z.className='mz'+(cls?' '+cls:''); z.style.cssText=`left:${r.l-3}px;top:${r.t-3}px;width:${r.w+6}px;height:${r.h+6}px;--mc:${tsel.t==='mg'?'#DC7B78':'#ADCFDE'}`; z.innerHTML=text+(label?`<small>${label}</small>`:'');
+    z.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); onTap(); z.classList.add('flash'); setTimeout(()=>z.classList.remove('flash'),180); }); layer.appendChild(z); return z; };
+  const drawTrig=()=>{ const m=TM();
+    [['chord','PAD ROWS 1 AND 2',[0,1,2,3,4,5,6,7]],['prog','PAD ROWS 3 AND 4',[8,9,10,11,12,13,14,15]]].forEach(([g,label,idx])=>{
+      if(mode===1){ const gt=m.g[g], gm=m.mg[g]||0; zoneT(rectIn(groupEls[g]()),(gt?TRN[gt]:'AS IS')+(gm?' · MG '+gm:''),label,'zg low',()=>{
+          if(tsel.t==='trig'){ m.g[g]=tsel.v; idx.forEach(i=>delete m.it['pad:'+i]); } else { m.mg[g]=tsel.v; idx.forEach(i=>delete m.mit['pad:'+i]); }
+          save(); draw(); say(label,tsel.t==='trig'?'TRIGGER: '+TRN[tsel.v]:(tsel.v?'MUTE GROUP '+tsel.v:'NO MUTE GROUP')); });
+        idx.forEach(i=>{ const k='pad:'+i; if(m.it[k]==null&&m.mit[k]==null) return; const el=q(`#pads .pad[data-i="${i}"]`), r=rectIn([el]); if(!r) return; const d=document.createElement('div'); d.className='mk'; d.style.cssText=`left:${r.l+r.w-16}px;top:${r.t+2}px;--mc:#ADCFDE`; d.textContent='•'; layer.appendChild(d); }); }
+      else idx.forEach(i=>{ const el=q(`#pads .pad[data-i="${i}"]`); zoneT(rectIn([el]),trLabel(i),String(i+1),'it',()=>{ const k='pad:'+i; if(tsel.t==='trig') m.it[k]=tsel.v; else m.mit[k]=tsel.v; save(); draw(); }); }); }); };
+  const drawPanel=()=>{ if(kind==='trig'){ drawTrigPanel(); return; } const ea=mode===2?'KEYS AND PADS':'SECTIONS';
     panel.innerHTML=kind==='midi'
       ?`<div class="mtr"><div class="mt">ASSIGN MIDI · ${mode===2?'EACH KEY AND PAD':'EACH SECTION'}</div><button class="mdone" data-done="1">DONE</button></div><div class="ms">LIGHT A CHANNEL, THEN TAP ${ea}. A SECTION ON MIDI PLAYS ONLY MIDI, NO SOUND HERE. OFF: BACK TO ITS SOUND</div>
       <div class="mg">${Array.from({length:16},(_,k)=>`<button data-ch="${k+1}" style="--mc:${col(k+1)}" class="${sel===k+1?'on':''}">${k+1}</button>`).join('')}<button data-ch="off" class="off${sel==='off'?' on':''}" style="--mc:#DC7B78">OFF · NO MIDI</button></div>`
@@ -2745,19 +2770,19 @@ let midiCtx=null;
     z.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); onTap(); z.classList.add('flash'); setTimeout(()=>z.classList.remove('flash'),180); }); layer.appendChild(z); return z; };
   const groupEls={ seedKb:()=>qa('#chHead .pno button'), seedCh:()=>{ const st=q('#bwBody .strip.short'); return st?[st]:[]; }, padKb:()=>qa('#kb [data-pc]'), prog:()=>[8,9,10,11,12,13,14,15].map(i=>q(`#pads .pad[data-i="${i}"]`)), chord:()=>[0,1,2,3,4,5,6,7].map(i=>q(`#pads .pad[data-i="${i}"]`)) };
   const itemsOf=g=>g==='seedKb'?qa('#chHead .pno button').map(b=>[b,'seedKb:'+NN.indexOf(b.textContent),b.textContent]):g==='padKb'?(()=>{ const ws=qa('#kb .wk'); return qa('#kb [data-pc]').map(d=>{ const up=d.classList.contains('wk')&&ws.indexOf(d)===ws.length-1&&ws.length>7; return [d,'padKb:'+d.dataset.pc+(up?'u':''),d.textContent]; }); })():g==='prog'||g==='chord'?groupEls[g]().filter(Boolean).map(d=>[d,'pad:'+d.dataset.i,String(+d.dataset.i+1)]):[];
-  const draw=()=>{ layer.innerHTML=''; if(!mode) return; const m=M();
+  const draw=()=>{ layer.innerHTML=''; if(!mode) return; if(kind==='trig'){ drawTrig(); return; } const m=M();
     GROUPS.forEach(([g,label])=>{ const its=itemsOf(g);
       if(mode===1||g==='seedCh'){ zone(rectIn(groupEls[g]()),chOf(g),label,(g==='prog'||g==='chord')?'zg low':'zg side',()=>{ const v=valFor(g); m.g[g]=v; Object.keys(m.it).forEach(k=>{ if(k.split(':')[0]===(g==='prog'||g==='chord'?'pad':g)&&(g!=='prog'&&g!=='chord'||itemsOf(g).some(x=>x[1]===k))) delete m.it[k]; }); save(); draw(); say(label,v>0?'MIDI CHANNEL '+v+', NO SOUND HERE':'SOUND: '+vName(v)); });
         if(mode===1) its.forEach(([el,k])=>{ if(m.it[k]==null) return; const r=rectIn([el]); if(!r) return; const d=document.createElement('div'); d.className='mk'; d.style.cssText=`left:${r.l+r.w-16}px;top:${r.t+2}px;--mc:${col(m.it[k])}`; d.textContent=m.it[k]>0?m.it[k]:vName(m.it[k]).slice(0,1); layer.appendChild(d); }); }
       else its.forEach(([el,k,t])=>{ const z=zone(rectIn([el]),chOf(g,k),'','it',()=>{ const v=valFor(g,k); if(v==null) delete m.it[k]; else m.it[k]=v; save(); draw(); }); if(z&&el.classList.contains('wk')&&g==='seedKb'){ z.style.justifyContent='flex-end'; z.style.paddingBottom='3px'; z.style.zIndex='0'; } else if(z&&el.classList.contains('bk')) z.style.zIndex='1'; }); }); };
-  const open=(md,kd)=>{ kind=kd; mode=md; sel=kd==='midi'?1:-1; document.body.classList.add('midiOn'); panel.classList.add('on'); layer.style.display='block'; try{ panic(); }catch(e){} try{ const sc=q('#setClose'); if(q('#setup')&&getComputedStyle(q('#setup')).display!=='none'&&sc) sc.click(); }catch(e){} drawPanel(); draw(); };
-  const close=()=>{ const kd=kind; mode=0; document.body.classList.remove('midiOn'); panel.classList.remove('on'); layer.style.display='none'; layer.innerHTML=''; say(kd==='midi'?'ASSIGN MIDI':'ASSIGN SOUND','SAVED'); };
+  const open=(md,kd)=>{ kind=kd; mode=md; sel=kd==='midi'?1:-1; if(kd==='trig') tsel={t:'trig',v:'loop'}; document.body.classList.add('midiOn'); panel.classList.add('on'); layer.style.display='block'; try{ panic(); }catch(e){} try{ const sc=q('#setClose'); if(q('#setup')&&getComputedStyle(q('#setup')).display!=='none'&&sc) sc.click(); }catch(e){} drawPanel(); draw(); };
+  const close=()=>{ const kd=kind; mode=0; document.body.classList.remove('midiOn'); panel.classList.remove('on'); layer.style.display='none'; layer.innerHTML=''; say(kd==='midi'?'ASSIGN MIDI':kd==='trig'?'TRIGGER':'ASSIGN SOUND','SAVED'); };
   { const row=document.createElement('div'); row.id='asgRow';
-    row.innerHTML='<button class="hbtn" id="bAsgMidi" data-probe="ASSIGN MIDI: tap to give each section a MIDI channel, hold to give each key and pad its own. A section on MIDI plays only MIDI.">ASSIGN MIDI</button><button class="hbtn" id="bAsgSnd" data-probe="ASSIGN SOUND: tap to give each section one of the sounds, hold to give each key and pad its own.">ASSIGN SOUND</button>';
+    row.innerHTML='<button class="hbtn" id="bAsgMidi" data-probe="ASSIGN MIDI: tap to give each section a MIDI channel, hold to give each key and pad its own. A section on MIDI plays only MIDI.">ASSIGN MIDI</button><button class="hbtn" id="bAsgSnd" data-probe="ASSIGN SOUND: tap to give each section one of the sounds, hold to give each key and pad its own.">ASSIGN SOUND</button><button class="hbtn" id="bAsgTrg" data-probe="TRIGGER: how pads play (THROUGH, LOOP, HOLD, REVERSE) and MUTE GROUPS. Tap: pad rows. Hold: each pad.">TRIGGER</button>';
     const sh=q('#setup .sh'); if(sh) sh.after(row);
-    [['#bAsgMidi','midi'],['#bAsgSnd','sound']].forEach(([id,kd])=>{ const b=row.querySelector(id); let ht=null, held=false;
-      b.addEventListener('pointerdown',e=>{ if(probing()) return; e.preventDefault(); held=false; ht=setTimeout(()=>{ ht=null; held=true; open(2,kd); say(kd==='midi'?'ASSIGN MIDI':'ASSIGN SOUND','EACH KEY AND PAD ON ITS OWN'); },450); });
-      b.addEventListener('pointerup',()=>{ if(held){ held=false; return; } if(ht){ clearTimeout(ht); ht=null; open(1,kd); say(kd==='midi'?'ASSIGN MIDI':'ASSIGN SOUND',kd==='midi'?'LIGHT A CHANNEL, TAP SECTIONS':'LIGHT A SOUND, TAP SECTIONS'); } });
+    [['#bAsgMidi','midi'],['#bAsgSnd','sound'],['#bAsgTrg','trig']].forEach(([id,kd])=>{ const b=row.querySelector(id); let ht=null, held=false;
+      b.addEventListener('pointerdown',e=>{ if(probing()) return; e.preventDefault(); held=false; ht=setTimeout(()=>{ ht=null; held=true; open(2,kd); say(kd==='midi'?'ASSIGN MIDI':kd==='trig'?'TRIGGER':'ASSIGN SOUND',kd==='trig'?'EACH PAD ON ITS OWN':'EACH KEY AND PAD ON ITS OWN'); },450); });
+      b.addEventListener('pointerup',()=>{ if(held){ held=false; return; } if(ht){ clearTimeout(ht); ht=null; open(1,kd); say(kd==='midi'?'ASSIGN MIDI':kd==='trig'?'TRIGGER':'ASSIGN SOUND',kd==='midi'?'LIGHT A CHANNEL, TAP SECTIONS':kd==='trig'?'LIGHT A TRIGGER OR GROUP, TAP PAD ROWS':'LIGHT A SOUND, TAP SECTIONS'); } });
       b.addEventListener('pointercancel',()=>{ if(ht){ clearTimeout(ht); ht=null; } }); }); }
   addEventListener('resize',()=>{ if(mode) setTimeout(draw,120); });
   const _rfM=refresh; refresh=function(){ _rfM.apply(this,arguments); if(mode) requestAnimationFrame(draw); };
@@ -2931,7 +2956,7 @@ const _spL=startPad; startPad=function(i){ if(latched[i]&&active[i]){ latched[i]
 const _rlL=releasePad; releasePad=function(i){ held[i]=0; if(latched[i]&&active[i]) return; const st=active[i]; if(st&&st.looped){ stopPad(i); return; } return _rlL.apply(this,arguments); };
 const _stL=stopPad; stopPad=function(i){ latched[i]=0; const r=_stL.apply(this,arguments); headGo(); return r; };
 function setLatch(v){ latchOn=v; q('#bLatch').classList.toggle('on',v); if(!v) for(let j=0;j<16;j++) if(latched[j]){ latched[j]=0; if(!held[j]) stopPad(j); } }
-q('#bLatch').addEventListener('pointerdown',e=>{ if(probing()) return; e.preventDefault(); setLatch(!latchOn); say('LATCH',latchOn?'ON · PADS KEEP PLAYING · TAP ONE TO STOP IT':'OFF'); });
+q('#bLatch').addEventListener('pointerdown',e=>{ if(probing()) return; e.preventDefault(); setLatch(!latchOn); say('LATCH',latchOn?'ON · EVERY PAD LOOPS · TAP ONE TO STOP IT':'OFF · PADS BACK TO THEIR TRIGGERS'); });
 const _drL=drawTrim; drawTrim=function(){ const r=_drL.apply(this,arguments); headGo(); return r; };
 
 
@@ -3454,6 +3479,24 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
   const _fsH=fitStage; fitStage=function(){ const r=_fsH.apply(this,arguments); requestAnimationFrame(place); return r; };
   const _rbH=renderBig; renderBig=function(){ const r=_rbH.apply(this,arguments); requestAnimationFrame(place); setTimeout(place,80); return r; };
   addEventListener('resize',()=>setTimeout(place,100)); setTimeout(place,300); setTimeout(place,1500); }
+/* WEB 1.24: TRIGGER and MUTE GROUP at play time. Pads not set keep how they played before. LATCH on: every pad keeps going (loops) */
+{ const T=window.__trig; const mapM={through:'oneshot',loop:'loop',hold:'gate'};
+  const lenOf=it=>{ try{ return typeof padLen==='function'?padLen(it):(it.len||4); }catch(_){ return it.len||4; } };
+  const revItem=it=>{ const L0=lenOf(it); let ns=it.type==='chord'?(it.pitches||[]).map(x=>({p:x,s:0,d:(it.fx&&it.fx.clen)||L0,v:it.vel||100})):JSON.parse(JSON.stringify(it.notes||[]));
+    try{ if(typeof perform==='function') ns=perform(it,ns)||ns; }catch(_){}
+    let a=0,b=L0; try{ if(typeof win==='function'){ const w=win(it); if(w&&w.length===2&&w[1]>w[0]){ a=w[0]; b=w[1]; } } }catch(_){}
+    ns=ns.filter(n=>n.s>=a-1e-6&&n.s<b-1e-6).map(n=>{ const s0=n.s-a, d=Math.min(n.d,b-n.s); return {p:n.p,s:Math.max(0,(b-a)-s0-d),d,v:n.v||100}; }).sort((x,y)=>x.s-y.s);
+    const r=JSON.parse(JSON.stringify(it)); r.type='phrase'; r.notes=ns; r.len=b-a; r.mode='oneshot'; r.fx={}; delete r.pitches; delete r.ps; delete r.pe; r._rev=1; return r; };
+  const _spT=startPad; startPad=function(i){ const it=pads[i]; if(!it||!T) return _spT.apply(this,arguments);
+    const t=T.trigOf(i), g=T.mgOf(i);
+    if(t==='loop'&&!latchOn&&active[i]&&it.type==='chord'){ stopPad(i); return; }
+    if(g){ for(let j=0;j<16;j++) if(j!==i&&active[j]&&T.mgOf(j)===g) stopPad(j); }
+    if(t&&mapM[t]){ if(it._m0===undefined) it._m0=it.mode||'global'; it.mode=mapM[t]; } else if(it._m0!==undefined){ it.mode=it._m0; delete it._m0; }
+    if(t==='reverse'&&!latchOn){ const rv=revItem(it); if(!rv.notes.length) return _spT.apply(this,arguments); pads[i]=rv; let r; try{ r=_spT.apply(this,arguments); } finally{ pads[i]=it; } const st=active[i]; if(st) st._pad=it; return r; }
+    const r=_spT.apply(this,arguments); const st=active[i];
+    if(st&&it.type==='chord'&&t==='through'&&!latchOn){ const ms=lenOf(it)*beatMs(); st.timers.push(setTimeout(()=>{ if(active[i]===st&&!latched[i]) stopPad(i); },ms)); }
+    return r; };
+  const _rpT=releasePad; releasePad=function(i){ const it=pads[i]; if(it&&T&&active[i]&&!latchOn){ const t=T.trigOf(i); if(t==='loop'||t==='reverse'||(t==='through'&&it.type==='chord')){ held[i]=0; return; } } return _rpT.apply(this,arguments); }; }
 /* WEB 1.3: a long jog value shrinks just enough to fit its line */
 { const jv=q('#jVal'); const fitJ=()=>{ const L=jv.textContent.length, f=L>14?Math.max(11,Math.floor(17*14/L))+'px':''; if(jv.style.fontSize!==f) jv.style.fontSize=f; }; new MutationObserver(fitJ).observe(jv,{childList:true,characterData:true,subtree:true}); fitJ(); }
 const fitCss=document.createElement('style'); fitCss.id='fitCss'; document.head.appendChild(fitCss);
