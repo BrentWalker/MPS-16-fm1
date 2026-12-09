@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.10">
+<meta name="mps16-web-build" content="1.11">
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
 <title>MPS-16 ver WEB</title>
@@ -809,7 +809,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.10</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.11</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -1688,7 +1688,7 @@ const probeText=el=>{ const p=el.closest('[data-probe]'); if(p) return p.dataset
   const lab=el.closest('label,.ctl,.ctl2,.row'); const t=(el.textContent||el.value||'').trim()||(lab&&lab.textContent.trim().slice(0,80))||'';
   return t?('“'+t.slice(0,60)+'”: a TOOLS control. Its label says what it does.'):null; };
 ['pointerdown','click','input','change','keydown'].forEach(ev=>document.addEventListener(ev,e=>{ if(!probe) return;
-  if(e.target.closest('#probeBtn')) return; if(ev==='keydown'&&e.key!==' '&&e.key!=='Enter') return;
+  if(e.target.closest('#probeBtn,#probeX,#bAnalyze')) return; if(ev==='keydown'&&e.key!==' '&&e.key!=='Enter') return;
   e.preventDefault(); e.stopPropagation(); if(ev==='pointerdown'||ev==='keydown'){ const t=probeText(e.target); if(t) $('#probeOut').innerHTML='<b>ANALYZE</b>: '+t; } },true));
 window.addEventListener('resize',()=>renderSurface());
 if(notes.length) omDetectKey();
@@ -3410,6 +3410,14 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
 /* WEB 1.8: the app's title in Fire at the top of the PAD EDIT panel, PAD EDIT under it */
 { const L=q('#lowIn'); if(L){ const t=document.createElement('div'); t.id='appTitle'; t.textContent='MPS-16'; t.style.cssText="font:700 26px 'Space Grotesk',sans-serif;letter-spacing:.06em;color:#DC7B78;line-height:30px;margin:0 0 6px;text-shadow:0 0 10px rgba(220,123,120,.35)";
     /* TEMP: the build number, small, right after the title */ const v=document.createElement('span'); v.id='verTag'; v.textContent='WEB '+((document.querySelector('meta[name="mps16-web-build"]')||{}).content||''); v.style.cssText="font:700 9px 'JetBrains Mono',monospace;letter-spacing:.12em;color:#ADCFDE;text-shadow:none;margin-left:8px;vertical-align:middle"; t.appendChild(v); L.insertBefore(t,L.firstChild); } }
+/* WEB 1.11: an X closes the ANALYZE window (and HELP turns it off again) */
+{ const po=q('#probeOut'); if(po){ const mkX=()=>{ if(q('#probeX')) return; const x=document.createElement('button'); x.id='probeX'; x.setAttribute('aria-label','Close analyze');
+      x.innerHTML='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+      x.style.cssText='position:absolute;top:6px;right:8px;width:30px;height:30px;border:0;border-radius:8px;background:#DC7B78;color:#313043;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 3px 0 #313043;z-index:2';
+      x.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); if(document.body.classList.contains('probe')) q('#bAnalyze').click(); });
+      po.appendChild(x); };
+    po.style.paddingRight='46px'; po.style.minHeight='42px'; po.style.boxSizing='border-box';
+    new MutationObserver(()=>{ if(!q('#probeX')) mkX(); }).observe(po,{childList:true}); mkX(); } }
 /* WEB 1.3: a long jog value shrinks just enough to fit its line */
 { const jv=q('#jVal'); const fitJ=()=>{ const L=jv.textContent.length, f=L>14?Math.max(11,Math.floor(17*14/L))+'px':''; if(jv.style.fontSize!==f) jv.style.fontSize=f; }; new MutationObserver(fitJ).observe(jv,{childList:true,characterData:true,subtree:true}); fitJ(); }
 const fitCss=document.createElement('style'); fitCss.id='fitCss'; document.head.appendChild(fitCss);
