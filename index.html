@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.2">
+<meta name="mps16-web-build" content="1.3">
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
 <title>MPS-16 ver WEB</title>
@@ -809,7 +809,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.2</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.3</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -2064,7 +2064,7 @@ const PAGES=[
  {n:'KEY',help:[],jog:{t:()=>'',s:()=>{}},dials:[]},
  {n:'TRANSPOSE',help:[['JOG','TAP: MODE (MAJOR, MINOR, DORIAN...) · TURN: KEY'],['DIALS','TAP: STYLE · TURN: EXAMPLES'],['LIBRARY','DRAG ANY CHORD ONTO A PAD']],
   enter(){ armed=false; scI=-1; setSrc('lib'); }, leave(){ setSrc('file'); }, fast:1,
-  jog:{t:()=>scShort(jxCur()), s:(d,fine)=>jxTurn(d,fine), tap:()=>jxTap()},
+  jog:{t:()=>scLong(jxCur()), s:(d,fine)=>jxTurn(d,fine), tap:()=>jxTap()},
   dials:[{get n(){ const st=SEQ_STYLES[S.seqStyle||0]; return 'SET '+((S.seqSet||0)+1)+' OF '+seqSets(S.seqStyle||0).length; },t:()=>SEQ_STYLES[S.seqStyle||0].n,
     f:()=>{ const n=seqSets(S.seqStyle||0).length; return n>1?(S.seqSet||0)/(n-1):0; },
     tap:(d=1)=>{ const L=SEQ_STYLES.length, si=(((S.seqStyle||0)+d)%L+L)%L; applySeq(si,0); kitRebuild('SEQUENCE',SEQ_STYLES[si].n); },
@@ -3382,10 +3382,12 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
 /* ===== FIT ANY LANDSCAPE SCREEN: the layout stretches to the screen's shape (iPad 12.9 to iPad mini), no empty edges ===== */
 /* WEB 1.2: SEED, SAMPLE and LOAD move out of the player window into their own column */
 { const mc=document.createElement('div'); mc.className='abs'; mc.id='modeCol'; q('#stage').appendChild(mc); [q('[data-src="lib"]'),q('[data-src="file"]'),q('#bLoad')].forEach(b=>{ if(b) mc.appendChild(b); }); }
+/* WEB 1.3: a long jog value shrinks just enough to fit its line */
+{ const jv=q('#jVal'); const fitJ=()=>{ const L=jv.textContent.length, f=L>14?Math.max(11,Math.floor(17*14/L))+'px':''; if(jv.style.fontSize!==f) jv.style.fontSize=f; }; new MutationObserver(fitJ).observe(jv,{childList:true,characterData:true,subtree:true}); fitJ(); }
 const fitCss=document.createElement('style'); fitCss.id='fitCss'; document.head.appendChild(fitCss);
 const sap=document.createElement('div'); sap.style.cssText='position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none'; document.body.appendChild(sap);
 function layoutFor(H){ const m=20, bot=H-20, r=Math.round; /* WEB 1.1: outer margin, inner margin and every gap are 10 */
-  const W=200, JH=316, rx=1346-W, R=rx-10, dz=m+JH+10, slot=(bot-dz+10)/3, dh=r(slot-10), ks=Math.max(56,Math.min(90,dh-76)); /* WEB 1.2: right column 200 wide, nothing scaled so text keeps its size */
+  const W=200, JH=326, rx=1346-W, R=rx-10, dz=m+JH+10, slot=(bot-dz+10)/3, dh=r(slot-10), ks=Math.max(56,Math.min(90,dh-76)); /* WEB 1.2: right column 200 wide, nothing scaled so text keeps its size */
   const oldTop=r(clamp(300-(1024-H)*0.45,210,300)), topH=r(clamp(250-(1024-H)*0.35,200,250)), gain=Math.max(0,oldTop-topH), kbH=86+gain, y0=m+topH+10, avail=bot-y0;
   const pnH=r(clamp((topH-100)*0.4,40,60)), stH=topH-pnH-124;
   const fh=r(clamp((avail-64)*0.4,160,228)), eh=avail-64-fh, pw=R-450, ph=bot-y0-kbH-16;
@@ -3393,16 +3395,16 @@ function layoutFor(H){ const m=20, bot=H-20, r=Math.round; /* WEB 1.1: outer mar
 .unit{left:10px!important;top:10px!important;width:1346px!important;height:${H-20}px!important}
 #trkLane{left:20px!important;top:${m}px!important}
 #jogU{left:${rx}px!important;top:${m}px!important;width:${W}px!important;height:${JH}px!important;transform:none!important;border-radius:28px!important}
-#jLedW{left:12px!important;right:12px!important;top:12px!important;height:40px!important;border-radius:9px!important}
-#jLed{left:6px!important;right:6px!important;top:5px!important;height:30px!important;padding:0 9px!important;font-size:14px!important}
-#jVal{font-size:12px!important;max-width:96px!important}
-#jLed.two{padding:0 8px!important}#jLed.two #jMode{font-size:12px!important}#jLed.two #jVal{font-size:11px!important;max-width:100%!important}
-#jDots{top:59px!important}
-#jPick{left:10px!important;right:10px!important;top:70px!important}
-#jRingW{left:${r((W-144)/2)}px!important;top:72px!important;transform:scale(${144/248});transform-origin:0 0}
-#jPM{left:14px!important;right:14px!important;top:226px!important;height:40px!important;border-radius:14px!important;padding:5px 6px!important;gap:6px!important}
+#jLedW{left:10px!important;right:10px!important;top:10px!important;height:48px!important;border-radius:9px!important}
+#jLed,#jLed.two{left:0!important;right:0!important;top:0!important;height:48px!important;padding:0!important;display:block!important;border-radius:9px!important;background:#313043!important}
+#jMode,#jLed.two #jMode{position:absolute;left:10px;top:5px;right:8px;font:700 10px 'JetBrains Mono',monospace!important;letter-spacing:.12em!important;color:rgba(255,255,255,.6)!important;text-shadow:none!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#jVal,#jLed.two #jVal{position:absolute;left:10px;right:8px;top:20px;max-width:none!important;font:700 17px 'JetBrains Mono',monospace;letter-spacing:.06em!important;color:#DC7B78;text-shadow:0 0 6px #DC7B78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#jDots{top:69px!important}
+#jPick{left:10px!important;right:10px!important;top:80px!important}
+#jRingW{left:${r((W-144)/2)}px!important;top:82px!important;transform:scale(${144/248});transform-origin:0 0}
+#jPM{left:14px!important;right:14px!important;top:236px!important;height:40px!important;border-radius:14px!important;padding:5px 6px!important;gap:6px!important}
 #jPM button{font-size:20px!important}
-#jFill{left:14px!important;right:14px!important;top:276px!important;height:28px!important;font-size:11px!important;border-radius:10px!important}
+#jFill{left:14px!important;right:14px!important;top:286px!important;height:28px!important;font-size:11px!important;border-radius:10px!important}
 #jHint{display:none!important}
 #dl0,#dl1,#dl2{left:${rx}px!important;width:${W}px!important;height:${dh}px!important;transform:none!important;border-radius:20px!important}
 .dialU .dLed{left:10px!important;right:10px!important;width:auto!important;top:10px!important;height:48px!important}
