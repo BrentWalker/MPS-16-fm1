@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.3">
+<meta name="mps16-web-build" content="1.4">
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
 <title>MPS-16 ver WEB</title>
@@ -739,7 +739,7 @@ body.seed #bPlayF{display:none!important}
 
   <!-- THE SMALL WINDOW: the pad played last -->
   <div class="abs bezel" style="left:44px;top:360px;width:640px;height:300px"><div class="glass dark" id="lowIn" style="padding:12px 14px">
-    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="padName" id="pName">PLAY A PAD</span><span style="display:flex;gap:10px;align-items:center"><span id="pOct" data-probe="PAD OCTAVE: − and + move this pad down or up an octave. Hold SHIFT to move every pad."><button data-d="-1" aria-label="Pad octave down">−</button><b>OCT 0</b><button data-d="1" aria-label="Pad octave up">+</button></span><span class="mono lbl" id="pInfo" style="text-align:right"></span><button class="hbtn" id="bEdit" style="font-weight:700;letter-spacing:.06em" data-probe="EDIT: trim the pad you played last. Drag the green and red flags, or nudge them. Tap another A pad to edit it instead.">EDIT</button></span></div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="padName" id="pName">PAD EDIT</span><span style="display:flex;gap:10px;align-items:center"><span id="pOct" data-probe="PAD OCTAVE: − and + move this pad down or up an octave. Hold SHIFT to move every pad."><button data-d="-1" aria-label="Pad octave down">−</button><b>OCT 0</b><button data-d="1" aria-label="Pad octave up">+</button></span><span class="mono lbl" id="pInfo" style="text-align:right"></span><button class="hbtn" id="bEdit" style="font-weight:700;letter-spacing:.06em" data-probe="EDIT: trim the pad you played last. Drag the green and red flags, or nudge them. Tap another A pad to edit it instead.">EDIT</button></span></div>
     <canvas id="trimCv"></canvas>
     <div class="mono lbl smpOnly" style="margin-top:12px">THE NOTES</div>
     <div id="pNotes" class="smpOnly" style="display:flex;gap:10px;margin-top:6px;min-height:46px"></div>
@@ -809,7 +809,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.3</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.4</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -1801,7 +1801,7 @@ const ROM=['I','II','III','IV','V','VI','VII'];
 function padPcs(it){ const ps=it.type==='chord'?it.pitches:it.notes.map(n=>n.p); const out=[]; ps.map(p=>bridged(p)).sort((a,b)=>a-b).forEach(p=>{ const pc=((p%12)+12)%12; if(!out.includes(pc)) out.push(pc); }); return out; }
 function padRoot(it){ if(it._ch&&it._ch.length) return ((bridged(60+it._ch[0].root)%12)+12)%12; if(it._chord) return ((bridged(60+it._chord.root)%12)+12)%12; const ps=(it.type==='chord'?it.pitches:it.notes.map(n=>n.p)).map(p=>bridged(p)); return ((Math.min(...ps)%12)+12)%12; }
 function drawSmall(){ if(editMode&&editPad>=0) lastPad=editPad; const it=lastPad!=null?pads[lastPad]:null; const name=it?(it.title?bridgedTitle(it.title):(it.type==='chord'?keyName(it.pitches):'')):'';
-  q('#pName').textContent=it?'PAD '+(lastPad+1)+(name?' · '+name:''):'PLAY A PAD'; q('#expWho').textContent=it?'PAD '+(lastPad+1):'EXPAND';
+  q('#pName').textContent=it?'PAD '+(lastPad+1)+(name?' · '+name:''):'PAD EDIT'; q('#expWho').textContent=it?'PAD '+(lastPad+1):'EXPAND';
   q('#fxWho').textContent=fxMode==='pad'&&lastPad!=null?'· PAD '+(lastPad+1):'· ALL PADS';
   const nE=q('#pNotes'), oE=q('#pOver'), cE=q('#pCare'); nE.innerHTML=''; oE.innerHTML=''; cE.textContent='';
   if(!it){ q('#pInfo').textContent=''; return; }
@@ -2129,7 +2129,7 @@ const FD={
  octs:{label:'OCTAVES',c:'#7C5D48',list:[1,2,3],names:['1','2','3'],get:p=>fxg(p,'oct',1),set:(p,v)=>p.fx.oct=v}};
 const FSET={asis:['swing','humanize','length','velocity'],chord:['voicing','humanize','length','velocity'],strum:['speed','humanize','length','dir'],arp:['rate','humanize','length','octs'],pattern:['swing','humanize','length','velocity']};
 renderStrip=function(){ const box=q('#fxs'); if(!box) return; box.innerHTML=''; const p=P(), pb=pbOf(p);
-  q('#fxWho').textContent=p?'· '+PBN[pb]+' · PAD '+(lastPad+1):'· PLAY A PAD';
+  q('#fxWho').textContent=p?'· '+PBN[pb]+' · PAD '+(lastPad+1):'· PAD EDIT';
   FSET[pbSet(pb)].forEach(key=>{ const f=FD[key]; const d=document.createElement('div'); d.className='fx1'+(p?'':' off');
     d.dataset.probe=f.label+': shapes how the picked pad plays. The faders change with its PLAYBACK; HUMANIZE and LENGTH stay put.';
     d.innerHTML=`<b>${f.label}</b><div class="tr"><div class="fl" style="background:${f.c}"></div><div class="th"></div></div><small class="mono" style="color:#FFFFFF;opacity:.8"></small>`;
@@ -3413,7 +3413,10 @@ function layoutFor(H){ const m=20, bot=H-20, r=Math.round; /* WEB 1.1: outer mar
 #modeCol{left:210px;top:${m}px;width:80px;height:${topH}px;display:flex;flex-direction:column;gap:10px}
 #modeCol .tab,#modeCol #bLoad{flex:1 1 0;min-height:0;margin:0;border:0;border-radius:10px;background:linear-gradient(180deg,#57556F,#424C60);box-shadow:0 4px 0 #313043;color:#FFFFFF;font:700 13px 'Space Grotesk',sans-serif;letter-spacing:.12em;padding:0;cursor:pointer;touch-action:manipulation}
 #modeCol .tab.on{background:#ADCFDE;color:#313043;font-weight:700}
-#modeCol #bLoad{flex:0 0 28px;font-size:11px;background:#313043;box-shadow:0 3px 0 #313043,inset 0 0 0 1px #57556F}
+#modeCol [data-src="file"]{border-radius:10px 10px 0 0!important;box-shadow:none!important}
+#modeCol #bLoad{flex:0 0 28px;margin-top:-10px;font-size:11px;border-radius:0 0 10px 10px;background:#424C60;box-shadow:0 4px 0 #313043;border-top:1px solid #313043}
+#modeCol [data-src="file"].on+#bLoad{background:#7EB3D2;color:#313043}
+body.seed #modeCol #bLoad{opacity:.35;pointer-events:none}
 #modeCol .tab:active,#modeCol #bLoad:active{transform:translateY(2px);box-shadow:0 2px 0 #313043}
 #dl0{top:${r(dz)}px!important}#dl1{top:${r(dz+slot)}px!important}#dl2{top:${r(dz+2*slot)}px!important}
 #trkLane{height:${topH}px!important}
