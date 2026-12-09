@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.43">
+<meta name="mps16-web-build" content="1.44">
 <!-- TEST BUILD: WEB 1.37 is locked as the branch web-1.37 (see README). Everything after it starts with the sound designer, WEB 1.38. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -711,6 +711,10 @@ body.sdOn #midiPanel{display:none!important}
 #bpmPad button:active{background:#57556F;transform:translateY(1px)}#bpmPad button.ok{background:#ADCFDE;color:#313043;font-size:14px;letter-spacing:.08em}
 #tapBox{cursor:pointer}
 #padArea .pad .rn{position:absolute;bottom:7px;right:9px;font:700 13px 'JetBrains Mono',monospace;color:#ADCFDE;letter-spacing:.02em;pointer-events:none}
+#vwSw{display:inline-flex;gap:2px;margin-right:8px;background:#313043;border-radius:7px;padding:2px}
+#vwSw button{border:0;border-radius:5px;background:transparent;color:#ADCFDE;width:34px;height:20px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:none;opacity:.6}
+#vwSw button.on{background:#ADCFDE;color:#313043;opacity:1}
+body.seed #vwSw{display:none!important}
 #midiPanel .mdone{border:0;border-radius:8px;background:#ADCFDE;color:#313043;font:700 12px 'Space Grotesk',sans-serif;letter-spacing:.1em;padding:7px 14px;cursor:pointer}
 #asgRow{display:none;flex-direction:column;gap:8px;padding:8px 14px 10px} #setup[data-scr="midi"] #asgRow{display:flex}
 #setup .scrOut,#setup .scrIn,#setup .scrNote{display:none} #setup[data-scr="out"] .scrOut,#setup[data-scr="in"] .scrIn,#setup[data-scr="out"] .scrNote,#setup[data-scr="in"] .scrNote{display:block}
@@ -841,7 +845,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.43</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.44</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -3790,6 +3794,45 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
 /* WEB 1.41: chord pads 1 to 8 show the chord's number in the scale (I, ii, V…) in the bottom right, when the pad came from SEED's chords */
 { const _rpRn=renderPads; renderPads=function(){ const r=_rpRn.apply(this,arguments); qa('#pads .pad').forEach(d=>{ const i=+d.dataset.i, p=pads[i]; let t=d.querySelector('.rn');
     const v=i<8&&p&&p.type==='chord'&&p.tag&&/^[b#♭♯]?[ivIV]+[°ø+]?$/.test(p.tag)?p.tag:''; if(v){ if(!t){ t=document.createElement('span'); t.className='rn'; d.appendChild(t); } t.textContent=v; } else if(t) t.remove(); }); return r; }; }
+/* WEB 1.44: SAMPLE's WAVE | MIDI switch, in the player window header by the key chip.
+   WAVE (a new file opens here): the file drawn like audio, sliced at the hits (transients). − / + under the jog: fewer or more hits.
+   MIDI: the note lines, sliced at every chord change (any file). − / +: a line less or more between chord changes.
+   Tap SLICE START (dial 1): EVEN slices, tap again for the view's own slicing. Filled pads keep what they have. SEED keeps its note lines */
+{ /* the dial says HITS: TRANSIENT does not fit its label */
+  const view=()=>OM.view==='midi'?'midi':'wave', own=()=>view()==='midi'?'chords':'hits';
+  /* the drawing follows the view in SAMPLE; SEED always draws note lines */
+  const _mwV=miniWave; miniWave=function(c,a,b,cut){ if(src==='file'&&view()==='wave'&&notes.length) return waveDraw(c,a,b,cut); const v=S.view; S.view='notes'; try{ return _mwV.apply(this,arguments); } finally{ S.view=v; } };
+  /* WAVE: the notes drawn as if they were audio, a mirrored waveform: each hit attacks, decays and rings out */
+  function waveDraw(c,a,b,cut){ if(!c._mw&&typeof miniRO!=='undefined'&&miniRO) miniRO.observe(c); c._mw=[a,b,cut];
+    const st=q('#stage'), k=st?(st.getBoundingClientRect().width/(st.offsetWidth||1))||1:1, dpr=(window.devicePixelRatio||1)*k;
+    const W=Math.max(30,c.clientWidth||30), H=Math.max(20,c.clientHeight||40), pw=Math.round(W*dpr), ph=Math.round(H*dpr); if(c.width!==pw) c.width=pw; if(c.height!==ph) c.height=ph;
+    const g=c.getContext('2d'); g.setTransform(pw/W,0,0,ph/H,0,0); g.clearRect(0,0,W,H); if(b<=a) return;
+    const N=Math.max(8,Math.round(W/2)), mid=H/2, amp=new Array(N); let mx=0; const ns=notes.filter(n=>n.s<b&&n.s+n.d+0.6>a);
+    for(let i=0;i<N;i++){ const t=a+(i+.5)/N*(b-a); let v=ampAt(t,ns); v*=0.6+0.4*hash(i*3.7+Math.floor(t*48)); amp[i]=v; if(v>mx) mx=v; }
+    g.fillStyle=getComputedStyle(c.parentNode).color; g.globalAlpha=.9; const sc=(mid-2)/Math.max(0.35,mx), bw=W/N;
+    for(let i=0;i<N;i++){ const h=Math.max(0.6,amp[i]*sc); g.fillRect(i*bw,mid-h,Math.max(1,bw-0.4),h*2); }
+    g.globalAlpha=1; try{ if(typeof miniCut==='function') miniCut(g,a,b,cut,W,H); }catch(_){} }
+  const hitsCut=()=>{ let sn=OM.sens||55, b=hitsB(sn); while(b.length-1>64&&sn>5){ sn-=5; b=hitsB(sn); } OM.sens=sn; if(b.length&&b[0]>1e-6) b=[0,...b]; return b; };
+  const chordsCut=()=>{ const cb=chordB(); if(!cb||cb.length<3) return null; OM.chN=cb.length-1; OM.chCount=Math.min(64,OM.chN); return OM.chN>64?chordsN(64):cb; };
+  const ownCut=()=>{ if(own()==='chords'){ const b=chordsCut(); if(b) return [b,'chords']; } else { const b=hitsCut(); if(b.length>2) return [b,'hits']; } return [evenB(16),'even']; };
+  smpInit=function(){ OM.view='wave'; OM.chN=null; OM.playLen=0; OM.playPct=100; OM.startOff=0; OM.headPct=0; OM.sens=55; const cb=chordB(); if(cb&&cb.length>1){ OM.chN=cb.length-1; OM.chCount=Math.min(64,OM.chN); }
+    const [b,m]=ownCut(); OM.mb=b; OM.smode=m; if(m==='even') OM.evN=16; OM.slice='manual'; OM.start=0; OM.mut='off'; cur=0; omSlices=omSliceList(); omFill(); };
+  const reslice=m=>{ const was=pads.map(p=>p&&!p.hold&&p._sl!=null&&p._sl>=0?p._sl:null); OM.playPct=100; OM.headPct=0;
+    if(m==='even'){ OM.evN=clamp(omSlices.length||16,1,64); smpSet(evenB(OM.evN),'even'); } else { const [b,mm]=ownCut(); if(mm==='even') OM.evN=16; smpSet(b,mm); }
+    try{ smpRelink(was); }catch(_){} if(cur>=omSlices.length) cur=Math.max(0,omSlices.length-1); save(); renderBig(); refresh(); };
+  const WV='<svg viewBox="0 0 26 14" width="26" height="14" aria-hidden="true"><path d="M1 7h2M4 4v6M7 2v10M10 5v4M13 1v12M16 4v6M19 6v2M22 3v8M25 7h0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  const MV='<svg viewBox="0 0 26 14" width="26" height="14" aria-hidden="true"><path d="M1 3h7M10 7h6M5 11h8M17 3h8M19 11h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  const sw=document.createElement('span'); sw.id='vwSw'; sw.innerHTML=`<button data-v="wave" aria-label="WAVE view">${WV}</button><button data-v="midi" aria-label="MIDI view">${MV}</button>`;
+  const cut=q('#cutBox'); if(cut) cut.insertBefore(sw,cut.firstChild);
+  const show=()=>{ sw.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===view())); sw.style.display=(src==='file'&&notes.length)?'':'none'; };
+  sw.querySelectorAll('button').forEach(b=>b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); if(probing()||!notes.length) return; const v=b.dataset.v;
+    if(v===view()){ return; } OM.view=v; reslice('own'); show(); say(v==='wave'?'WAVE':'MIDI',omSlices.length+' SLICES · '+(v==='wave'?'ON THE HITS':'ONE PER CHORD CHANGE')); }));
+  /* dial 1 tap: EVEN, and back to the view's own slicing */
+  const d0=PAGES[0].dials[0]; d0.tap=()=>{ if(!notes.length) return; const m=OM.smode==='even'?'own':'even'; reslice(m); say('SLICE START · '+MODEN[OM.smode],omSlices.length+' SLICES'+(OM.smode==='even'?' · ALL THE SAME LENGTH':OM.smode==='chords'?' · ONE PER CHORD CHANGE':' · ON THE HITS')); };
+  Object.defineProperty(d0,'n',{configurable:true,get(){ return 'SLICE START · '+(MODEN[OM.smode]||'EVEN'); }});
+  const _rbV=renderBig; renderBig=function(){ const r=_rbV.apply(this,arguments); show(); return r; };
+  const _rfV=refresh; refresh=function(){ const r=_rfV.apply(this,arguments); show(); return r; };
+  show(); }
 /* WEB 1.3: a long jog value shrinks just enough to fit its line */
 { const jv=q('#jVal'); const fitJ=()=>{ const L=jv.textContent.length, f=L>14?Math.max(11,Math.floor(17*14/L))+'px':''; if(jv.style.fontSize!==f) jv.style.fontSize=f; }; new MutationObserver(fitJ).observe(jv,{childList:true,characterData:true,subtree:true}); fitJ(); }
 const fitCss=document.createElement('style'); fitCss.id='fitCss'; document.head.appendChild(fitCss);
