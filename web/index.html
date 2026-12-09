@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.17">
+<meta name="mps16-web-build" content="1.18">
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
 <title>MPS-16 ver WEB</title>
@@ -783,7 +783,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.17</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">MIDI</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.18</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -1387,12 +1387,12 @@ const PROGS=[[0,4,5,3],[1,4,0,0],[0,5,3,4],[5,3,0,4],[0,3,4,3],[0,5,2,6],[0,3,4,
 function buildLib(){ const {sc}=libScale(), type=$('#ctype').value, rhy=$('#rhythm').value;
   libItems.chords=[0,1,2,3,4,5,6].map(i=>{ let ps=libChord(sc,i,type).slice().sort((x,y)=>x-y); const rt=((degPitch(sc,i)%12)+12)%12, bm=S.bassMode||'bass', cb=ps[0];
     if(bm!=='bass'&&ps.length>2){ ps=ps.slice(1); if(bm==='noroot'){ const q2=ps.filter(x=>((x%12)+12)%12!==rt); if(q2.length>=2) ps=q2; } }
-    const it=chordItem(ps,roman(sc,i)); if(it){ it._root=rt; it._bm=bm; it._cb=cb; } return it; });
+    const it=chordItem(ps,roman(sc,i)); if(it){ it._deg=i; it._root=rt; it._bm=bm; it._cb=cb; } return it; });
   const seen=new Set(); libItems.progs=[];
   PROGS.forEach(seq=>{ const title=seq.map(i=>roman(sc,i)).join(' '); if(seen.has(title)) return; seen.add(title);
     let prev=null; const ns=[]; seq.forEach((deg,bar)=>{ const P=nearest(libChord(sc,deg,type==='ninth'?'seventh':type),prev); prev=P; const b=degPitch(sc,deg)-12;
       RHY[rhy](P,b,bar*4).forEach(([p,s,d,v])=>ns.push({p,s,d,v})); });
-    const it=mkItem(ns,seq.length*4,'P',title); if(it){ it._ch=seq.map((deg,bar)=>{ const b=degPitch(sc,deg)-12, pc=((b%12)+12)%12; return {s:bar*4,e:bar*4+4,root:pc,bass:pc,bp:b}; }); it._bm=S.bassMode||'bass'; } libItems.progs.push(it); });
+    const it=mkItem(ns,seq.length*4,'P',title); if(it){ it._ch=seq.map((deg,bar)=>{ const b=degPitch(sc,deg)-12, pc=((b%12)+12)%12; return {s:bar*4,e:bar*4+4,root:pc,bass:pc,bp:b}; }); it._bm=S.bassMode||'bass'; it._seq=seq.slice(); } libItems.progs.push(it); });
   libItems.file=fileChords(); renderLib(); }
 function fileChords(){ if(!notes.length) return []; const groups=[]; let g=null;
   notes.forEach(n=>{ if(!g||n.s-g.s>0.06){ g={s:n.s,ns:[]}; groups.push(g);} g.ns.push(n); });
@@ -1753,7 +1753,7 @@ function renderBig(){ const body=q('#bwBody'); const sx=body.dataset.src===src?b
     b.onclick=()=>{ if(probing()) return; audio(); const h=noteOn(60+pc,90); setTimeout(()=>noteOff(h),300); const j=findSeq.indexOf(pc); if(j<0) findSeq.push(pc); else findSeq.splice(j,1); renderBig(); }; head.appendChild(b); });
   const cl=document.createElement('button'); cl.textContent='CLEAR'; cl.style.fontSize='11px'; cl.onclick=()=>{ findSeq=[]; renderBig(); }; head.appendChild(cl); body.appendChild(head);
   const keys=document.createElement('div'); keys.id='chKeys';
-  if(!findSeq.length) keys.innerHTML='<span class="mono">CHORDS IN '+kn+' · TAP A FEW NOTES ABOVE, THEN PICK A KEY: ITS 8 CHORDS AND 8 PROGRESSIONS FILL THE PADS</span>';
+  if(!findSeq.length) keys.innerHTML='<span class="mono">CHORDS IN '+kn+' · TAP A FEW NOTES ABOVE, THEN CHOOSE A SCALE: ITS 8 CHORDS AND 8 PROGRESSIONS FILL THE PADS</span>';
   else { const out=[]; for(let r=0;r<12;r++) FIND_SC.forEach(([sc,rank])=>{ if(findSeq.every(pc=>SCALES[sc].includes(((pc-r)%12+12)%12))) out.push({r,sc,score:(r===findSeq[0]?0:10)+rank}); }); out.sort((a,b)=>a.score-b.score);
     if(!out.length) keys.innerHTML='<span class="mono" style="color:#DC7B78">NO KEY HAS ALL OF THEM: TAP ONE OFF</span>';
     out.slice(0,24).forEach((o,k)=>{ const b=document.createElement('button'); const minor=SCALES[o.sc][2]===3; if(!k) b.className='best'; if(omKey.known&&omKey.root===o.r&&!!omKey.minor===minor&&/^(major|minor)$/i.test(FIND_NAME[o.sc])) b.classList.add('cur'); b.textContent=NN[o.r]+' '+FIND_NAME[o.sc].toUpperCase();
@@ -2324,7 +2324,7 @@ if(S.seqStyle!=null) applySeq(S.seqStyle,Math.min(S.seqSet||0,seqSets(S.seqStyle
     for(const r of rs){ const set=pcs.map(x=>((x-r)%12+12)%12).sort((a,b)=>a-b).join(','); const hit=NM.find(([iv])=>iv.join(',')===set); if(hit) return pcName(r)+hit[1]; } }catch(_){} return _kn.apply(this,arguments); }; })();
 /* the CHORDS dials change the kit on the pads */
 let keyPick='';
-function kitRebuild(what,val){ if(!kitOk()){ renderBig(); say(what+': '+val,'PICK A KEY TO PUT A KIT ON THE PADS'); return; } snap();
+function kitRebuild(what,val){ if(!kitOk()){ const n=window.mpsLoose?window.mpsLoose.rebuild(what):0; renderBig(); say(what+': '+val,n?(n===1?'1 PAD CHANGED':n+' PADS CHANGED'):'CHOOSE A SCALE TO FILL THE PADS'); return; } snap();
   const keep=pads.map(p=>p&&{fx:p.fx,tune:p.tune,oct:p.oct,level:p.level,pb:p.pb,tr:p.hold?null:trimOf(p)}); q('#libFillKey').click();
   pads.forEach((p,i)=>{ if(!p) return; p.lock=true; const k=keep[i]; if(k){ if(k.fx) p.fx=k.fx; if(k.tune!=null) p.tune=k.tune; if(k.oct!=null) p.oct=k.oct; if(k.level!=null) p.level=k.level; if(k.pb&&k.pb!=='asis') applyPB(p,k.pb); } if(!p.hold&&p.fx&&p.fx.inv){ delete p._ib; applyInv(p); } });
   keep.forEach((k,i)=>{ if(k&&k.tr&&pads[i]&&!pads[i].hold) trimApply(i,k.tr); });
@@ -3387,6 +3387,23 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
       po.appendChild(x); };
     po.style.paddingRight='46px'; po.style.minHeight='42px'; po.style.boxSizing='border-box';
     new MutationObserver(()=>{ if(!q('#probeX')) mkX(); }).observe(po,{childList:true}); mkX(); } }
+/* WEB 1.18: when the pads are not a full seeded set, the SEED dials change the library chords and progressions that are on the pads
+   (PROGRESSION: every progression; CHORD TYPE and PLAY STYLE: every chord and progression). Locked pads stay. Nothing to change: the dial shows - and does nothing. */
+{ const romIdx=t=>{ const {sc}=libScale(); for(let i=0;i<7;i++) if(roman(sc,i)===t) return i; return -1; };
+  const degOf=p=>p&&p.type==='chord'&&!p.hold?(p._deg!=null?p._deg:romIdx(p.tag)):-1;
+  const seqOf=p=>{ if(!p||p.type!=='phrase'||p.hold) return null; if(p._seq) return p._seq; if(p.tag!=='P'||!p.title) return null; const d=p.title.split(' ').map(romIdx); return d.length&&d.every(x=>x>=0)?d:null; };
+  const has=k=>pads.some(p=>k===0?!!seqOf(p):(degOf(p)>=0||!!seqOf(p)));
+  const progFor=seq=>{ const keep=PROGS.map(x=>x.slice()); PROGS.splice(0,PROGS.length,seq.slice()); buildLib(); const it=libItems.progs[0]; PROGS.splice(0,PROGS.length,...keep); buildLib(); return it; };
+  const carry=(o,n)=>{ ['fx','tune','oct','level','lock'].forEach(k=>{ if(o[k]!=null) n[k]=o[k]; }); if(o.pb&&o.pb!=='asis') try{ applyPB(n,o.pb); }catch(e){} return n; };
+  function rebuild(what){ let n=0; const old=pads.slice(); buildLib();
+    if(what==='PROGRESSION'){ let j=0; old.forEach((p,i)=>{ if(!seqOf(p)) return; const it=libItems.progs[j++%Math.max(1,libItems.progs.length)]; if(!it) return; pads[i]=carry(p,JSON.parse(JSON.stringify(it))); n++; }); }
+    else old.forEach((p,i)=>{ const d=degOf(p), sq=seqOf(p); let it=null; if(d>=0) it=libItems.chords[d]; else if(sq) it=progFor(sq); if(!it) return; pads[i]=carry(p,JSON.parse(JSON.stringify(it))); n++; });
+    if(n){ snap(); save(); renderPads(); refresh(); } return n; }
+  window.mpsLoose={rebuild,has};
+  PAGES[4].dials.forEach((D,k)=>{ const t0=D.t, f0=D.f, s0=D.s, tp0=D.tap, idle=()=>!kitOk()&&!has(k);
+    D.t=()=>idle()?'-':t0(); if(f0) D.f=()=>idle()?0.5:f0(); else D.f=()=>idle()?0.5:0;
+    D.s=d=>{ if(idle()) return; return s0(d); };
+    if(tp0) D.tap=(d=1)=>{ if(idle()) return; return tp0(d); }; }); }
 /* WEB 1.3: a long jog value shrinks just enough to fit its line */
 { const jv=q('#jVal'); const fitJ=()=>{ const L=jv.textContent.length, f=L>14?Math.max(11,Math.floor(17*14/L))+'px':''; if(jv.style.fontSize!==f) jv.style.fontSize=f; }; new MutationObserver(fitJ).observe(jv,{childList:true,characterData:true,subtree:true}); fitJ(); }
 const fitCss=document.createElement('style'); fitCss.id='fitCss'; document.head.appendChild(fitCss);
