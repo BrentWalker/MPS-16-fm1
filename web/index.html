@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.61">
+<meta name="mps16-web-build" content="1.62">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46. Everything after 1.46 starts with the sample player. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -795,6 +795,19 @@ body:not(.seed) .vsw{display:none!important}
 body.seed #bPlayF{display:none!important}
 #smpHead{position:absolute;top:0;bottom:0;width:2px;background:#DC7B78;box-shadow:0 0 6px rgba(220,123,120,.8);pointer-events:none;z-index:5}
 #jRot{position:absolute;inset:0}
+#kitEdit{position:absolute;z-index:34;display:none;flex-direction:column;gap:3px;background:#313043;border:1px solid #424C60;border-radius:8px;padding:8px 12px;box-sizing:border-box;color:#FFFFFF;font-family:'JetBrains Mono',monospace}
+body.kitBank #kitEdit{display:flex}
+#kitEdit .keHead{display:flex;justify-content:space-between;align-items:baseline;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.06em}#kitEdit .keHead b{color:#ADCFDE}#kitEdit .keHead span{font-size:9px;opacity:.75}
+#kitEdit #keEnv{width:100%;flex:1 1 34px;min-height:0;max-height:46px}#kitEdit.tight #keEnv{display:none}#kitEdit{overflow:hidden}
+#kitEdit .keRow{display:grid;grid-template-columns:66px 1fr 58px;align-items:center;gap:8px;flex:1 1 0;min-height:0;max-height:26px;touch-action:none;cursor:ew-resize}
+#kitEdit .keRow b{font:700 10px 'JetBrains Mono',monospace;letter-spacing:.05em}#kitEdit .keRow small{font:700 10px 'JetBrains Mono',monospace;text-align:right;color:#ADCFDE;white-space:nowrap}
+#kitEdit .keTr{position:relative;height:8px;background:#424C60;border-radius:4px}
+#kitEdit .keTr .fl{position:absolute;top:0;bottom:0;border-radius:4px;opacity:.75}
+#kitEdit .keTr .th{position:absolute;top:50%;width:12px;height:18px;margin:-9px 0 0 -6px;border-radius:4px;background:#FFFFFF;box-shadow:0 2px 0 #313043}
+#kitLayer .sqD.sel{outline:3px solid #ADCFDE;outline-offset:-3px}
+#fxs.sqFx{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important}
+#fxs.sqFx .fx1{min-width:0}#fxs.sqFx .fx1 b{font-size:10px!important}#fxs.sqFx .fx1 small{font-size:10px!important;white-space:nowrap}
+#fxs.sqFx .fx1 .tr .fl{bottom:auto}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
 </head>
@@ -896,7 +909,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.61</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.62</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -3913,7 +3926,18 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   let loadedSaved=false; const ensureSaved=()=>{ if(loadedSaved) return; loadedSaved=true; for(let b=0;b<NB;b++) loadSaved(b); };
 
   /* ---------- sound ---------- */
-  const hitAt=(b,i,vel,when)=>{ const k=kitOf(b); if(!k||!k.bufs[i]) return; const c=audio(), s=c.createBufferSource(), g=c.createGain(); s.buffer=k.bufs[i]; g.gain.value=0.95*(vel/127); s.connect(g); g.connect(master); s.start(Math.max(c.currentTime,when||0)); };
+  /* WEB 1.62: each drum pad of a kit has its own PITCH, LEVEL, PAN and ADSR (S.kitFx[bank][pad]) */
+  const KDEF={pitch:0,level:100,pan:0,a:0,d:300,s:100,r:30};
+  const kfx=(b,i)=>{ if(!S.kitFx||typeof S.kitFx!=='object') S.kitFx={}; const a=S.kitFx[b]=Array.isArray(S.kitFx[b])?S.kitFx[b]:[]; if(!a[i]||typeof a[i]!=='object') a[i]={}; for(const k in KDEF) if(typeof a[i][k]!=='number') a[i][k]=KDEF[k]; return a[i]; };
+  const hitAt=(b,i,vel,when,lf=1)=>{ const k=kitOf(b); if(!k||!k.bufs[i]) return; const c=audio(), f=kfx(b,i), src=c.createBufferSource(), g=c.createGain(), t0=Math.max(c.currentTime,when||0);
+    src.buffer=k.bufs[i]; const rate=Math.pow(2,f.pitch/12); src.playbackRate.value=rate;
+    const pk=0.95*Math.min(1.5,Math.max(0,vel)/127)*f.level/100, A=f.a/1000, D=f.d/1000, Sv=f.s/100, Rl=Math.max(0.005,f.r/1000);
+    const nat=src.buffer.duration/rate, end=Math.min(nat,nat*lf);
+    const lv=t=>t<A?pk*t/A:t<A+D?pk*(1-(1-Sv)*(t-A)/D):pk*Sv;
+    g.gain.setValueAtTime(A>0?0:pk,t0); if(A>0) g.gain.linearRampToValueAtTime(pk,t0+A); if(Sv<1) g.gain.linearRampToValueAtTime(pk*Sv,t0+A+Math.max(D,0.001));
+    let out=g; if(c.createStereoPanner&&f.pan){ const pn=c.createStereoPanner(); pn.pan.value=f.pan/100; g.connect(pn); out=pn; }
+    src.connect(g); out.connect(master); src.start(t0);
+    if(end<nat-0.002){ const te=t0+end; g.gain.cancelScheduledValues(te); g.gain.setValueAtTime(lv(end),te); g.gain.linearRampToValueAtTime(0,te+Rl); src.stop(te+Rl+0.02); } };
 
   /* ---------- the looper ---------- */
   /* WEB 1.51: one clock for all sequences (the transport), counted in beats with 4 beats to a bar.
@@ -3925,7 +3949,20 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   const bpmNow=()=>{ try{ if(window.__bpmNow) return window.__bpmNow()||100; }catch(_){} return S.bpm||100; };
   const B=()=>60/bpmNow(), Q=0.25; /* 1/16 */
   /* WEB 1.61: quantize is off by default (SQ.quant); hits play where they were played */
-  const qt=(t,len)=>{ if(!SQ.quant) return len&&t>=len-1e-6?t-len:t; let x=Math.round(t/Q)*Q; if(len&&x>=len-1e-6) x-=len; return x; };
+  /* WEB 1.62: PLAYBACK FX per sequence (s.fx), played on top of the recorded hits, which never change:
+     SHIFT slides it up to a beat earlier or later, SPREAD pulls the hits together or apart, LENGTH shorter or longer,
+     QUANTIZE 0 to 100 strength toward 1/16, VELOCITY scales every hit */
+  const FXD={shift:0,spread:0,len:0,q:0,vel:100};
+  const fxOf=s=>{ if(!s.fx||typeof s.fx!=='object') s.fx={}; for(const k in FXD) if(typeof s.fx[k]!=='number') s.fx[k]=FXD[k]; return s.fx; };
+  const ctrOf=s=>{ if(!s.hits.length) return 0; let a=Infinity,b=-Infinity; s.hits.forEach(h=>{ if(h.t<a) a=h.t; if(h.t>b) b=h.t; }); return (a+b)/2; };
+  const wrapT=(t,L)=>{ let x=((t%L)+L)%L; if(x>=L-1e-6) x=0; return x; };
+  const effT=(s,h,ctr)=>{ const L=s.len; let t=h.t; if(!(L>0)) return t; const f=fxOf(s);
+    if(f.spread) t=ctr+(t-ctr)*Math.pow(2,f.spread/100);
+    if(f.q){ const gq=Math.round(t/Q)*Q; t+=(gq-t)*f.q/100; }
+    if(f.shift) t+=f.shift; return wrapT(t,L); };
+  /* an overdub lands where you heard it: undo the shift and the spread */
+  const rawT=(s,t)=>{ const f=fxOf(s), L=s.len; t-=f.shift; if(f.spread){ const c=ctrOf(s); t=c+(t-c)/Math.pow(2,f.spread/100); } return wrapT(t,L); };
+  const lenF=s=>Math.pow(2,fxOf(s).len/50), velF=s=>fxOf(s).vel/100;
   const clk=(at,b0=0)=>({tRef:at,b0,bl:B()});
   const bAt=(c,t)=>c.b0+(t-c.tRef)/c.bl, tAt=(c,b)=>c.tRef+(b-c.b0)*c.bl;
   const rebase=(c,now,bl)=>{ if(c.bl!==bl){ c.b0=bAt(c,now); c.tRef=now; c.bl=bl; } };
@@ -3972,15 +4009,16 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   const rec=(ev,skip)=>{ const c=audio(), now=c.currentTime; const k=recIdx(); if(k<0||k===skip) return null; const r=run[k], s=SQ.seqs[k];
     if(r.st==='armed'){ if(r.autoB!=null) return null; begin(k,now); }
     if(r.st==='rec'){ if(r.noMore) return null; if(r.free) ev.t=now-r.T0; else { ev.t=trB(now)-r.startB; if(ev.t<0) return null; } }
-    else if(r.st==='dub'&&s.len){ const rel=trB(now)-r.startB, pass=Math.floor(rel/s.len); if(r.snapPass!==pass){ pushUndo(); r.snapPass=pass; } ev.t=((rel%s.len)+s.len)%s.len; }
+    else if(r.st==='dub'&&s.len){ const rel=trB(now)-r.startB, pass=Math.floor(rel/s.len); if(r.snapPass!==pass){ pushUndo(); r.snapPass=pass; } ev.t=rawT(s,((rel%s.len)+s.len)%s.len); }
     else return null;
     s.hits.push(ev); draw(); keep(); return ev; };
   const hit=(i,vel=110)=>{ const c=audio(), now=c.currentTime, b=bank(); hitAt(b,i,vel,now); flash(i); rec({p:i,v:vel,b}); };
   /* play a pad from any bank, the way it plays now (startPad), and let go after the held time */
   let fromSeq=false;
-  const padAt=(b,i,dur)=>{ const swap=b!==bank(), keepP=pads, arr=banksNow()[b]; if(!arr||!arr[i]) return;
+  const padAt=(b,i,dur,vf=1)=>{ const swap=b!==bank(), keepP=pads, arr=banksNow()[b]; if(!arr||!arr[i]) return;
     const go=fn=>{ fromSeq=true; if(swap) pads=arr; try{ fn(); }catch(_){} finally{ if(swap) pads=keepP; fromSeq=false; } };
-    go(()=>startPad(i)); setTimeout(()=>go(()=>releasePad(i)),Math.max(60,dur*1000)); };
+    /* VELOCITY: the pad plays at its own level scaled, just for this hit */
+    go(()=>{ const it=arr[i], l0=it.level; if(vf!==1) it.level=Math.round((l0==null?100:l0)*vf); try{ startPad(i); } finally{ if(vf!==1){ if(l0==null) delete it.level; else it.level=l0; } } }); setTimeout(()=>go(()=>releasePad(i)),Math.max(60,dur*1000)); };
   /* a sequence pad launched from a sequence: ONCE, or HOLD for as long as it was held (LOOP plays as ONCE), starting right there */
   const launch=(j,dur,atB)=>{ const s=SQ.seqs[j]; if(!s||!s.len) return; const rj=run[j]; if(rj.st==='play'||rj.st==='dub'||rj.st==='rec') return; playSeq(j,'hold',atB); setTimeout(()=>{ if(run[j].st==='hold'){ stopSeq(j); draw(); } },Math.max(60,dur*1000)); draw(); };
   { const _sp=startPad, _rp=releasePad, held={};
@@ -3994,9 +4032,9 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
       const ev=rec({k:'key',n:ns,c:roles[pc]?'C':'B',r:pc,d:0.25}); if(ev) held[e.pointerId]={ev,t:ctx.currentTime}; },true);
     const end=e=>{ const h=held[e.pointerId]; if(!h) return; h.ev.d=Math.max(0.05,ctx.currentTime-h.t); delete held[e.pointerId]; keep(); draw(); };
     addEventListener('pointerup',end,true); addEventListener('pointercancel',end,true); }
-  const keyAt=(h)=>{ let hs=[]; let mc0=null; try{ mc0=midiCtx; midiCtx={g:'padKb',k:'padKb:seq'}; }catch(_){}
-    try{ hs=h.n.map(n=>noteOn(n,100,h.c||'B')); }catch(_){} finally{ try{ midiCtx=mc0; }catch(_){} }
-    setTimeout(()=>hs.forEach(x=>{ try{ noteOff(x); }catch(_){} }),Math.max(60,(h.d||0.25)*1000)); };
+  const keyAt=(h,lf=1,vf=1)=>{ let hs=[]; let mc0=null; try{ mc0=midiCtx; midiCtx={g:'padKb',k:'padKb:seq'}; }catch(_){}
+    try{ hs=h.n.map(n=>noteOn(n,Math.max(1,Math.min(127,Math.round(100*vf))),h.c||'B')); }catch(_){} finally{ try{ midiCtx=mc0; }catch(_){} }
+    setTimeout(()=>hs.forEach(x=>{ try{ noteOff(x); }catch(_){} }),Math.max(60,(h.d||0.25)*lf*1000)); };
   /* the metronome click: three sounds, a volume, louder on the first beat of the bar */
   const click=(when,acc)=>{ const c=audio(), g=c.createGain(), v=SQ.mVol*(acc?0.75:0.45); if(v<=0) return; g.connect(master);
     if(SQ.mSound==='wood'){ const n=c.createBufferSource(), len=Math.floor(c.sampleRate*0.03), bf=c.createBuffer(1,len,c.sampleRate), d=bf.getChannelData(0); for(let k=0;k<len;k++) d[k]=(Math.random()*2-1)*Math.exp(-k/(len/6)); const bp=c.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=acc?2200:1600; bp.Q.value=6; n.buffer=bf; n.connect(bp); bp.connect(g); g.gain.value=v*3; n.start(when); }
@@ -4014,9 +4052,10 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
       if(from<r.startB){ if(r.startB>=toB){ r.untilB=r.startB; return; } from=r.startB; }
       while(from<toB){ const rel=from-r.startB, k=Math.floor(rel/s.len+1e-9), cs=r.startB+k*s.len, ce=Math.min(cs+s.len,toB); if(r.st==='once'&&k>0){ stopSeq(i); draw(); break; }
         if(ce<=from){ from=cs+s.len; continue; }
-        s.hits.forEach(h=>{ const hb=cs+qt(h.t,s.len); if(!(hb>=from-1e-6&&hb<ce)) return; const ht=tAt(TR.c,hb);
-          if(!h.k) hitAt(h.b,h.p,h.v,ht);
-          else { const ms=Math.max(0,(ht-ctx.currentTime)*1000); if(h.k==='pad') setTimeout(()=>padAt(h.b,h.p,h.d||0.25),ms); else if(h.k==='key') setTimeout(()=>keyAt(h),ms); else if(h.k==='seq'&&h.s!==i) setTimeout(()=>launch(h.s,h.d||0.25,hb),ms); } });
+        const ctr=ctrOf(s), lf=lenF(s), vf=velF(s);
+        s.hits.forEach(h=>{ const hb=cs+effT(s,h,ctr); if(!(hb>=from-1e-6&&hb<ce)) return; const ht=tAt(TR.c,hb);
+          if(!h.k) hitAt(h.b,h.p,(h.v||110)*vf,ht,lf);
+          else { const ms=Math.max(0,(ht-ctx.currentTime)*1000), d=(h.d||0.25)*lf; if(h.k==='pad') setTimeout(()=>padAt(h.b,h.p,d,vf),ms); else if(h.k==='key') setTimeout(()=>keyAt(h,lf,vf),ms); else if(h.k==='seq'&&h.s!==i) setTimeout(()=>launch(h.s,d,hb),ms); } });
         from=ce; }
       if(playing(r)) r.untilB=toB; });
     if(clicking()){ const tb=trB(to); if(mNext==null||mNext<Math.ceil(trB(now)-1e-6)) mNext=Math.ceil(trB(now)-1e-6); while(mNext<tb){ click(tAt(TR.c,mNext),((mNext%4)+4)%4===0); mNext++; } } else mNext=null;
@@ -4045,7 +4084,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   const placeKit=()=>{ KL.querySelectorAll('.sqD').forEach(d=>{ const pd=q(`#pads .pad[data-i="${d.dataset.i}"]`); if(!pd) return; const r=R(pd); Object.assign(d.style,{left:r.l+'px',top:r.t+'px',width:r.w+'px',height:r.h+'px'}); }); };
   const drawKit=()=>{ const b=bank(), kb=isKitBank(b), k=kb?kitOf(b):null; KL.style.display=kb?'':'none'; document.body.classList.toggle('kitBank',kb);
     if(kb){ placeKit(); KL.querySelectorAll('.sqD').forEach(d=>{ const n=k&&k.names[+d.dataset.i]; d.querySelector('span').textContent=n||''; d.classList.toggle('empty',!n); }); }
-    qa('#bankCol .bankB').forEach(x=>{ let t=x.querySelector('.bTy'); if(!t){ t=document.createElement('small'); t.className='bTy'; x.appendChild(t); } t.textContent=isKitBank(+x.dataset.b)?'KIT':'MIDI'; }); };
+    qa('#bankCol .bankB').forEach(x=>{ let t=x.querySelector('.bTy'); if(!t){ t=document.createElement('small'); t.className='bTy'; x.appendChild(t); } t.textContent=isKitBank(+x.dataset.b)?'KIT':'MIDI'; }); if(window.__ked) window.__ked(); };
   const flash=i=>{ const d=KL.querySelector(`.sqD[data-i="${i}"]`); if(!d) return; d.classList.add('hit'); setTimeout(()=>d.classList.remove('hit'),110); };
   const IC=(d,w=22)=>`<svg viewBox="0 0 24 16" width="${w}" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   /* WEB 1.48: drawn icons: LOOP (arrows in a circle), ONCE (an arrow that stops at a line), HOLD (a finger pressing) */
@@ -4054,7 +4093,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
                ['hold',IC('<path d="M10 9V3.2a1.6 1.6 0 0 1 3.2 0V9"/><path d="M13.2 6.5a1.5 1.5 0 0 1 3 0V9M7 14.5h10M9.5 12.5h5"/><path d="M8 9.5c0-1.4 1-2.2 2-2.2M16.2 8v1.5"/>'),'HOLD']],
       LENS=[[1,'1'],[2,'2'],[4,'4'],[8,'8']];
   const PLAY_IC='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>', PAUSE_IC='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor"/></svg>';
-  const draw=()=>{ if(!on()) return; const i=SQ.lit, s=SQ.seqs[i], r=run[i], b=bank(), k=kitOf(b);
+  const draw=()=>{ if(!on()) return; const i=SQ.lit, s=SQ.seqs[i], r=run[i], b=bank(), k=kitOf(b); if(window.__sqStrip!==i){ try{ renderStrip(); }catch(_){} }
     $('#sqName').textContent='SEQ '+(i+1)+(r.st==='armed'?' · PLAY TO RECORD':r.st==='rec'?' · RECORDING':r.st==='dub'?' · OVERDUB':'');
     $('#sqLen').innerHTML='<small>BARS</small>'+LENS.map(([v,l])=>`<button class="sqB${(s.lenSet||0)===v?' on':''}" data-l="${v}">${l}</button>`).join('')+`<button class="sqB" data-x="2" aria-label="Double">×</button><button class="sqB" data-x="0.5" aria-label="Halve">÷</button>`;
     $('#sqMet').classList.toggle('on',!!SQ.metro);
@@ -4077,7 +4116,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     const s=SQ.seqs[SQ.lit], r=run[SQ.lit], rec=r.st==='rec', el=rec?recEl(r):0, len=s.len||(rec?(r.endB?r.endB-r.startB:Math.max(4,Math.ceil(el/4)*4)):4), rh=H/16, tb=h=>rec&&r.free?h.t/B():h.t;
     g.fillStyle='rgba(173,207,222,.06)'; for(let p=0;p<16;p+=2) g.fillRect(0,H-(p+1)*rh,W,rh);
     for(let bt=0;bt<=len;bt++){ const x=bt/len*W; g.fillStyle=bt%4===0?'rgba(173,207,222,.35)':'rgba(173,207,222,.12)'; g.fillRect(Math.min(W-1,x),0,1,H); }
-    s.hits.forEach(h=>{ const t=s.len?qt(h.t,s.len):tb(h); const x=t/len*W;
+    const ctr=ctrOf(s); s.hits.forEach(h=>{ const t=s.len?effT(s,h,ctr):tb(h); const x=t/len*W;
       if(h.k==='seq'){ g.globalAlpha=1; g.fillStyle='#DC7B78'; g.fillRect(x,0,2,H); g.font="700 10px 'JetBrains Mono',monospace"; g.textAlign='left'; g.fillText('SEQ '+(h.s+1),x+4,11); return; }
       if(h.k==='key'){ g.globalAlpha=.95; g.fillStyle='#7C5D48'; const w=Math.max(3,(h.d||0.25)/B()/len*W), row=(h.r!=null?h.r:(h.n[0]%12)); g.fillRect(x,H-(row+3)*rh+1,w,rh-2); return; }
       g.fillStyle=h.k==='pad'?'#7EB3D2':'#ADCFDE'; g.globalAlpha=h.k==='pad'?0.95:0.5+0.5*(h.v/127); const w=h.k==='pad'?Math.max(3,(h.d||0.25)/B()/len*W):Math.max(3,W/len*Q*0.8); g.fillRect(x,H-(h.p+1)*rh+1,w,rh-2); });
@@ -4135,7 +4174,57 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     keep(); draw(); };
   /* drum pads */
   KL.innerHTML=Array.from({length:16},(_,i)=>`<button class="sqD" data-i="${i}"><i>${i+1}</i><span></span></button>`).join('');
-  KL.querySelectorAll('.sqD').forEach(d=>d.addEventListener('pointerdown',e=>{ e.preventDefault(); ensureSaved(); hit(+d.dataset.i); }));
+  /* WEB 1.62: KIT PAD EDIT: on a KIT bank, PAD EDIT shows the highlighted drum pad: PITCH, LEVEL, PAN and its ADSR. Double tap a slider: back to its start */
+  let kitSel=0;
+  const KE=document.createElement('div'); KE.id='kitEdit'; st.appendChild(KE);
+  const KDEFS=[['pitch','PITCH',-24,24,1,'#ADCFDE',v=>v===0?'0 ST':(v>0?'+':'')+v+' ST',1],['level','LEVEL',0,150,1,'#7EB3D2',v=>v+'%'],['pan','PAN',-100,100,1,'#7EB3D2',v=>v===0?'C':(v<0?'L ':'R ')+Math.abs(v),1],
+    ['a','ATTACK',0,1000,5,'#DC7B78',v=>v+' MS'],['d','DECAY',0,2000,10,'#DC7B78',v=>v+' MS'],['s','SUSTAIN',0,100,1,'#DC7B78',v=>v+'%'],['r','RELEASE',0,2000,10,'#DC7B78',v=>v+' MS']];
+  KE.innerHTML=`<div class="keHead"><b id="keName">PAD 1</b><span id="keKit"></span></div><canvas id="keEnv"></canvas>`+KDEFS.map(([k,l])=>`<div class="keRow" data-k="${k}" data-probe="${l}: for the highlighted drum pad. Double tap to reset."><b>${l}</b><div class="keTr"><div class="fl"></div><div class="th"></div></div><small></small></div>`).join('');
+  const kePlace=()=>{ const li=q('#lowIn'), nm=q('#pName'), su=q('#bSetup'); if(!li||!nm||!su) return; const a=R(li), n=R(nm), b=R(su);
+    const top=n.t+n.h+8, bot=b.t-10; const hh=Math.max(80,bot-top); Object.assign(KE.style,{left:(a.l+12)+'px',width:(a.w-24)+'px',top:top+'px',height:hh+'px'}); KE.classList.toggle('tight',hh<200); };
+  const keEnv=()=>{ const c=q('#keEnv'); if(!c) return; const w=c.clientWidth, h=c.clientHeight; if(!w||!h) return; const dpr=devicePixelRatio||1; c.width=w*dpr; c.height=h*dpr; const g=c.getContext('2d'); g.scale(dpr,dpr); g.clearRect(0,0,w,h);
+    const f=kfx(bank(),kitSel), tot=f.a+f.d+400+f.r||1, X=t=>4+(w-8)*t/tot, Y=v=>h-3-(h-6)*v;
+    g.strokeStyle='#7EB3D2'; g.lineWidth=2; g.lineJoin='round'; g.beginPath(); g.moveTo(X(0),Y(0)); g.lineTo(X(f.a),Y(f.level/150)); g.lineTo(X(f.a+f.d),Y(f.level/150*f.s/100)); g.lineTo(X(f.a+f.d+400),Y(f.level/150*f.s/100)); g.lineTo(X(tot),Y(0)); g.stroke(); };
+  const keDraw=()=>{ const kb=document.body.classList.contains('kitBank'); if(!kb) return; kePlace(); const b=bank(), k=kitOf(b), f=kfx(b,kitSel), nm=k&&k.names&&k.names[kitSel];
+    q('#keName').textContent='PAD '+(kitSel+1)+(nm?' · '+String(nm).toUpperCase():' · EMPTY'); q('#keKit').textContent='BANK '+'ABCD'[b]+' · KIT';
+    KE.querySelectorAll('.keRow').forEach(row=>{ const D=KDEFS.find(x=>x[0]===row.dataset.k), [key,,mn,mx,,col,fmt,bi]=D, v=f[key], pp=(v-mn)/(mx-mn), fl=row.querySelector('.fl');
+      row.querySelector('.th').style.left=(pp*100)+'%'; fl.style.background=col;
+      if(bi){ const c0=(0-mn)/(mx-mn); fl.style.left=(Math.min(pp,c0)*100)+'%'; fl.style.width=(Math.abs(pp-c0)*100)+'%'; } else { fl.style.left='0'; fl.style.width=(pp*100)+'%'; }
+      row.querySelector('small').textContent=fmt(v); });
+    KL.querySelectorAll('.sqD').forEach(d=>d.classList.toggle('sel',+d.dataset.i===kitSel)); keEnv(); };
+  window.__ked=keDraw;
+  KE.querySelectorAll('.keRow').forEach(row=>{ const D=KDEFS.find(x=>x[0]===row.dataset.k), [key,,mn,mx,stp]=D, tr=row.querySelector('.keTr'); let down=false, lastT=0;
+    const setV=v=>{ const b=bank(); kfx(b,kitSel); const o=S.kitFx[b][kitSel]; o[key]=Math.max(mn,Math.min(mx,Math.round(v/stp)*stp)); keep(); keDraw(); };
+    const from=e=>{ const r=tr.getBoundingClientRect(); setV(mn+(mx-mn)*Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))); };
+    row.addEventListener('pointerdown',e=>{ if(typeof probing==='function'&&probing()) return; e.preventDefault(); e.stopPropagation(); const t=performance.now();
+      if(t-lastT<320){ setV(KDEF[key]); lastT=0; return; } lastT=t; down=true; try{ row.setPointerCapture(e.pointerId); }catch(_){} from(e); });
+    row.addEventListener('pointermove',e=>{ if(down) from(e); }); ['pointerup','pointercancel'].forEach(x=>row.addEventListener(x,()=>{ down=false; })); });
+  addEventListener('resize',()=>setTimeout(keDraw,60));
+
+  /* WEB 1.62: PLAYBACK in SEQ: five faders for the lit sequence. SHIFT, SPREAD and LENGTH start at center (0). Double tap a fader: back to its start */
+  const SFX=[['shift','SHIFT',-1,1,0.01,'#7EB3D2',v=>Math.abs(v)<0.005?'0':(v<0?'EARLY ':'LATE ')+Math.abs(v).toFixed(2),1],
+    ['spread','SPREAD',-100,100,1,'#ADCFDE',v=>v===0?'0':(v>0?'+':'')+v+'%',1],
+    ['len','LENGTH',-100,100,1,'#ADCFDE',v=>v===0?'0':(v>0?'+':'')+v+'%',1],
+    ['q','QUANTIZE',0,100,1,'#DC7B78',v=>v?v+'%':'OFF'],
+    ['vel','VELOCITY',0,150,1,'#7C5D48',v=>v+'%']];
+  const SFXP={shift:'SHIFT: slides this sequence up to one beat earlier or later.',spread:'SPREAD: pulls the hits closer together, or spreads them apart.',len:'LENGTH: notes and samples shorter or longer.',q:'QUANTIZE: 0 is off, 100 snaps every hit to 1/16, 50 moves it halfway.',vel:'VELOCITY: every hit softer or harder, keeping your dynamics.'};
+  const seqStrip=()=>{ const box=q('#fxs'); if(!box) return; box.innerHTML=''; box.classList.add('sqFx'); const i=SQ.lit, s=SQ.seqs[i], f=fxOf(s); window.__sqStrip=i;
+    const w=q('#fxWho'); if(w) w.textContent='· SEQ '+(i+1);
+    SFX.forEach(([key,lab,mn,mx,stp,col,fmt,bi])=>{ const d=document.createElement('div'); d.className='fx1'; d.dataset.probe=SFXP[key]+' Double tap to reset.';
+      d.innerHTML=`<b>${lab}</b><div class="tr"><div class="fl" style="background:${col}"></div><div class="th"></div></div><small class="mono" style="color:#FFFFFF;opacity:.8"></small>`;
+      const tr=d.querySelector('.tr'), fl=d.querySelector('.fl'), th=d.querySelector('.th'), sm=d.querySelector('small');
+      const show=()=>{ const v=f[key], pp=(v-mn)/(mx-mn), TH=(tr.clientHeight||122), U=TH-6; th.style.top=((TH-18)*(1-pp))+'px';
+        if(bi){ const c0=(0-mn)/(mx-mn); fl.style.bottom=(3+Math.min(pp,c0)*U)+'px'; fl.style.height=(Math.abs(pp-c0)*U)+'px'; } else { fl.style.bottom='3px'; fl.style.height=(pp*U)+'px'; }
+        sm.textContent=fmt(v); };
+      const setV=v=>{ f[key]=Math.max(mn,Math.min(mx,Math.round(v/stp)*stp)); if(key==='shift') f[key]=Math.round(f[key]*100)/100; keep(); show(); try{ draw(); }catch(_){} };
+      const from=e=>{ const r=tr.getBoundingClientRect(); setV(mn+(mx-mn)*Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height))); };
+      let down=false, lastT=0;
+      tr.addEventListener('pointerdown',e=>{ if(typeof probing==='function'&&probing()) return; e.preventDefault(); const t=performance.now(); if(t-lastT<320){ setV(FXD[key]); lastT=0; return; } lastT=t; down=true; try{ tr.setPointerCapture(e.pointerId); }catch(_){} from(e); });
+      tr.addEventListener('pointermove',e=>{ if(down) from(e); }); ['pointerup','pointercancel'].forEach(x=>tr.addEventListener(x,()=>{ down=false; }));
+      d._show=show; box.appendChild(d); requestAnimationFrame(show); show(); }); };
+  { const _rsS=renderStrip; renderStrip=function(){ const box=q('#fxs'); if(box&&on()){ seqStrip(); return; } if(box) box.classList.remove('sqFx'); window.__sqStrip=-1; return _rsS.apply(this,arguments); }; }
+  { let was=on(); new MutationObserver(()=>{ const n=on(); if(n!==was){ was=n; try{ renderStrip(); }catch(_){} } keDraw(); }).observe(document.body,{attributes:true,attributeFilter:['class']}); }
+  KL.querySelectorAll('.sqD').forEach(d=>d.addEventListener('pointerdown',e=>{ e.preventDefault(); ensureSaved(); kitSel=+d.dataset.i; hit(+d.dataset.i); keDraw(); }));
   /* METRONOME: tap turns it on or off; hold for VOLUME, COUNT-IN, SOUND and CLICK IN PLAYBACK */
   { const m=$('#sqMet'), P=$('#sqMPanel'); let ht=null, held=false;
     const panel=()=>{ P.innerHTML=`<div class="mpRow"><small>VOLUME</small><input type="range" min="0" max="100" value="${Math.round(SQ.mVol*100)}" id="mpVol"></div>
