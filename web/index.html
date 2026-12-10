@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.48">
+<meta name="mps16-web-build" content="1.49">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46. Everything after 1.46 starts with the sample player. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -878,7 +878,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.48</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.49</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -3892,7 +3892,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     setTimeout(upd,0); };
   const _sayI=say; say=function(){ if(!S.info){ const m=q('#msg'); if(m) m.style.display='none'; return; } return _sayI.apply(this,arguments); };
   new MutationObserver(upd).observe(document.body,{attributes:true,attributeFilter:['class']}); upd(); window.__infoUpd=upd; }
-/* WEB 1.47: SEQ, step 1. A third mode under SAMPLE.
+/* WEB 1.47 / 1.49: SEQ. A third mode under SAMPLE.
    The 16 pads play the drum kit of the bank you are on (bank A starts with a built-in kit; LOAD KIT in the player window
    loads up to 16 audio files onto the bank, kept in the browser). The pad keyboard becomes 8 SEQUENCE pads, a live looper:
    tap one to arm it (the metronome starts), recording starts on your first hit; it closes when you tap it again (TAP) or after
@@ -3929,7 +3929,11 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
       mk(.07,(t,N,S)=>S(1500)*e(t,50)*0.7),
       mk(.7,(t,N,S)=>S(55)*Math.min(1,t/0.005)*e(t,4)),
       mk(.16,(t,N,S)=>S(120+1900*e(t,30))*e(t,14)*0.7) ]; };
-  const kitOf=b=>{ if(kits[b]) return kits[b]; if(b===0){ if(!builtIn){ const c=audio(); builtIn={name:'BUILT-IN',names:BUILT.slice(),bufs:makeBuilt(c)}; } return builtIn; } return null; };
+  const kitOf=b=>{ if(kits[b]) return kits[b]; if(!builtIn){ const c=audio(); builtIn={name:'BUILT-IN',names:BUILT.slice(),bufs:makeBuilt(c)}; } return builtIn; };
+  /* WEB 1.49: a bank holds a kit OR regular pads. A loaded kit makes it a kit bank; an empty bank plays the built-in kit; a bank with
+     pads (chords, progressions, slices) shows them as they are, and they play and record like the kit */
+  const banksNow=()=>window.mpsBanks?window.mpsBanks.snap():[pads];
+  const isKitBank=b=>{ if(kits[b]) return true; const a=b===bank()?pads:(banksNow()[b]||[]); return !a.some(Boolean); };
   /* saved kits live in the browser's larger storage (IndexedDB), one record per bank */
   const idb=()=>new Promise((ok,no)=>{ try{ const r=indexedDB.open('mps16',1); r.onupgradeneeded=()=>r.result.createObjectStore('kits'); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); }catch(e){ no(e); } });
   const idbPut=(k,v)=>idb().then(db=>new Promise(ok=>{ const tx=db.transaction('kits','readwrite'); tx.objectStore('kits').put(v,k); tx.oncomplete=()=>ok(); tx.onerror=()=>ok(); })).catch(()=>{});
@@ -3955,12 +3959,24 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   const playSeq=(i,st)=>{ const c=audio(), r=run[i]; r.st=st; r.t0=c.currentTime+0.02; r.until=r.t0; if(SQ.metro&&!metro.on) startMetro(r.t0); };
   const close=(i,now)=>{ const r=run[i], s=SQ.seqs[i], el=(now-r.T0)/B(); let len=s.lenSet?s.lenSet*4:Math.max(1,Math.round(el/Q)*Q); s.len=len; r.st='dub'; r.t0=r.T0; r.until=Math.min(now,r.T0+len*B()); keep(); };
   /* a drum hit: sound now, record into the sequence that is armed or recording */
-  const hit=(i,vel=110)=>{ const c=audio(), now=c.currentTime, b=bank(); hitAt(b,i,vel,now); flash(i);
-    const k=recIdx(); if(k<0) return; const r=run[k], s=SQ.seqs[k];
-    if(r.st==='armed'){ r.st='rec'; r.T0=now; s.hits=[]; s.len=0; metro={on:true,next:now+B(),beat:1}; s.hits.push({t:0,p:i,v:vel,b}); }
-    else if(r.st==='rec'){ s.hits.push({t:(now-r.T0)/B(),p:i,v:vel,b}); }
-    else if(r.st==='dub'&&s.len){ const pos=((now-r.t0)/B())%s.len; s.hits.push({t:pos,p:i,v:vel,b}); }
-    draw(); keep(); };
+  /* record an event into the sequence that is armed or recording: a kit hit {p,v,b}, a pad {k:'pad',p,b,d}, a sequence launch {k:'seq',s,d} */
+  const rec=(ev,skip)=>{ const c=audio(), now=c.currentTime; const k=recIdx(); if(k<0||k===skip) return null; const r=run[k], s=SQ.seqs[k];
+    if(r.st==='armed'){ r.st='rec'; r.T0=now; s.hits=[]; s.len=0; metro={on:true,next:now+B(),beat:1}; ev.t=0; }
+    else if(r.st==='rec') ev.t=(now-r.T0)/B();
+    else if(r.st==='dub'&&s.len) ev.t=((now-r.t0)/B())%s.len;
+    else return null;
+    s.hits.push(ev); draw(); keep(); return ev; };
+  const hit=(i,vel=110)=>{ const c=audio(), now=c.currentTime, b=bank(); hitAt(b,i,vel,now); flash(i); rec({p:i,v:vel,b}); };
+  /* play a pad from any bank, the way it plays now (startPad), and let go after the held time */
+  let fromSeq=false;
+  const padAt=(b,i,dur)=>{ const swap=b!==bank(), keepP=pads, arr=banksNow()[b]; if(!arr||!arr[i]) return;
+    const go=fn=>{ fromSeq=true; if(swap) pads=arr; try{ fn(); }catch(_){} finally{ if(swap) pads=keepP; fromSeq=false; } };
+    go(()=>startPad(i)); setTimeout(()=>go(()=>releasePad(i)),Math.max(60,dur*1000)); };
+  /* a sequence pad launched from a sequence: ONCE, or HOLD for as long as it was held (LOOP plays as ONCE) */
+  const launch=(j,dur)=>{ const s=SQ.seqs[j]; if(!s||!s.len) return; if(s.mode==='hold'){ playSeq(j,'hold'); setTimeout(()=>{ if(run[j].st==='hold'){ stopSeq(j); draw(); } },Math.max(60,dur*1000)); } else playSeq(j,'once'); draw(); };
+  { const _sp=startPad, _rp=releasePad, held={};
+    startPad=function(i){ const r=_sp.apply(this,arguments); if(!fromSeq&&on()){ const ev=rec({k:'pad',p:i,b:bank(),d:0.25}); if(ev) held[i]={ev,t:ctx.currentTime}; } return r; };
+    releasePad=function(i){ const r=_rp.apply(this,arguments); const h=held[i]; if(h&&!fromSeq){ h.ev.d=Math.max(0.05,(ctx.currentTime-h.t)); delete held[i]; keep(); } return r; }; }
   /* the clock: a short look-ahead, so the timing holds */
   const LA=0.12;
   setInterval(()=>{ if(!ctx) return; const now=ctx.currentTime, to=now+LA, bl=B();
@@ -3968,7 +3984,9 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
       if(r.st==='rec'&&s.lenSet&&now>=r.T0+s.lenSet*4*bl) close(i,now);
       if((r.st==='play'||r.st==='dub'||r.st==='once'||r.st==='hold')&&s.len>0){ const L=s.len*bl; let from=Math.max(r.until,r.t0);
         while(from<to){ const k=Math.floor((from-r.t0)/L+1e-9), cs=r.t0+k*L, ce=Math.min(cs+L,to); if(r.st==='once'&&k>0){ stopSeq(i); draw(); break; }
-          s.hits.forEach(h=>{ const ht=cs+qt(h.t,s.len)*bl; if(ht>=from-1e-6&&ht<ce) hitAt(h.b,h.p,h.v,ht); });
+          s.hits.forEach(h=>{ const ht=cs+qt(h.t,s.len)*bl; if(!(ht>=from-1e-6&&ht<ce)) return;
+            if(!h.k) hitAt(h.b,h.p,h.v,ht);
+            else { const ms=Math.max(0,(ht-ctx.currentTime)*1000); if(h.k==='pad') setTimeout(()=>padAt(h.b,h.p,h.d||0.25),ms); else if(h.k==='seq'&&h.s!==i) setTimeout(()=>launch(h.s,h.d||0.25),ms); } });
           from=ce; }
         if(r.st!=='stop'&&r.st!=='idle') r.until=to; } });
     if(needMetro()){ if(!metro.on) startMetro(now+0.02); while(metro.next<to){ click(metro.next,metro.beat%4===0); metro.next+=bl; metro.beat++; } } else metro.on=false;
@@ -4003,7 +4021,8 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     $('#sqMode').innerHTML=MODES.map(([v,ic,nm])=>`<button class="sqB sqI${s.mode===v?' on':''}" data-m="${v}" aria-label="${nm}">${ic}</button>`).join('');
     $('#sqLen').innerHTML='<small>BARS</small>'+LENS.map(([v,l])=>`<button class="sqB${(s.lenSet||0)===v?' on':''}" data-l="${v}">${l}</button>`).join('')+`<button class="sqB" data-x="2" aria-label="Double">×</button><button class="sqB" data-x="0.5" aria-label="Halve">÷</button>`;
     $('#sqMetro').classList.toggle('on',!!SQ.metro); if(!$('#sqMetro').innerHTML) $('#sqMetro').innerHTML=METRO_IC;
-    $('#sqKit').textContent='BANK '+'ABCD'[b]+' · '+(k?k.name:'NO KIT');
+    const kb=isKitBank(b); $('#sqPads').style.display=kb?'':'none';
+    $('#sqKit').textContent='BANK '+'ABCD'[b]+' · '+(kb?(kits[b]?kits[b].name:'BUILT-IN KIT'):'PADS');
     L.querySelectorAll('.sqD').forEach(d=>{ const n=k&&k.names[+d.dataset.i]; d.querySelector('span').textContent=n||''; d.classList.toggle('empty',!n); });
     L.querySelectorAll('.sqP').forEach(p=>{ const j=+p.dataset.s, rr=run[j], ss=SQ.seqs[j]; p.className='sqP'+(j===SQ.lit?' lit':'')+' '+rr.st;
       p.querySelector('small').textContent=rr.st==='armed'?'ARMED':rr.st==='rec'?'REC':rr.st==='dub'?'DUB':ss.hits.length?(ss.mode.toUpperCase()+' · '+(ss.len/4).toFixed(ss.len%4?2:0).replace(/\.?0+$/,'')+(ss.len===4?' BAR':' BARS')):'EMPTY'; });
@@ -4021,7 +4040,9 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     const s=SQ.seqs[SQ.lit], r=run[SQ.lit], rec=r.st==='rec', len=s.len||(rec?Math.max(4,Math.ceil((((ctx?ctx.currentTime:0)-r.T0)/B())/4)*4):4), rh=H/16;
     g.fillStyle='rgba(173,207,222,.06)'; for(let p=0;p<16;p+=2) g.fillRect(0,H-(p+1)*rh,W,rh);
     for(let bt=0;bt<=len;bt++){ const x=bt/len*W; g.fillStyle=bt%4===0?'rgba(173,207,222,.35)':'rgba(173,207,222,.12)'; g.fillRect(Math.min(W-1,x),0,1,H); }
-    g.fillStyle='#ADCFDE'; s.hits.forEach(h=>{ const t=s.len?qt(h.t,s.len):h.t; const x=t/len*W; g.globalAlpha=0.5+0.5*(h.v/127); g.fillRect(x,H-(h.p+1)*rh+1,Math.max(3,W/len*Q*0.8),rh-2); });
+    s.hits.forEach(h=>{ const t=s.len?qt(h.t,s.len):h.t; const x=t/len*W;
+      if(h.k==='seq'){ g.globalAlpha=1; g.fillStyle='#DC7B78'; g.fillRect(x,0,2,H); g.font="700 10px 'JetBrains Mono',monospace"; g.textAlign='left'; g.fillText('SEQ '+(h.s+1),x+4,11); return; }
+      g.fillStyle=h.k==='pad'?'#7EB3D2':'#ADCFDE'; g.globalAlpha=h.k==='pad'?0.95:0.5+0.5*(h.v/127); const w=h.k==='pad'?Math.max(3,(h.d||0.25)/B()/len*W):Math.max(3,W/len*Q*0.8); g.fillRect(x,H-(h.p+1)*rh+1,w,rh-2); });
     g.globalAlpha=1; if(!s.hits.length){ g.fillStyle='rgba(255,255,255,.5)'; g.font="700 12px 'JetBrains Mono',monospace"; g.textAlign='center'; g.fillText(r.st==='armed'?'PLAY A PAD TO START RECORDING':'TAP A SEQUENCE PAD TO ARM IT, THEN PLAY',W/2,H/2); } };
   const drawLine=()=>{ const c=$('#sqLine'); const W=c.clientWidth, H=c.clientHeight; if(!W||!H) return; if(c.width!==W) c.width=W; if(c.height!==H) c.height=H; const g=c.getContext('2d'); g.clearRect(0,0,W,H);
     const s=SQ.seqs[SQ.lit], r=run[SQ.lit]; if(!ctx) return; let f=null;
@@ -4031,7 +4052,10 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
 
   /* sequence pads */
   L.querySelectorAll('.sqP').forEach(p=>{ const i=+p.dataset.s;
-    p.addEventListener('pointerdown',e=>{ e.preventDefault(); audio(); ensureSaved(); const r=run[i], s=SQ.seqs[i], now=ctx.currentTime; SQ.lit=i;
+    let launchEv=null, launchT=0;
+    p.addEventListener('pointerdown',e=>{ e.preventDefault(); audio(); ensureSaved(); const r=run[i], s=SQ.seqs[i], now=ctx.currentTime;
+      const k=recIdx(); if(k>=0&&k!==i&&s.len&&(run[k].st==='armed'||run[k].st==='rec'||run[k].st==='dub')){ launchEv=rec({k:'seq',s:i,d:0.25},i); launchT=now; launch(i,60); return; }
+      SQ.lit=i;
       if(r.st==='idle'){ run.forEach((x,j)=>{ if(j!==i&&x.st==='armed') x.st=SQ.seqs[j].hits.length?'stop':'idle'; }); r.st='armed'; if(!metro.on) startMetro(now+0.02); }
       else if(r.st==='armed'){ r.st=s.hits.length?'stop':'idle'; }
       else if(r.st==='rec'){ close(i,now); }
@@ -4040,7 +4064,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
       else if(r.st==='play'||r.st==='once'){ stopSeq(i); }
       else if(r.st==='stop'){ playSeq(i,s.mode==='once'?'once':'play'); }
       keep(); draw(); });
-    const up=()=>{ const r=run[i]; if(r.st==='hold'){ stopSeq(i); draw(); } };
+    const up=()=>{ const r=run[i]; if(launchEv){ launchEv.d=Math.max(0.05,ctx.currentTime-launchT); launchEv=null; keep(); } if(r.st==='hold'){ stopSeq(i); draw(); } };
     p.addEventListener('pointerup',up); p.addEventListener('pointercancel',up); p.addEventListener('pointerleave',up); });
   /* drum pads */
   L.querySelectorAll('.sqD').forEach(d=>d.addEventListener('pointerdown',e=>{ e.preventDefault(); ensureSaved(); hit(+d.dataset.i); }));
@@ -4051,6 +4075,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     const b=bank(), abs=await Promise.all(fs.map(f=>f.arrayBuffer())), bufs=await Promise.all(abs.map(decode)), names=fs.map(f=>f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').toUpperCase().slice(0,16));
     const ok=bufs.filter(Boolean).length; if(!ok){ say('LOAD KIT','THOSE FILES COULD NOT BE READ'); return; }
     while(bufs.length<16){ bufs.push(null); names.push(''); abs.push(null); }
+    if(pads.some(Boolean)){ for(let j=0;j<pads.length;j++) pads[j]=null; try{ renderPads(); refresh(); }catch(_){} save(); }
     kits[b]={name:'KIT · '+ok+' SOUNDS',names,bufs}; idbPut('bank'+b,{name:kits[b].name,names,files:abs}); draw(); say('BANK '+'ABCD'[b],ok+' SOUNDS LOADED'); });
 
   /* the mode button */
@@ -4060,6 +4085,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   /* leave SEQ only after SEED or SAMPLE has switched, so the tempo box moves once (SEQ to SEED: no move) */
   q('#modeCol').querySelectorAll('[data-src]').forEach(b=>b.addEventListener('click',()=>{ if(on()) setTimeout(()=>setOn(false),0); }));
   addEventListener('pointerdown',e=>{ if(on()&&e.target.closest&&e.target.closest('#bankCol .bankB')) setTimeout(draw,30); },true);
+  { const _rpQ=renderPads; renderPads=function(){ const r=_rpQ.apply(this,arguments); if(on()) draw(); return r; }; }
   addEventListener('resize',()=>setTimeout(()=>{ if(on()) place(); },200));
   const _fsQ=fitStage; fitStage=function(){ const r=_fsQ.apply(this,arguments); if(on()) requestAnimationFrame(place); return r; };
   const _pnQ=panic; panic=function(){ run.forEach((r,i)=>{ if(r.st!=='idle') stopSeq(i); if(r.st==='armed') r.st='idle'; }); metro.on=false; draw(); return _pnQ.apply(this,arguments); };
