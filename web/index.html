@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.72">
+<meta name="mps16-web-build" content="1.73">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46. Everything after 1.46 starts with the sample player. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -840,6 +840,13 @@ body.kitBank #bTab,body.kitBank #pOct{display:none!important}
 #fxs.sqFx .fx1 .tr .th{width:38px;left:-13px;height:22px}
 #sqLen .sqBn{display:inline-flex;align-items:center;justify-content:center;cursor:default}
 #sqLen .sqGap{display:inline-block;width:22px;flex:0 0 22px}
+/* WEB 1.73: SHIFT, UNDO, LOCK and LATCH look like SETUP, INFO, SAVE and STOP: one size, one shape; the red ones the same Fire */
+#bShift,#bUndo,#bLock,#bLatch,#peBar #bSave{height:38px!important;border-radius:8px!important;font:700 12px 'Space Grotesk',sans-serif!important;letter-spacing:.08em!important;box-shadow:0 3px 0 #313043!important;border:1px solid rgba(255,255,255,.18)!important;padding:0!important;display:flex!important;align-items:center;justify-content:center;box-sizing:border-box}
+#bShift:not(.on),#bLock:not(.on),#bLatch:not(.on){background:#313043!important;color:#FFFFFF!important}
+#bUndo,#peBar #bSave{background:#DC7B78!important;color:#FFFFFF!important;border-color:#DC7B78!important;opacity:1!important;width:100%!important}
+#peBar #bSave{width:auto!important;flex:1}
+div.abs:has(>#bUndo){grid-template-columns:1fr!important;display:grid!important}div.abs:has(>#bUndo)>#bUndo{width:100%!important;grid-column:1/-1}
+#bShift:active,#bUndo:active,#bLock:active,#bLatch:active{transform:translateY(2px);box-shadow:0 1px 0 #313043!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
 </head>
@@ -939,9 +946,9 @@ body.kitBank #bTab,body.kitBank #pOct{display:none!important}
   <div class="abs dialU" id="dl1" style="top:670px;--dc:#DC7B78"><div class="dLed"><small></small><b></b></div><div class="dK"><div class="rot"><div class="kn2"></div><div class="kf"></div><div class="ptr"></div></div></div></div>
   <div class="abs dialU" id="dl2" style="top:822px;--dc:#7EB3D2"><div class="dLed"><small></small><b></b></div><div class="dK"><div class="rot"><div class="kn2"></div><div class="kf"></div><div class="ptr"></div></div></div></div>
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
-  <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
+  <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.72</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.73</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -2861,7 +2868,8 @@ const _rlHd=releasePad; releasePad=function(i){ const st=active[i]; if(st&&st.hd
 /* SHIFT + STOP: clear all 16 pads (UNDO brings them back). On the touch itself, since iPad sends no click while another finger holds SHIFT */
 (()=>{ const st=q('#bStop'); let handledAt=0;
   const clearAll=()=>{ if(typeof useShift==='function') useShift(); panic(); snap(); for(let i=0;i<16;i++) pads[i]=null; try{ linked.clear(); }catch(_){} lastPad=null;
-    save(); renderPads(); refresh(); try{ renderBC(); }catch(_){} say('ALL PADS CLEARED','UNDO BRINGS THEM BACK'); };
+    /* WEB 1.73: on a kit bank the kit is cleared too */ const kitGone=window.__clearKit?window.__clearKit():false;
+    save(); renderPads(); refresh(); try{ renderBC(); }catch(_){} say(kitGone?'PADS AND KIT CLEARED':'ALL PADS CLEARED',kitGone?'HOLD THE BANK TO LOAD A KIT':'UNDO BRINGS THEM BACK'); };
   st.addEventListener('pointerdown',e=>{ if(probing()) return; if(shiftOn){ e.preventDefault(); e.stopImmediatePropagation(); handledAt=performance.now(); clearAll(); } else { panic(); } },true);
   st.addEventListener('click',e=>{ if(performance.now()-handledAt<1500||shiftOn){ e.stopImmediatePropagation(); e.preventDefault(); if(shiftOn&&performance.now()-handledAt>=1500){ handledAt=performance.now(); clearAll(); } } },true); })();
 
@@ -3960,6 +3968,9 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   const idbPut=(k,v)=>idb().then(db=>new Promise(ok=>{ const tx=db.transaction('kits','readwrite'); tx.objectStore('kits').put(v,k); tx.oncomplete=()=>ok(); tx.onerror=()=>ok(); })).catch(()=>{});
   const idbGet=k=>idb().then(db=>new Promise(ok=>{ const r=db.transaction('kits').objectStore('kits').get(k); r.onsuccess=()=>ok(r.result); r.onerror=()=>ok(null); })).catch(()=>null);
   const decode=ab=>new Promise(ok=>{ const c=audio(); try{ const p=c.decodeAudioData(ab.slice(0),b=>ok(b),()=>ok(null)); if(p&&p.then) p.then(ok,()=>ok(null)); }catch(e){ ok(null); } });
+  /* WEB 1.73: SHIFT + STOP on a kit bank empties its kit (kept empty, so it does not fall back to the built-in one) */
+  window.__clearKit=()=>{ const b=bank(); if(!isKitBank(b)) return false; kits[b]={name:'EMPTY',names:new Array(16).fill(''),bufs:new Array(16).fill(null)}; if(S.kitFx&&S.kitFx[b]) S.kitFx[b]=[];
+    idbPut('bank'+b,{name:'EMPTY',names:[],files:[]}); keep(); try{ drawKit(); draw(); }catch(_){} return true; };
   const loadSaved=async b=>{ const rec=await idbGet('bank'+b); if(!rec||!rec.files) return; const bufs=await Promise.all(rec.files.map(f=>f?decode(f):null)); kits[b]={name:rec.name||'KIT',names:rec.names,bufs}; draw(); };
   let loadedSaved=false; const ensureSaved=()=>{ if(loadedSaved) return; loadedSaved=true; for(let b=0;b<NB;b++) loadSaved(b); };
 
@@ -4202,6 +4213,9 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
       else if(r.st==='rec'){ if(r.free||!r.endB) close(i,now); else r.noMore=true; }
       else if(r.st==='dub'){ r.st='play'; }
       else if(r.st==='play'||r.st==='once'){ stopSeq(i); }
+      /* WEB 1.73: with LATCH on, a stopped sequence starts as a loop and keeps going until you tap it again (nothing playing: it starts at its top right away) */
+      else if(r.st==='stop'&&(typeof latchOn!=='undefined'&&latchOn)){ if(run.some(playing)) playSeq(i,'play'); else { const a=anc(i); trStart(now+0.01,a); r.st='play'; r.startB=ph(i,a); r.untilB=a; } }
+      else if(r.st==='hold'&&(typeof latchOn!=='undefined'&&latchOn)){ holding=false; r.st='play'; }
       else if(r.st==='stop'){ if(run.some(playing)) playSeq(i,'play'); else { trStart(now+0.01); playSeq(i,'hold',0); holding=true; } }
       keep(); draw(); });
     const up=()=>{ const r=run[i]; if(launchEv){ launchEv.d=Math.max(0.05,ctx.currentTime-launchT); launchEv=null; keep(); } if(holding){ holding=false; if(r.st==='hold'){ stopSeq(i); if(r.resume){ r.resume=false; playSeq(i,'play'); } draw(); } } };
@@ -4384,7 +4398,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   addEventListener('pointerdown',e=>{ if(e.target.closest&&e.target.closest('#bankCol .bankB')) setTimeout(()=>{ drawKit(); draw(); },30); },true);
   { let ht=null; const pop=document.createElement('div'); pop.id='bankPop'; st.appendChild(pop);
     const close=()=>{ pop.classList.remove('on'); };
-    const open=b=>{ const x=q(`#bankCol .bankB[data-b="${b}"]`); if(!x) return; const r=R(x); const kitFull=!!kits[b];
+    const open=b=>{ const x=q(`#bankCol .bankB[data-b="${b}"]`); if(!x) return; const r=R(x); const kitFull=!!(kits[b]&&kits[b].bufs&&kits[b].bufs.some(Boolean));
       pop.innerHTML=`<b>BANK ${'ABCD'[b]}</b><button data-t="midi" class="${isKitBank(b)?'':'on'}">MIDI BANK</button><button data-t="kit" class="${isKitBank(b)?'on':''}">KIT BANK</button>${kitFull?'':'<button data-t="load">LOAD KIT</button>'}`;
       Object.assign(pop.style,{left:(r.l+r.w+8)+'px',top:r.t+'px'}); pop.classList.add('on');
       pop.querySelectorAll('button').forEach(bt=>bt.onpointerdown=e=>{ e.preventDefault(); e.stopPropagation(); const t=bt.dataset.t;
@@ -4404,7 +4418,8 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
 /* WEB 1.63: the tempo box carries the name and build; SETUP · INFO · ALL STOP sit on their own row under MIDI EDIT */
 { const tb=q('#tapBox small'), v=(document.querySelector('meta[name="mps16-web-build"]')||{}).content||''; if(tb){ tb.innerHTML='<span class="tbName"><i>MPS-16</i></span><span id="verTag">WEB '+v+'</span>'; }
   const at=q('#appTitle'); if(at) at.remove();
-  const pb=q('#peBar'), stg=q('#stage'); if(pb&&stg&&pb.parentNode!==stg) stg.appendChild(pb); }
+  const pb=q('#peBar'), stg=q('#stage'); if(pb&&stg&&pb.parentNode!==stg) stg.appendChild(pb);
+  /* WEB 1.73: SAVE sits between INFO and STOP */ const sv=q('#bSave'), sp=q('#bStop'); if(pb&&sv&&sp&&sp.parentNode===pb) pb.insertBefore(sv,sp); }
 /* WEB 1.64: in the big tempo box MPS-16 takes all the room the build leaves it */
 { const box=q('#tapBox'); const fit=()=>{ const sm=box&&box.querySelector('small'), nm=sm&&sm.querySelector('.tbName'), vt=sm&&sm.querySelector('#verTag'); if(!nm||!vt) return;
     if(!box.classList.contains('big')){ nm.style.fontSize=''; vt.style.marginTop=''; return; }
@@ -4489,11 +4504,11 @@ body.seed #chKeys{padding-right:90px!important;box-sizing:border-box}
 ${eh<330?'#pageHelp{display:none}':''}
 #fxStrip{left:20px!important;top:${y0+eh+10}px!important;height:${fh}px!important}
 .fx1 .tr{height:${fh-106}px!important}
-#bShift,div.abs:has(>#bUndo){top:${bot-44}px!important}
-#bShift{left:20px!important;width:78px!important}
-div.abs:has(>#bUndo){left:104px!important;width:166px!important;gap:8px!important}
-#bLock{left:278px!important;top:${bot-44}px;width:78px;height:44px}
-#bLatch{left:362px!important;top:${bot-44}px;width:78px;height:44px}
+#bShift,div.abs:has(>#bUndo),#bLock,#bLatch{top:${bot-38}px!important;height:38px!important}
+#bShift{left:20px!important;width:99px!important}
+div.abs:has(>#bUndo){left:127px!important;width:99px!important;gap:0!important}
+#bLock{left:234px!important;width:99px!important}
+#bLatch{left:341px!important;width:99px!important}
 
 #tapBox{left:30px!important;top:${m+8}px!important;height:64px!important}
 #tapBox.big{height:${topH-18}px!important}
