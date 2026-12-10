@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.77">
+<meta name="mps16-web-build" content="1.78">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46. Everything after 1.46 starts with the sample player. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -952,7 +952,7 @@ body.setupOn #kitEdit,body.sdOn #kitEdit,body.midiOn #kitEdit{display:none!impor
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.77</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.78</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -2749,12 +2749,12 @@ const _rf4=refresh; refresh=function(){ _rf4(); try{ renderTrkGrid(); }catch(e){
       /* WEB 1.66: the name and the build scale by their type size (the name is stretched taller in the big box) */
       if(e.tagName==='SPAN'){ sx=fa[i]/fsOf(e); sy=sx*ya[i]/ysOf(e); }
       /* WEB 1.67: the build does not travel across the title: it fades out, and back in at its new place once the title has grown */
-      if(e.id==='verTag'){ e.animate([{opacity:0},{opacity:0,offset:.6,easing:'ease-out'},{opacity:1}],{duration:620,easing:'linear',fill:'backwards'}); return; }
+      if(e.id==='verTag'){ e.animate([{opacity:0},{opacity:0,offset:.6,easing:'ease-out'},{opacity:1}],{duration:420,easing:'linear',fill:'backwards'}); return; }
       /* WEB 1.76: the − TAP + buttons never cross the number: they fade away and rise in at their new place while the title and the number glide */
-      if(e.id==='bpmDn'||e.id==='bTap'||e.id==='bpmUp'){ const j=['bpmDn','bTap','bpmUp'].indexOf(e.id); e.animate([{opacity:0,transform:'translateY(10px) scale(.92)'},{opacity:0,transform:'translateY(10px) scale(.92)',offset:.62,easing:'cubic-bezier(.2,.9,.3,1)'},{opacity:1,transform:'none'}],{duration:820+j*40,easing:'linear',fill:'backwards'}); return; }
+      if(e.id==='bpmDn'||e.id==='bTap'||e.id==='bpmUp'){ const j=['bpmDn','bTap','bpmUp'].indexOf(e.id); e.animate([{opacity:0,transform:'translateY(10px) scale(.92)'},{opacity:0,transform:'translateY(10px) scale(.92)',offset:.62,easing:'cubic-bezier(.2,.9,.3,1)'},{opacity:1,transform:'none'}],{duration:560+j*27,easing:'linear',fill:'backwards'}); return; }
       const dx=(a[i].left-b.left)/k, dy=(a[i].top-b.top)/k;
-      e.animate([{transformOrigin:'0 0',transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`},{transformOrigin:'0 0',transform:'translate(0,0) scale(1,1)'}],{duration:560,delay:i*35,easing:'cubic-bezier(.2,.9,.3,1)',fill:'backwards'}); });
-    if(!on){ const g=q('#trkGrid'); if(g) [...g.children].forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(10px) scale(.85)'},{opacity:1,transform:'none'}],{duration:320,delay:180+i*22,easing:'cubic-bezier(.2,.9,.3,1)',fill:'backwards'})); }
+      e.animate([{transformOrigin:'0 0',transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`},{transformOrigin:'0 0',transform:'translate(0,0) scale(1,1)'}],{duration:380,delay:i*24,easing:'cubic-bezier(.2,.9,.3,1)',fill:'backwards'}); }); /* WEB 1.78: the same morph, about a third quicker */
+    if(!on){ const g=q('#trkGrid'); if(g) [...g.children].forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(10px) scale(.85)'},{opacity:1,transform:'none'}],{duration:220,delay:120+i*15,easing:'cubic-bezier(.2,.9,.3,1)',fill:'backwards'})); }
   };
   const sync=()=>setBig(document.body.classList.contains('seed')||document.body.classList.contains('seqOn')); /* WEB 1.48: SEQ uses SEED's big tempo box */
   sync(); new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
