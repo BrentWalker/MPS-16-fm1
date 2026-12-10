@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.54">
+<meta name="mps16-web-build" content="1.55">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46. Everything after 1.46 starts with the sample player. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -764,6 +764,9 @@ body.seqOn #modeCol .tab[data-src].on{background:linear-gradient(160deg,#424C60,
 #sqMPanel input[type=range]{width:100%;accent-color:#ADCFDE}#sqMPanel .sqB{flex:1}#sqMPanel .mpDone{background:#ADCFDE;color:#313043;height:30px!important;flex:0 0 30px}
 body:not(.infoOn) #kbLegend{visibility:hidden!important}
 #sqView.recRim{box-shadow:0 0 0 3px #DC7B78,0 0 18px rgba(220,123,120,.55)}
+#bpmAsk{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;background:#313043;border:2px solid #ADCFDE;border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 8px 0 rgba(49,48,67,.6)}
+#bpmAsk b{font:700 12px 'JetBrains Mono',monospace;letter-spacing:.06em;color:#FFFFFF;white-space:nowrap}
+#bpmAsk span{display:flex;gap:10px}#bpmAsk button{border:0;border-radius:8px;background:#424C60;color:#FFFFFF;font:700 12px 'Space Grotesk',sans-serif;letter-spacing:.08em;padding:8px 14px;cursor:pointer}#bpmAsk button[data-v="file"]{background:#ADCFDE;color:#313043}
 #midiPanel .mdone{border:0;border-radius:8px;background:#ADCFDE;color:#313043;font:700 12px 'Space Grotesk',sans-serif;letter-spacing:.1em;padding:7px 14px;cursor:pointer}
 #asgRow{display:none;flex-direction:column;gap:8px;padding:8px 14px 10px} #setup[data-scr="midi"] #asgRow{display:flex}
 #setup .scrOut,#setup .scrIn,#setup .scrNote{display:none} #setup[data-scr="out"] .scrOut,#setup[data-scr="in"] .scrIn,#setup[data-scr="out"] .scrNote,#setup[data-scr="in"] .scrNote{display:block}
@@ -894,7 +897,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.54</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.55</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -2641,8 +2644,10 @@ const _rf4=refresh; refresh=function(){ _rf4(); try{ renderTrkGrid(); }catch(e){
 
 /* tempo steps (hold to repeat) and typing a tempo (hold the number) */
 (()=>{ const out=q('#tapBpm');
-  const setBpm=v=>{ const bpm=clamp(Math.round(v),50,300); if(src==='lib'){ S.progBpm=bpm; pads.forEach(p=>{ if(p&&isBuild(p)&&p.type==='phrase'&&!p.hold){ p.fx=p.fx||{}; p.fx.bpm=bpm; } }); } else { S.bpm=bpm; pads.forEach(p=>{ if(p&&p._sl!=null&&p.fx&&p.fx.bpm) p.fx.bpm=bpm; }); } save(); out.textContent=bpm; renderStrip(); };
-  const cur=()=>src==='lib'?PROG_BPM():Math.round(S.bpm); window.__bpmNow=cur; window.__setBpm=v=>{ setBpm(v); try{ refresh(); }catch(_){} };
+  /* WEB 1.55: ONE TEMPO for the whole app: SEED, SAMPLE and SEQ share it (tap, type, drag, or SEQ's first loop) */
+  const setBpm=v=>{ const bpm=clamp(Math.round(v),50,300); S.gBpm=bpm; S.progBpm=bpm; S.bpm=bpm;
+    pads.forEach(p=>{ if(p&&isBuild(p)&&p.type==='phrase'&&!p.hold){ p.fx=p.fx||{}; p.fx.bpm=bpm; } if(p&&p._sl!=null&&p.fx&&p.fx.bpm) p.fx.bpm=bpm; }); save(); out.textContent=bpm; renderStrip(); };
+  const cur=()=>Math.round(S.gBpm||80); window.__bpmNow=cur; window.__setBpm=v=>{ setBpm(v); try{ refresh(); }catch(_){} };
   [['#bpmDn',-1],['#bpmUp',1]].forEach(([id,d])=>{ const b=q(id); let t1=null,t2=null; const stop=()=>{ clearTimeout(t1); clearInterval(t2); t1=t2=null; };
     b.addEventListener('pointerdown',e=>{ if(probing()) return; e.preventDefault(); setBpm(cur()+d); t1=setTimeout(()=>{ t2=setInterval(()=>setBpm(cur()+d),90); },420); });
     b.addEventListener('pointerup',stop); b.addEventListener('pointerleave',stop); b.addEventListener('pointercancel',stop); });
@@ -4200,6 +4205,16 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
 }
 /* WEB 1.51: REC is gone from PAD EDIT; the SEQ looper is the only recording now */
 { const rb=q('#bRec'); if(rb) rb.remove(); }
+/* WEB 1.55: one global tempo. SEED's progressions and SAMPLE's file both play at it. Loading a MIDI file whose tempo differs asks which to use */
+{ if(S.gBpm==null) S.gBpm=Math.round(S.progBpm||80); S.progBpm=S.gBpm; S.bpm=S.gBpm;
+  /* SEED (S.progBpm) and SAMPLE (S.bpm) are kept equal to it, so everything that reads either plays at the one tempo */
+  setTimeout(()=>{ try{ refresh(); }catch(_){} },50);
+  let lastSong=song, boot=true; setTimeout(()=>{ boot=false; lastSong=song; },3000);
+  const ask=fb=>{ const old=q('#bpmAsk'); if(old) old.remove(); const host=q('#bigGlass'); if(!host) return; const d=document.createElement('div'); d.id='bpmAsk';
+    d.innerHTML=`<b>THIS FILE IS ${fb} BPM · YOUR TEMPO IS ${S.gBpm} BPM</b><span><button data-v="file">USE ${fb}</button><button data-v="keep">KEEP ${S.gBpm}</button></span>`; host.appendChild(d);
+    d.querySelectorAll('button').forEach(b=>b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); if(b.dataset.v==='file'&&window.__setBpm) window.__setBpm(fb); else { S.bpm=S.gBpm; } d.remove(); try{ refresh(); renderStrip(); }catch(_){} })); };
+  const _lnT=loadNotes; loadNotes=function(){ const r=_lnT.apply(this,arguments); const fb=song&&song.bpm?Math.round(clamp(song.bpm,50,300)):0;
+    if(!boot&&song!==lastSong&&fb){ lastSong=song; S.bpm=S.gBpm; if(fb!==S.gBpm) ask(fb); } else S.bpm=S.gBpm; S.progBpm=S.gBpm; setTimeout(()=>{ try{ refresh(); renderStrip(); }catch(_){} },0); return r; }; }
 /* WEB 1.3: a long jog value shrinks just enough to fit its line */
 { const jv=q('#jVal'); const fitJ=()=>{ const L=jv.textContent.length, f=L>14?Math.max(11,Math.floor(17*14/L))+'px':''; if(jv.style.fontSize!==f) jv.style.fontSize=f; }; new MutationObserver(fitJ).observe(jv,{childList:true,characterData:true,subtree:true}); fitJ(); }
 const fitCss=document.createElement('style'); fitCss.id='fitCss'; document.head.appendChild(fitCss);
