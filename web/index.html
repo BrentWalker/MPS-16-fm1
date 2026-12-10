@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.68">
+<meta name="mps16-web-build" content="1.69">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46. Everything after 1.46 starts with the sample player. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -835,6 +835,10 @@ body.seqOn #bTab,body.seqOn #pOct{display:none!important}
 #stage>.bankGhost{position:absolute;z-index:6;border-radius:12px;background:#ADCFDE;pointer-events:none}
 /* WEB 1.68: KIT EDIT has no TAB or OCT in any mode */
 body.kitBank #bTab,body.kitBank #pOct{display:none!important}
+/* WEB 1.69: PLAYBACK FX faders in SEQ: the whole column is the grab area */
+#fxs.sqFx .fx1{touch-action:none;cursor:ns-resize}
+#fxs.sqFx .fx1 .tr .th{width:38px;left:-13px;height:22px}
+#sqLen .sqBn{display:inline-flex;align-items:center;justify-content:center;cursor:default}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
 </head>
@@ -936,7 +940,7 @@ body.kitBank #bTab,body.kitBank #pOct{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.68</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.69</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -4033,7 +4037,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     const el=(trB(now)-r.startB)/4, n=s.lenSet&&el>=s.lenSet-1e-6?s.lenSet:roundUp(Math.max(el,0.01)); r.endB=r.startB+Math.min(n,s.lenSet||16)*4; };
   const finish=(i)=>{ const r=run[i], s=SQ.seqs[i]; r.noMore=false; s.len=r.endB-r.startB; s.anchor=r.startB; r.endB=0; r.untilB=r.startB+s.len; r.st='play'; if(SQ.master<0) SQ.master=i; keep(); draw(); };
   /* start recording into the armed sequence */
-  const begin=(k,now,atB)=>{ const r=run[k], s=SQ.seqs[k]; pushUndo(); r.st='rec'; r.noMore=false; s.hits=[]; s.len=0; r.endB=0; r.snapPass=0;
+  const begin=(k,now,atB)=>{ const r=run[k], s=SQ.seqs[k]; pushUndo(); r.st='rec'; r.noMore=false; s.hits=[]; s.len=0; r.endB=0; r.snapPass=0; s.fx=null; window.__sqStrip=-1; /* WEB 1.69: a new recording starts with its PLAYBACK FX at their starting points */
     if(locked()){ const idle=!run.some((x,j)=>j!==k&&playing(x)); r.free=false;
       /* WEB 1.60: nothing playing, so the first hit is the downbeat, in line with the top of the master loop */
       if(atB==null&&(idle||!TR.on)){ const M=mAnc(); trStart(now,M); r.startB=M; } else r.startB=atB!=null?atB:Math.floor(trB(now)/4+1e-6)*4; const ml=SQ.master>=0&&SQ.seqs[SQ.master]?SQ.seqs[SQ.master].len:0;
@@ -4138,7 +4142,9 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   const PLAY_IC='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>', PAUSE_IC='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor"/></svg>';
   const draw=()=>{ if(!on()) return; const i=SQ.lit, s=SQ.seqs[i], r=run[i], b=bank(), k=kitOf(b); if(window.__sqStrip!==i){ try{ renderStrip(); }catch(_){} }
     $('#sqName').textContent='SEQ '+(i+1)+(r.st==='armed'?' · PLAY TO RECORD':r.st==='rec'?' · RECORDING':r.st==='dub'?' · OVERDUB':'');
-    $('#sqLen').innerHTML='<small>BARS</small>'+LENS.map(([v,l])=>`<button class="sqB${(s.lenSet||0)===v?' on':''}" data-l="${v}">${l}</button>`).join('')+`<button class="sqB" data-x="2" aria-label="Double">×</button><button class="sqB" data-x="0.5" aria-label="Halve">÷</button>`;
+    /* WEB 1.69: BARS lights the sequence's real length once it has one (a length not on the buttons shows as its own number) */
+    const nb=s.len>0?Math.round(s.len/4*100)/100:(s.lenSet||0), onL=LENS.some(([v])=>v===nb);
+    $('#sqLen').innerHTML='<small>BARS</small>'+LENS.map(([v,l])=>`<button class="sqB${nb===v?' on':''}" data-l="${v}">${l}</button>`).join('')+(nb&&!onL?`<span class="sqB on sqBn">${nb}</span>`:'')+`<button class="sqB" data-x="2" aria-label="Double">×</button><button class="sqB" data-x="0.5" aria-label="Halve">÷</button>`;
     $('#sqMet').classList.toggle('on',!!SQ.metro);
     const any=run.some(playing); $('#sqPlay').innerHTML=any?PAUSE_IC:PLAY_IC; $('#sqPlay').classList.toggle('on',any);
     $('#sqUndo').classList.toggle('dim',!undoS.length); $('#sqRedo').classList.toggle('dim',!redoS.length);
@@ -4300,14 +4306,20 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     SFX.forEach(([key,lab,mn,mx,stp,col,fmt,bi])=>{ const d=document.createElement('div'); d.className='fx1'; d.dataset.probe=SFXP[key]+' Double tap to reset.';
       d.innerHTML=`<b>${lab}</b><div class="tr"><div class="fl" style="background:${col}"></div><div class="th"></div></div><small class="mono" style="color:#FFFFFF;opacity:.8"></small>`;
       const tr=d.querySelector('.tr'), fl=d.querySelector('.fl'), th=d.querySelector('.th'), sm=d.querySelector('small');
-      const show=()=>{ const v=f[key], pp=(v-mn)/(mx-mn), TH=(tr.clientHeight||122), U=TH-6; th.style.top=((TH-18)*(1-pp))+'px';
+      const show=()=>{ const v=f[key], pp=(v-mn)/(mx-mn), TH=(tr.clientHeight||122), U=TH-6; th.style.top=((TH-22)*(1-pp))+'px';
         if(bi){ const c0=(0-mn)/(mx-mn); fl.style.bottom=(3+Math.min(pp,c0)*U)+'px'; fl.style.height=(Math.abs(pp-c0)*U)+'px'; } else { fl.style.bottom='3px'; fl.style.height=(pp*U)+'px'; }
         sm.textContent=fmt(v); };
       const setV=v=>{ f[key]=Math.max(mn,Math.min(mx,Math.round(v/stp)*stp)); if(key==='shift') f[key]=Math.round(f[key]*100)/100; keep(); show(); try{ draw(); }catch(_){} };
       const from=e=>{ const r=tr.getBoundingClientRect(); setV(mn+(mx-mn)*Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height))); };
       let down=false, lastT=0;
-      tr.addEventListener('pointerdown',e=>{ if(typeof probing==='function'&&probing()) return; e.preventDefault(); const t=performance.now(); if(t-lastT<320){ setV(FXD[key]); lastT=0; return; } lastT=t; down=true; try{ tr.setPointerCapture(e.pointerId); }catch(_){} from(e); });
-      tr.addEventListener('pointermove',e=>{ if(down) from(e); }); ['pointerup','pointercancel'].forEach(x=>tr.addEventListener(x,()=>{ down=false; }));
+      /* WEB 1.69: the whole fader column takes the touch, and a grab moves the fader from where it is (no jump) */
+      let y0=0, v0=0;
+      d.addEventListener('pointerdown',e=>{ if(typeof probing==='function'&&probing()) return; e.preventDefault(); const t=performance.now(); if(t-lastT<320){ setV(FXD[key]); lastT=0; return; } lastT=t; down=true; try{ d.setPointerCapture(e.pointerId); }catch(_){}
+        const r=tr.getBoundingClientRect(), thY=th.getBoundingClientRect(); y0=e.clientY; v0=f[key];
+        /* a touch on the track away from the thumb moves it there; a touch on or near the thumb just grabs it */
+        if(e.clientY>=r.top&&e.clientY<=r.bottom&&Math.abs(e.clientY-(thY.top+thY.height/2))>24){ from(e); v0=f[key]; } });
+      d.addEventListener('pointermove',e=>{ if(!down) return; const r=tr.getBoundingClientRect(); setV(v0+(y0-e.clientY)/r.height*(mx-mn)); });
+      ['pointerup','pointercancel'].forEach(x=>d.addEventListener(x,()=>{ down=false; }));
       d._show=show; box.appendChild(d); requestAnimationFrame(show); show(); }); };
   { const _rsS=renderStrip; renderStrip=function(){ const box=q('#fxs'); if(box&&on()){ seqStrip(); return; } if(box) box.classList.remove('sqFx'); window.__sqStrip=-1; return _rsS.apply(this,arguments); }; }
   { let was=on(); new MutationObserver(()=>{ const n=on(); if(n!==was){ was=n; try{ renderStrip(); }catch(_){} } keDraw(); }).observe(document.body,{attributes:true,attributeFilter:['class']}); }
@@ -4337,7 +4349,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
       draw(); }); }
   $('#sqUndo').addEventListener('pointerdown',e=>{ e.preventDefault(); if(!undoS.length) return; redoS.push(snap()); restore(undoS.pop()); say('UNDO','LAST RECORDING TAKEN BACK'); });
   $('#sqRedo').addEventListener('pointerdown',e=>{ e.preventDefault(); if(!redoS.length) return; undoS.push(snap()); restore(redoS.pop()); say('REDO','PUT BACK'); });
-  $('#sqClear').addEventListener('pointerdown',e=>{ e.preventDefault(); const i=SQ.lit; pushUndo(); SQ.seqs[i].hits=[]; SQ.seqs[i].len=0; run[i].st='idle'; if(SQ.master===i) SQ.master=SQ.seqs.findIndex(s=>s.hits.length&&s.len); keep(); draw(); });
+  $('#sqClear').addEventListener('pointerdown',e=>{ e.preventDefault(); const i=SQ.lit; pushUndo(); SQ.seqs[i].hits=[]; SQ.seqs[i].len=0; SQ.seqs[i].fx=null; window.__sqStrip=-1; run[i].st='idle'; if(SQ.master===i) SQ.master=SQ.seqs.findIndex(s=>s.hits.length&&s.len); keep(); draw(); });
   /* LOAD KIT is off the player window for now (WEB 1.52); the loader stays for its new home */
   $('#sqFile').addEventListener('change',async e=>{ if(kits[bank()]){ e.target.value=''; say('BANK '+'ABCD'[bank()],'ITS KIT LAYER IS FULL'); return; } const fs=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).slice(0,16); e.target.value=''; if(!fs.length) return;
     const b=bank(), abs=await Promise.all(fs.map(f=>f.arrayBuffer())), bufs=await Promise.all(abs.map(decode)), names=fs.map(f=>f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').toUpperCase().slice(0,16));
