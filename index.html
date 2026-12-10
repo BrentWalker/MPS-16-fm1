@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.71">
+<meta name="mps16-web-build" content="1.72">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46. Everything after 1.46 starts with the sample player. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -839,6 +839,7 @@ body.kitBank #bTab,body.kitBank #pOct{display:none!important}
 #fxs.sqFx .fx1{touch-action:none;cursor:ns-resize}
 #fxs.sqFx .fx1 .tr .th{width:38px;left:-13px;height:22px}
 #sqLen .sqBn{display:inline-flex;align-items:center;justify-content:center;cursor:default}
+#sqLen .sqGap{display:inline-block;width:22px;flex:0 0 22px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
 </head>
@@ -940,7 +941,7 @@ body.kitBank #bTab,body.kitBank #pOct{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.71</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.72</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -3991,10 +3992,10 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
      SHIFT slides it up to a beat earlier or later, SPREAD pulls the hits together or apart, LENGTH shorter or longer,
      QUANTIZE 0 to 100 strength toward 1/16, VELOCITY scales every hit */
   const FXD={shift:0,spread:0,len:0,q:0,vel:100};
-  const fxOf=s=>{ if(!s.fx||typeof s.fx!=='object') s.fx={}; for(const k in FXD) if(typeof s.fx[k]!=='number') s.fx[k]=FXD[k]; if(Math.abs(s.fx.shift)>0.25) s.fx.shift=Math.sign(s.fx.shift)*0.25; return s.fx; };
+  const fxOf=s=>{ if(!s.fx||typeof s.fx!=='object') s.fx={}; for(const k in FXD) if(typeof s.fx[k]!=='number') s.fx[k]=FXD[k]; if(Math.abs(s.fx.shift)>0.125) s.fx.shift=Math.sign(s.fx.shift)*0.125; return s.fx; };
   /* WEB 1.70: SPREAD works from the first note, which stays where it is */
   const ctrOf=s=>{ if(!s.hits.length) return 0; let a=Infinity; s.hits.forEach(h=>{ if(h.t<a) a=h.t; }); return a; };
-  const spK=v=>1+0.375*v/100; /* WEB 1.71: half as strong per move: 37.5% each way */
+  const spK=v=>1+0.1875*v/100; /* WEB 1.72: half again: 18.75% each way */
   const wrapT=(t,L)=>{ let x=((t%L)+L)%L; if(x>=L-1e-6) x=0; return x; };
   const effT=(s,h,ctr)=>{ const L=s.len; let t=h.t; if(!(L>0)) return t; const f=fxOf(s);
     if(f.spread) t=ctr+(t-ctr)*spK(f.spread);
@@ -4146,7 +4147,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     $('#sqName').textContent='SEQ '+(i+1)+(r.st==='armed'?' · PLAY TO RECORD':r.st==='rec'?' · RECORDING':r.st==='dub'?' · OVERDUB':'');
     /* WEB 1.69: BARS lights the sequence's real length once it has one (a length not on the buttons shows as its own number) */
     const nb=s.len>0?Math.round(s.len/4*100)/100:(s.lenSet||0), onL=LENS.some(([v])=>v===nb);
-    $('#sqLen').innerHTML='<small>BARS</small>'+LENS.map(([v,l])=>`<button class="sqB${nb===v?' on':''}" data-l="${v}">${l}</button>`).join('')+(nb&&!onL?`<span class="sqB on sqBn">${nb}</span>`:'')+`<button class="sqB" data-x="2" aria-label="Double">×</button><button class="sqB" data-x="0.5" aria-label="Halve">÷</button>`;
+    $('#sqLen').innerHTML='<small>BARS</small>'+LENS.map(([v,l])=>`<button class="sqB${nb===v?' on':''}" data-l="${v}">${l}</button>`).join('')+(nb&&!onL?`<span class="sqB on sqBn">${nb}</span>`:'')+`<span class="sqGap"></span><button class="sqB" data-x="2" aria-label="Double">×</button><button class="sqB" data-x="0.5" aria-label="Halve">÷</button>`;
     $('#sqMet').classList.toggle('on',!!SQ.metro);
     const any=run.some(playing); $('#sqPlay').innerHTML=any?PAUSE_IC:PLAY_IC; $('#sqPlay').classList.toggle('on',any);
     $('#sqUndo').classList.toggle('dim',!undoS.length); $('#sqRedo').classList.toggle('dim',!redoS.length);
@@ -4297,12 +4298,12 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   addEventListener('resize',()=>setTimeout(keDraw,60));
 
   /* WEB 1.62: PLAYBACK in SEQ: five faders for the lit sequence. SHIFT, SPREAD and LENGTH start at center (0). Double tap a fader: back to its start */
-  const SFX=[['shift','SHIFT',-0.25,0.25,0.005,'#7EB3D2',v=>Math.abs(v)<0.0025?'0':(v<0?'EARLY ':'LATE ')+Math.abs(v).toFixed(3),1],
-    ['spread','SPREAD',-100,100,1,'#ADCFDE',v=>v===0?'0':(v>0?'+':'')+Math.round(v*0.375)+'%',1],
+  const SFX=[['shift','SHIFT',-0.125,0.125,0.0025,'#7EB3D2',v=>Math.abs(v)<0.00125?'0':(v<0?'EARLY ':'LATE ')+Math.abs(v).toFixed(3),1],
+    ['spread','SPREAD',-100,100,1,'#ADCFDE',v=>v===0?'0':(v>0?'+':'')+(Math.round(v*1.875)/10)+'%',1],
     ['len','LENGTH',-100,100,1,'#ADCFDE',v=>v===0?'0':(v>0?'+':'')+v+'%',1],
     ['q','QUANTIZE',0,100,1,'#DC7B78',v=>v?v+'%':'OFF'],
     ['vel','VELOCITY',0,150,1,'#7C5D48',v=>v+'%']];
-  const SFXP={shift:'SHIFT: slides this sequence up to a quarter beat earlier or later (the whole fader is an eighth of a bar).',spread:'SPREAD: from the first note, which stays put: pulls the hits up to 37.5% closer, or spreads them up to 37.5% further apart.',len:'LENGTH: notes and samples shorter or longer.',q:'QUANTIZE: 0 is off, 100 snaps every hit to 1/16, 50 moves it halfway.',vel:'VELOCITY: every hit softer or harder, keeping your dynamics.'};
+  const SFXP={shift:'SHIFT: slides this sequence up to an eighth of a beat earlier or later (the whole fader is a sixteenth of a bar).',spread:'SPREAD: from the first note, which stays put: pulls the hits up to 18.75% closer, or spreads them up to 18.75% further apart.',len:'LENGTH: notes and samples shorter or longer.',q:'QUANTIZE: 0 is off, 100 snaps every hit to 1/16, 50 moves it halfway.',vel:'VELOCITY: every hit softer or harder, keeping your dynamics.'};
   const seqStrip=()=>{ const box=q('#fxs'); if(!box) return; box.innerHTML=''; box.classList.add('sqFx'); const i=SQ.lit, s=SQ.seqs[i], f=fxOf(s); window.__sqStrip=i;
     const w=q('#fxWho'); if(w) w.textContent='· SEQ '+(i+1);
     SFX.forEach(([key,lab,mn,mx,stp,col,fmt,bi])=>{ const d=document.createElement('div'); d.className='fx1'; d.dataset.probe=SFXP[key]+' Double tap to reset.';
@@ -4311,7 +4312,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
       const show=()=>{ const v=f[key], pp=(v-mn)/(mx-mn), TH=(tr.clientHeight||122), U=TH-6; th.style.top=((TH-22)*(1-pp))+'px';
         if(bi){ const c0=(0-mn)/(mx-mn); fl.style.bottom=(3+Math.min(pp,c0)*U)+'px'; fl.style.height=(Math.abs(pp-c0)*U)+'px'; } else { fl.style.bottom='3px'; fl.style.height=(pp*U)+'px'; }
         sm.textContent=fmt(v); };
-      const setV=v=>{ f[key]=Math.max(mn,Math.min(mx,Math.round(v/stp)*stp)); if(key==='shift') f[key]=Math.round(f[key]*1000)/1000; keep(); show(); try{ draw(); }catch(_){} };
+      const setV=v=>{ f[key]=Math.max(mn,Math.min(mx,Math.round(v/stp)*stp)); if(key==='shift') f[key]=Math.round(f[key]*10000)/10000; keep(); show(); try{ draw(); }catch(_){} };
       const from=e=>{ const r=tr.getBoundingClientRect(); setV(mn+(mx-mn)*Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height))); };
       let down=false, lastT=0;
       /* WEB 1.69: the whole fader column takes the touch, and a grab moves the fader from where it is (no jump) */
