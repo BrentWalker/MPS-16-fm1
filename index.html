@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.69">
+<meta name="mps16-web-build" content="1.70">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46. Everything after 1.46 starts with the sample player. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -940,7 +940,7 @@ body.kitBank #bTab,body.kitBank #pOct{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.69</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.70</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -3991,15 +3991,17 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
      SHIFT slides it up to a beat earlier or later, SPREAD pulls the hits together or apart, LENGTH shorter or longer,
      QUANTIZE 0 to 100 strength toward 1/16, VELOCITY scales every hit */
   const FXD={shift:0,spread:0,len:0,q:0,vel:100};
-  const fxOf=s=>{ if(!s.fx||typeof s.fx!=='object') s.fx={}; for(const k in FXD) if(typeof s.fx[k]!=='number') s.fx[k]=FXD[k]; return s.fx; };
-  const ctrOf=s=>{ if(!s.hits.length) return 0; let a=Infinity,b=-Infinity; s.hits.forEach(h=>{ if(h.t<a) a=h.t; if(h.t>b) b=h.t; }); return (a+b)/2; };
+  const fxOf=s=>{ if(!s.fx||typeof s.fx!=='object') s.fx={}; for(const k in FXD) if(typeof s.fx[k]!=='number') s.fx[k]=FXD[k]; if(Math.abs(s.fx.shift)>0.5) s.fx.shift=Math.sign(s.fx.shift)*0.5; return s.fx; };
+  /* WEB 1.70: SPREAD works from the first note, which stays where it is */
+  const ctrOf=s=>{ if(!s.hits.length) return 0; let a=Infinity; s.hits.forEach(h=>{ if(h.t<a) a=h.t; }); return a; };
+  const spK=v=>1+0.75*v/100;
   const wrapT=(t,L)=>{ let x=((t%L)+L)%L; if(x>=L-1e-6) x=0; return x; };
   const effT=(s,h,ctr)=>{ const L=s.len; let t=h.t; if(!(L>0)) return t; const f=fxOf(s);
-    if(f.spread) t=ctr+(t-ctr)*Math.pow(2,f.spread/100);
+    if(f.spread) t=ctr+(t-ctr)*spK(f.spread);
     if(f.q){ const gq=Math.round(t/Q)*Q; t+=(gq-t)*f.q/100; }
     if(f.shift) t+=f.shift; return wrapT(t,L); };
   /* an overdub lands where you heard it: undo the shift and the spread */
-  const rawT=(s,t)=>{ const f=fxOf(s), L=s.len; t-=f.shift; if(f.spread){ const c=ctrOf(s); t=c+(t-c)/Math.pow(2,f.spread/100); } return wrapT(t,L); };
+  const rawT=(s,t)=>{ const f=fxOf(s), L=s.len; t-=f.shift; if(f.spread){ const c=ctrOf(s); t=c+(t-c)/spK(f.spread); } return wrapT(t,L); };
   const lenF=s=>Math.pow(2,fxOf(s).len/50), velF=s=>fxOf(s).vel/100;
   const clk=(at,b0=0)=>({tRef:at,b0,bl:B()});
   const bAt=(c,t)=>c.b0+(t-c.tRef)/c.bl, tAt=(c,b)=>c.tRef+(b-c.b0)*c.bl;
@@ -4295,12 +4297,12 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   addEventListener('resize',()=>setTimeout(keDraw,60));
 
   /* WEB 1.62: PLAYBACK in SEQ: five faders for the lit sequence. SHIFT, SPREAD and LENGTH start at center (0). Double tap a fader: back to its start */
-  const SFX=[['shift','SHIFT',-1,1,0.01,'#7EB3D2',v=>Math.abs(v)<0.005?'0':(v<0?'EARLY ':'LATE ')+Math.abs(v).toFixed(2),1],
+  const SFX=[['shift','SHIFT',-0.5,0.5,0.01,'#7EB3D2',v=>Math.abs(v)<0.005?'0':(v<0?'EARLY ':'LATE ')+Math.abs(v).toFixed(2),1],
     ['spread','SPREAD',-100,100,1,'#ADCFDE',v=>v===0?'0':(v>0?'+':'')+v+'%',1],
     ['len','LENGTH',-100,100,1,'#ADCFDE',v=>v===0?'0':(v>0?'+':'')+v+'%',1],
     ['q','QUANTIZE',0,100,1,'#DC7B78',v=>v?v+'%':'OFF'],
     ['vel','VELOCITY',0,150,1,'#7C5D48',v=>v+'%']];
-  const SFXP={shift:'SHIFT: slides this sequence up to one beat earlier or later.',spread:'SPREAD: pulls the hits closer together, or spreads them apart.',len:'LENGTH: notes and samples shorter or longer.',q:'QUANTIZE: 0 is off, 100 snaps every hit to 1/16, 50 moves it halfway.',vel:'VELOCITY: every hit softer or harder, keeping your dynamics.'};
+  const SFXP={shift:'SHIFT: slides this sequence up to half a beat earlier or later (the whole fader is a quarter of a bar).',spread:'SPREAD: from the first note, which stays put: pulls the hits up to 75% closer, or spreads them up to 75% further apart.',len:'LENGTH: notes and samples shorter or longer.',q:'QUANTIZE: 0 is off, 100 snaps every hit to 1/16, 50 moves it halfway.',vel:'VELOCITY: every hit softer or harder, keeping your dynamics.'};
   const seqStrip=()=>{ const box=q('#fxs'); if(!box) return; box.innerHTML=''; box.classList.add('sqFx'); const i=SQ.lit, s=SQ.seqs[i], f=fxOf(s); window.__sqStrip=i;
     const w=q('#fxWho'); if(w) w.textContent='· SEQ '+(i+1);
     SFX.forEach(([key,lab,mn,mx,stp,col,fmt,bi])=>{ const d=document.createElement('div'); d.className='fx1'; d.dataset.probe=SFXP[key]+' Double tap to reset.';
