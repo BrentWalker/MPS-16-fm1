@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.64">
+<meta name="mps16-web-build" content="1.65">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46. Everything after 1.46 starts with the sample player. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -808,7 +808,7 @@ body.kitBank #kitEdit{display:flex}
 #fxs.sqFx{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important}
 #fxs.sqFx .fx1{min-width:0}#fxs.sqFx .fx1 b{font-size:10px!important}#fxs.sqFx .fx1 small{font-size:10px!important;white-space:nowrap}
 #fxs.sqFx .fx1 .tr .fl{bottom:auto}
-/* WEB 1.63: one border on PAD EDIT, a smaller title, no app title in it; TAB and OCT hidden in SEQ */
+/* WEB 1.63: one border on MIDI EDIT, a smaller title, no app title in it; TAB and OCT hidden in SEQ */
 .bezel:has(#lowIn){padding:0!important}
 #lowIn{border-radius:10px!important}
 #appTitle{display:none!important}
@@ -821,12 +821,18 @@ body.seqOn #bTab,body.seqOn #pOct{display:none!important}
 #tapBox.big small .tbName{font:700 26px 'Space Grotesk',sans-serif;letter-spacing:.02em;line-height:.8;display:block;white-space:nowrap}
 #tapBox.big small #verTag{font:700 10px 'JetBrains Mono',monospace;letter-spacing:.1em;line-height:.8;display:block;margin:0;white-space:nowrap}
 #tapBox small>span{display:inline-block}
-/* WEB 1.64: the kit info on the PAD EDIT line; bigger knobs with their names a little lower; diamond nodes */
+/* WEB 1.64: the kit info on the MIDI EDIT line; bigger knobs with their names a little lower; diamond nodes */
 #kitEdit{pointer-events:none}#kitEdit .keWv,#kitEdit .keKnobs{pointer-events:auto}
 #kitEdit .keHead{align-items:center!important;justify-content:flex-end!important;gap:14px;box-sizing:border-box;flex:0 0 auto}
 #kitEdit .keK svg{width:60px!important;height:60px!important}
 #kitEdit .keK b{margin-top:5px}
 #kitEdit{gap:8px!important}
+/* WEB 1.65: the big tempo title a little lower and taller (stretched up, not wider) */
+#tapBox small .tbName i{font-style:normal;display:inline-block}
+#tapBox.big small{padding-top:5px!important}
+#tapBox.big small .tbName i{transform:scaleY(1.28);transform-origin:50% 0}
+#tapBox.big small .tbName{margin-bottom:6px}
+#stage>.bankGhost{position:absolute;z-index:6;border-radius:12px;background:#ADCFDE;pointer-events:none}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
 </head>
@@ -858,7 +864,7 @@ body.seqOn #bTab,body.seqOn #pOct{display:none!important}
 
   <!-- THE SMALL WINDOW: the pad played last -->
   <div class="abs bezel" style="left:44px;top:360px;width:640px;height:300px"><div class="glass dark" id="lowIn" style="padding:12px 14px">
-    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="padName" id="pName">PAD EDIT</span><span style="display:flex;gap:10px;align-items:center"><span id="pOct" data-probe="PAD OCTAVE: − and + move this pad down or up an octave. Hold SHIFT to move every pad."><button data-d="-1" aria-label="Pad octave down">−</button><b>OCT 0</b><button data-d="1" aria-label="Pad octave up">+</button></span><span class="mono lbl" id="pInfo" style="text-align:right"></span><button class="hbtn" id="bEdit" style="font-weight:700;letter-spacing:.06em" data-probe="EDIT: trim the pad you played last. Drag the green and red flags, or nudge them. Tap another A pad to edit it instead.">EDIT</button></span></div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="padName" id="pName">MIDI EDIT</span><span style="display:flex;gap:10px;align-items:center"><span id="pOct" data-probe="PAD OCTAVE: − and + move this pad down or up an octave. Hold SHIFT to move every pad."><button data-d="-1" aria-label="Pad octave down">−</button><b>OCT 0</b><button data-d="1" aria-label="Pad octave up">+</button></span><span class="mono lbl" id="pInfo" style="text-align:right"></span><button class="hbtn" id="bEdit" style="font-weight:700;letter-spacing:.06em" data-probe="EDIT: trim the pad you played last. Drag the green and red flags, or nudge them. Tap another A pad to edit it instead.">EDIT</button></span></div>
     <canvas id="trimCv"></canvas>
     <div class="mono lbl smpOnly" style="margin-top:12px">THE NOTES</div>
     <div id="pNotes" class="smpOnly" style="display:flex;gap:10px;margin-top:6px;min-height:46px"></div>
@@ -928,7 +934,7 @@ body.seqOn #bTab,body.seqOn #pOct{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.64</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.65</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -1923,7 +1929,7 @@ const ROM=['I','II','III','IV','V','VI','VII'];
 function padPcs(it){ const ps=it.type==='chord'?it.pitches:it.notes.map(n=>n.p); const out=[]; ps.map(p=>bridged(p)).sort((a,b)=>a-b).forEach(p=>{ const pc=((p%12)+12)%12; if(!out.includes(pc)) out.push(pc); }); return out; }
 function padRoot(it){ if(it._ch&&it._ch.length) return ((bridged(60+it._ch[0].root)%12)+12)%12; if(it._chord) return ((bridged(60+it._chord.root)%12)+12)%12; const ps=(it.type==='chord'?it.pitches:it.notes.map(n=>n.p)).map(p=>bridged(p)); return ((Math.min(...ps)%12)+12)%12; }
 function drawSmall(){ if(editMode&&editPad>=0) lastPad=editPad; const it=lastPad!=null?pads[lastPad]:null; const name=it?(it.title?bridgedTitle(it.title):(it.type==='chord'?keyName(it.pitches):'')):'';
-  q('#pName').textContent=it?'PAD '+(lastPad+1)+(name?' · '+name:''):'PAD EDIT'; q('#expWho').textContent=it?'PAD '+(lastPad+1):'EXPAND';
+  q('#pName').textContent=it?'PAD '+(lastPad+1)+(name?' · '+name:''):'MIDI EDIT'; q('#expWho').textContent=it?'PAD '+(lastPad+1):'EXPAND';
   q('#fxWho').textContent=fxMode==='pad'&&lastPad!=null?'· PAD '+(lastPad+1):'· ALL PADS';
   const nE=q('#pNotes'), oE=q('#pOver'), cE=q('#pCare'); nE.innerHTML=''; oE.innerHTML=''; cE.textContent='';
   if(!it){ q('#pInfo').textContent=''; return; }
@@ -2238,7 +2244,7 @@ const FD={
  octs:{label:'OCTAVES',c:'#7C5D48',list:[1,2,3],names:['1','2','3'],get:p=>fxg(p,'oct',1),set:(p,v)=>p.fx.oct=v}};
 const FSET={asis:['swing','humanize','length','velocity'],chord:['voicing','humanize','length','velocity'],strum:['speed','humanize','length','dir'],arp:['rate','humanize','length','octs'],pattern:['swing','humanize','length','velocity']};
 renderStrip=function(){ const box=q('#fxs'); if(!box) return; box.innerHTML=''; const p=P(), pb=pbOf(p);
-  q('#fxWho').textContent=p?'· '+PBN[pb]+' · PAD '+(lastPad+1):'· PAD EDIT';
+  q('#fxWho').textContent=p?'· '+PBN[pb]+' · PAD '+(lastPad+1):'· MIDI EDIT';
   FSET[pbSet(pb)].forEach(key=>{ const f=FD[key]; const d=document.createElement('div'); d.className='fx1'+(p?'':' off');
     d.dataset.probe=f.label+': shapes how the picked pad plays. The faders change with its PLAYBACK; HUMANIZE and LENGTH stay put.';
     d.innerHTML=`<b>${f.label}</b><div class="tr"><div class="fl" style="background:${f.c}"></div><div class="th"></div></div><small class="mono" style="color:#FFFFFF;opacity:.8"></small>`;
@@ -2253,7 +2259,7 @@ renderStrip=function(){ const box=q('#fxs'); if(!box) return; box.innerHTML=''; 
     tr.addEventListener('pointermove',e=>{ if(down) setFrom(e); }); tr.addEventListener('pointerup',()=>{ down=false; });
     tr.addEventListener('wheel',e=>{ e.preventDefault(); if(!p) return; setK(Math.round(pos(f.get(p))*n)+(e.deltaY<0?1:-1)); },{passive:false});
     d._show=show; box.appendChild(d); show(); }); };
-q('#fxStrip').firstElementChild.firstElementChild.firstChild.textContent='PLAYBACK ';
+q('#fxStrip').firstElementChild.firstElementChild.firstChild.textContent='PLAYBACK FX ';
 
 /* the pads: their PLAYBACK under the name, the picked one outlined */
 const _rp2=renderPads; renderPads=function(){ _rp2(); qa('#pads .pad').forEach(d=>{ const i=+d.dataset.i, p=pads[i]; d.classList.toggle('sel',i===lastPad&&!!p); const t=d.querySelector('.t'); if(t) t.textContent=p&&pbOf(p)!=='asis'?PBN[pbOf(p)]:''; }); };
@@ -3565,6 +3571,7 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
     if(lastPad==null||!pads[lastPad]){ const f=pads.findIndex(Boolean); lastPad=f<0?null:f; }
     show(); renderPads(); refresh(); save(); say('BANK '+L[n],pads.some(Boolean)?'':'EMPTY · FILL IT HERE'); }
   col.addEventListener('pointerdown',e=>{ const b=e.target.closest('.bankB'); if(!b||probing()) return; e.preventDefault(); go(+b.dataset.b); });
+  window.mpsBanks.go=n=>go(n);
   /* a pad still sounding from another bank: playing this slot here sets it free to finish (or ring until LATCH goes off) */
   const _spB=startPad; startPad=function(i){ const st=active[i]; if(st&&st._bank!=null&&st._bank!==cur){ orph.push(st); active[i]=null; latched[i]=0; held[i]=0; }
     const r=_spB.apply(this,arguments); if(active[i]) active[i]._bank=cur; return r; };
@@ -3572,7 +3579,7 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
   const _slB=setLatch; setLatch=function(v){ const r=_slB.apply(this,arguments); if(!v){ orph.splice(0).forEach(killSt); } return r; };
   const _pnB=panic; panic=function(){ orph.splice(0).forEach(killSt); return _pnB.apply(this,arguments); };
   show(); }
-/* WEB 1.8: the app's title in Fire at the top of the PAD EDIT panel, PAD EDIT under it */
+/* WEB 1.8: the app's title in Fire at the top of the MIDI EDIT panel, MIDI EDIT under it */
 { const L=q('#lowIn'); if(L){ const t=document.createElement('div'); t.id='appTitle'; t.textContent='MPS-16'; t.style.cssText="font:700 26px 'Space Grotesk',sans-serif;letter-spacing:.06em;color:#DC7B78;line-height:30px;margin:0 0 6px;text-shadow:0 0 10px rgba(220,123,120,.35)";
     /* TEMP: the build number, small, right after the title */ const v=document.createElement('span'); v.id='verTag'; v.textContent='WEB '+((document.querySelector('meta[name="mps16-web-build"]')||{}).content||''); v.style.cssText="font:700 9px 'JetBrains Mono',monospace;letter-spacing:.12em;color:#ADCFDE;text-shadow:none;margin-left:8px;vertical-align:middle"; t.appendChild(v); L.insertBefore(t,L.firstChild); } }
 /* WEB 1.11: an X closes the ANALYZE window (and HELP turns it off again) */
@@ -3638,7 +3645,7 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
     return r; };
   const _rpT=releasePad; releasePad=function(i){ const it=pads[i]; if(it&&T&&active[i]&&!latchOn){ const t=T.trigOf(i); if(t==='loop'||t==='reverse'||(t==='through'&&it.type==='chord')){ held[i]=0; return; }
       if(t==='hold'&&T.susOf&&T.susOf(i)>0){ held[i]=0; const st=active[i], ms=T.susOf(i)/16*bpb()*beatMs(); st.timers.push(setTimeout(()=>{ if(active[i]===st&&!held[i]&&!latched[i]) stopPad(i); },ms)); return; } } return _rpT.apply(this,arguments); }; }
-/* WEB 1.28: nothing pops up while you work inside PAD EDIT (the edit screen, its flags, TAB, OCT). Its bottom buttons keep their messages */
+/* WEB 1.28: nothing pops up while you work inside MIDI EDIT (the edit screen, its flags, TAB, OCT). Its bottom buttons keep their messages */
 { let busy=0, until=0; const inPE=t=>!!(t&&t.closest&&t.closest('#lowIn')&&!t.closest('#peBar,#midiPanel,#setup,#probeOut,#probeX'));
   addEventListener('pointerdown',e=>{ if(inPE(e.target)) busy=1; },true);
   const done=()=>{ if(busy){ busy=0; until=performance.now()+800; } }; addEventListener('pointerup',done,true); addEventListener('pointercancel',done,true);
@@ -3660,7 +3667,7 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
   const later=force=>{ if(q2) return; q2=requestAnimationFrame(()=>run(force)); };
   new MutationObserver(()=>{ if(!busy) later(false); }).observe(document.body,{childList:true,subtree:true,characterData:true});
   addEventListener('resize',()=>setTimeout(()=>run(true),200)); setTimeout(()=>run(true),400); setTimeout(()=>run(true),1600); window.mpsFitText=()=>run(true); }
-/* WEB 1.30: holding SHIFT shows each button's second job: STOP → CLEAR / PADS, PAD EDIT's OCT → ALL PADS (its − / + move every pad), SAMPLE's − / + under the jog → NUDGE / − and NUDGE / + */
+/* WEB 1.30: holding SHIFT shows each button's second job: STOP → CLEAR / PADS, MIDI EDIT's OCT → ALL PADS (its − / + move every pad), SAMPLE's − / + under the jog → NUDGE / − and NUDGE / + */
 { const sb=q('#bShift'); const stp=q('#bStop'), oc=q('#pOct'), jpm=q('#jPM'); const keep=new WeakMap();
   const set=(el,html)=>{ if(!el) return; if(!keep.has(el)) keep.set(el,el.innerHTML); el.innerHTML=html; el.classList.add('shAlt'); };
   const back=el=>{ if(el&&keep.has(el)){ el.innerHTML=keep.get(el); keep.delete(el); el.classList.remove('shAlt'); } };
@@ -3693,7 +3700,7 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
     pass(seed,done,t0,my); const mo=new MutationObserver(()=>pass(seed,done,t0,my)); mo.observe(glass,{subtree:true,childList:true,attributes:true,characterData:true});
     let n=0; const more=()=>{ pass(seed,done,t0,my); if(++n<6&&my===gen) requestAnimationFrame(more); else { mo.disconnect(); snap(); } }; requestAnimationFrame(more); };
   new MutationObserver(()=>{ const now=document.body.classList.contains('seed'); if(now===was) return; was=now; if(!ready) return; run(now); }).observe(document.body,{attributes:true,attributeFilter:['class']}); }
-/* WEB 1.38 / 1.43: SOUND DESIGN (its own button in SETUP since 1.43; ASSIGN SOUND is back in PAD EDIT with 10 sounds and 5 KIT slots). It opens a big box from PAD EDIT down to the bottom of the screen:
+/* WEB 1.38 / 1.43: SOUND DESIGN (its own button in SETUP since 1.43; ASSIGN SOUND is back in MIDI EDIT with 10 sounds and 5 KIT slots). It opens a big box from MIDI EDIT down to the bottom of the screen:
    10 sound slots on top (WEB 1.39: the USER row is gone, any of the 10 can be reshaped, renamed or copied over), a simple synth in the middle (OSC, FILTER, AMP, FX),
    and SETUP · HELP · REC · STOP slid down over the bottom row. The synth edits the lit slot; any slot can be overwritten.
    Hold a slot to rename it; the rename box also has FACTORY. FX are part of each sound */
@@ -3807,7 +3814,7 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
   $('#sdCopy').addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); copying=!copying; $('#sdCopy').classList.toggle('on',copying); slots(); });
   $('#sdBack').addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); window.mpsSD.close(); try{ if(typeof openSetup==='function') openSetup('midi'); }catch(_){} });
 
-  /* placing the box: from the top of PAD EDIT to the bottom row, the width of the left column */
+  /* placing the box: from the top of MIDI EDIT to the bottom row, the width of the left column */
   const K=()=>(st.getBoundingClientRect().width/st.offsetWidth)||1;
   const R=el=>{ const r=el.getBoundingClientRect(), s=st.getBoundingClientRect(), k=K(); return {l:(r.left-s.left)/k,t:(r.top-s.top)/k,r:(r.right-s.left)/k,b:(r.bottom-s.top)/k}; };
   const place=()=>{ const pe=q('#lowIn'), bz=pe&&pe.closest('.bezel'), sh=q('#bShift'), la=q('#bLatch'); if(!bz||!sh) return; const a=R(bz), b=R(sh), c=R(la||sh);
@@ -4102,9 +4109,18 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   /* the KIT layer on screen: drum pads over the pads, whenever the bank you are on is a KIT BANK */
   const KL=document.createElement('div'); KL.id='kitLayer'; st.appendChild(KL);
   const placeKit=()=>{ KL.querySelectorAll('.sqD').forEach(d=>{ const pd=q(`#pads .pad[data-i="${d.dataset.i}"]`); if(!pd) return; const r=R(pd); Object.assign(d.style,{left:r.l+'px',top:r.t+'px',width:r.w+'px',height:r.h+'px'}); }); };
+  let kbWas=null;
   const drawKit=()=>{ const b=bank(), kb=isKitBank(b), k=kb?kitOf(b):null; KL.style.display=kb?'':'none'; document.body.classList.toggle('kitBank',kb);
     if(kb){ placeKit(); KL.querySelectorAll('.sqD').forEach(d=>{ const n=k&&k.names[+d.dataset.i]; d.querySelector('span').textContent=n||''; d.classList.toggle('empty',!n); }); }
-    qa('#bankCol .bankB').forEach(x=>{ let t=x.querySelector('.bTy'); if(!t){ t=document.createElement('small'); t.className='bTy'; x.appendChild(t); } t.textContent=isKitBank(+x.dataset.b)?'KIT':'MIDI'; }); if(window.__ked) window.__ked(); };
+    qa('#bankCol .bankB').forEach(x=>{ let t=x.querySelector('.bTy'); if(!t){ t=document.createElement('small'); t.className='bTy'; x.appendChild(t); } t.textContent=isKitBank(+x.dataset.b)?'KIT':'MIDI'; }); if(window.__ked) window.__ked();
+    /* WEB 1.65: the editor says what it edits (KIT EDIT or MIDI EDIT) and animates when that changes */
+    if(kbWas!==null&&kbWas!==kb){ if(!kb){ try{ refresh(); }catch(_){} } edSwap(kb); } kbWas=kb; nameEd(); };
+  const nameEd=()=>{ const n=q('#pName'); if(n&&document.body.classList.contains('kitBank')&&n.textContent!=='KIT EDIT') n.textContent='KIT EDIT'; };
+  { const n=q('#pName'); if(n) new MutationObserver(nameEd).observe(n,{childList:true,characterData:true,subtree:true}); }
+  const edSwap=kb=>{ const li=q('#lowIn'); if(!li||!li.animate) return; const rise=[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}], o={duration:420,easing:'cubic-bezier(.22,1.2,.36,1)',fill:'backwards'};
+    const nm=q('#pName'); if(nm) nm.animate([{opacity:0},{opacity:1}],{duration:300,easing:'ease-out'});
+    if(kb){ const kE=q('#kitEdit'); if(kE){ kE.querySelectorAll('.keHead,.keWv,.keKnobs').forEach((el,i)=>el.animate(rise,{...o,delay:i*50})); } }
+    else { [...li.children].filter(el=>el.offsetParent&&!el.contains(nm)).forEach((el,i)=>el.animate(rise,{...o,delay:i*40})); } };
   const flash=i=>{ const d=KL.querySelector(`.sqD[data-i="${i}"]`); if(!d) return; d.classList.add('hit'); setTimeout(()=>d.classList.remove('hit'),110); };
   const IC=(d,w=22)=>`<svg viewBox="0 0 24 16" width="${w}" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   /* WEB 1.48: drawn icons: LOOP (arrows in a circle), ONCE (an arrow that stops at a line), HOLD (a finger pressing) */
@@ -4194,7 +4210,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     keep(); draw(); };
   /* drum pads */
   KL.innerHTML=Array.from({length:16},(_,i)=>`<button class="sqD" data-i="${i}"><i>${i+1}</i><span></span></button>`).join('');
-  /* WEB 1.63: KIT PAD EDIT: on a KIT bank, PAD EDIT shows the highlighted drum pad: its waveform with the ADSR on top
+  /* WEB 1.63: KIT MIDI EDIT: on a KIT bank, MIDI EDIT shows the highlighted drum pad: its waveform with the ADSR on top
      (4 nodes: A and D slide sideways, S up and down, R sideways; the part the envelope keeps stays bright) and knobs for PITCH, LEVEL, PAN.
      Double tap a node or a knob: back to its start */
   let kitSel=0;
@@ -4203,7 +4219,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   const knobSvg='<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="#424C60"/><path class="kTrk" fill="none" stroke="#313043" stroke-width="4" stroke-linecap="round"/><path class="kArc" fill="none" stroke="#7EB3D2" stroke-width="4" stroke-linecap="round"/><line class="kPtr" x1="24" y1="24" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/></svg>';
   KE.innerHTML=`<div class="keHead"><b id="keName">PAD 1</b><span id="keKit"></span></div><div class="keWv"><canvas id="keEnv"></canvas></div><div class="keKnobs">`+
     KN.map(([k,l])=>`<div class="keK" data-k="${k}" data-probe="${l}: for the highlighted drum pad. Drag up or down. Double tap to reset.">${knobSvg}<b>${l}</b><small></small></div>`).join('')+`</div>`;
-  /* WEB 1.64: the pad and kit sit on the PAD EDIT line, to the right of the title; the waveform starts right under it */
+  /* WEB 1.64: the pad and kit sit on the MIDI EDIT line, to the right of the title; the waveform starts right under it */
   const kePlace=()=>{ const li=q('#lowIn'), nm=q('#pName'); if(!li||!nm) return; const row=nm.parentElement||nm, a=R(li), n=R(nm), w=R(row);
     const top=w.t, bot=a.t+a.h-10; Object.assign(KE.style,{left:(a.l+12)+'px',width:(a.w-24)+'px',top:top+'px',height:Math.max(80,bot-top)+'px'});
     const hd=KE.querySelector('.keHead'); hd.style.height=w.h+'px'; hd.style.paddingLeft=(n.l+n.w-a.l-12+16)+'px'; };
@@ -4328,6 +4344,21 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   mb.addEventListener('click',()=>setOn(true));
   /* leave SEQ only after SEED or SAMPLE has switched, so the tempo box moves once (SEQ to SEED: no move) */
   q('#modeCol').querySelectorAll('[data-src]').forEach(b=>b.addEventListener('click',()=>{ if(on()) setTimeout(()=>setOn(false),0); }));
+  /* WEB 1.65: each mode keeps its own bank. Coming back to a mode returns to the bank you last used there;
+     the first time in SEED or SAMPLE it is the first MIDI bank. The lit bank slides over to the new one */
+  { const modeNow=()=>on()?'seq':document.body.classList.contains('seed')?'seed':'sample';
+    if(!S.modeBank||typeof S.modeBank!=='object') S.modeBank={};
+    let mode=modeNow(); S.modeBank[mode]=bank();
+    const slide=(from,to)=>{ const a=q(`#bankCol .bankB[data-b="${from}"]`), b=q(`#bankCol .bankB[data-b="${to}"]`); if(!a||!b) return; const ra=R(a), rb=R(b);
+      const g=document.createElement('div'); g.className='bankGhost'; Object.assign(g.style,{left:ra.l+'px',top:ra.t+'px',width:ra.w+'px',height:ra.h+'px'}); st.appendChild(g);
+      if(!g.animate){ g.remove(); return; } g.animate([{transform:'translateY(0)',opacity:.9},{transform:`translateY(${rb.t-ra.t}px)`,opacity:.9},{transform:`translateY(${rb.t-ra.t}px)`,opacity:0}],{duration:520,easing:'cubic-bezier(.22,1,.36,1)'}).onfinish=()=>g.remove(); };
+    const change=()=>{ const m=modeNow(); if(m===mode) return; S.modeBank[mode]=bank(); mode=m;
+      let to=S.modeBank[m]; if(to==null||to<0||to>3){ to=m==='seq'?bank():[0,1,2,3].find(b=>!isKitBank(b)); if(to==null) to=bank(); }
+      const from=bank(); if(to!==from&&window.mpsBanks&&window.mpsBanks.go){ const s0=say; say=function(){}; try{ window.mpsBanks.go(to); } finally{ say=s0; } slide(from,to); drawKit(); draw(); }
+      S.modeBank[m]=bank(); keep(); };
+    new MutationObserver(()=>setTimeout(change,0)).observe(document.body,{attributes:true,attributeFilter:['class']});
+    /* a bank you tap is the one this mode keeps */
+    addEventListener('pointerdown',e=>{ if(e.target.closest&&e.target.closest('#bankCol .bankB')) setTimeout(()=>{ S.modeBank[modeNow()]=bank(); },40); },true); }
   addEventListener('pointerdown',e=>{ if(e.target.closest&&e.target.closest('#bankCol .bankB')) setTimeout(()=>{ drawKit(); draw(); },30); },true);
   { let ht=null; const pop=document.createElement('div'); pop.id='bankPop'; st.appendChild(pop);
     const close=()=>{ pop.classList.remove('on'); };
@@ -4348,8 +4379,8 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   setInterval(()=>{ if(on()) { const any=run.some(playing); const pb=$('#sqPlay'); if(pb.classList.contains('on')!==any) draw(); } },250);
   window.mpsSeq={hit,run,SQ,on,TR,trB,undoS,redoS};
 }
-/* WEB 1.63: the tempo box carries the name and build; SETUP · INFO · ALL STOP sit on their own row under PAD EDIT */
-{ const tb=q('#tapBox small'), v=(document.querySelector('meta[name="mps16-web-build"]')||{}).content||''; if(tb){ tb.innerHTML='<span class="tbName">MPS-16</span><span id="verTag">WEB '+v+'</span>'; }
+/* WEB 1.63: the tempo box carries the name and build; SETUP · INFO · ALL STOP sit on their own row under MIDI EDIT */
+{ const tb=q('#tapBox small'), v=(document.querySelector('meta[name="mps16-web-build"]')||{}).content||''; if(tb){ tb.innerHTML='<span class="tbName"><i>MPS-16</i></span><span id="verTag">WEB '+v+'</span>'; }
   const at=q('#appTitle'); if(at) at.remove();
   const pb=q('#peBar'), stg=q('#stage'); if(pb&&stg&&pb.parentNode!==stg) stg.appendChild(pb); }
 /* WEB 1.64: in the big tempo box MPS-16 takes all the room the build leaves it */
@@ -4359,7 +4390,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     /* line up the tops of the capitals: a cap starts about 0.1 of the size below the top of its line */
     vt.style.marginTop=Math.max(0,Math.round(f*0.1-2))+'px'; };
   if(box){ new MutationObserver(fit).observe(box,{attributes:true,attributeFilter:['class']}); addEventListener('resize',()=>setTimeout(fit,80)); setTimeout(fit,300); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit); } }
-/* WEB 1.51: REC is gone from PAD EDIT; the SEQ looper is the only recording now */
+/* WEB 1.51: REC is gone from MIDI EDIT; the SEQ looper is the only recording now */
 /* WEB 1.55: one global tempo. SEED's progressions and SAMPLE's file both play at it. Loading a MIDI file whose tempo differs asks which to use */
 { if(S.gBpm==null) S.gBpm=Math.round(S.progBpm||80); S.progBpm=S.gBpm; S.bpm=S.gBpm;
   /* SEED (S.progBpm) and SAMPLE (S.bpm) are kept equal to it, so everything that reads either plays at the one tempo */
@@ -4383,8 +4414,8 @@ function layoutFor(H){ const m=20, bot=H-20, r=Math.round; /* WEB 1.1: outer mar
   fitCss.textContent=`
 .unit{left:10px!important;top:10px!important;width:1346px!important;height:${H-20}px!important}
 #trkLane{left:20px!important;top:${m}px!important}
-#jogU{left:${rx}px!important;top:${m}px!important;width:${W}px!important;height:${JH}px!important;transform:none!important;border-radius:28px!important}
-#jLedW{left:10px!important;right:10px!important;top:16px!important;height:48px!important;border-radius:9px!important}
+#jogU{left:${rx}px!important;top:${m}px!important;width:${W}px!important;height:${JH}px!important;transform:none!important;border-radius:20px!important}
+#jLedW{left:10px!important;right:10px!important;top:10px!important;height:48px!important;border-radius:9px!important}
 #jLed,#jLed.two{left:0!important;right:0!important;top:0!important;height:48px!important;padding:0!important;display:block!important;border-radius:9px!important;background:#313043!important}
 #jMode,#jLed.two #jMode{position:absolute;left:10px;top:5px;right:8px;font:700 10px 'JetBrains Mono',monospace!important;letter-spacing:.12em!important;color:rgba(255,255,255,.6)!important;text-shadow:none!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #jVal,#jLed.two #jVal{position:absolute;left:10px;right:8px;top:20px;max-width:none!important;font:700 17px 'JetBrains Mono',monospace;letter-spacing:.06em!important;color:#DC7B78;text-shadow:0 0 6px #DC7B78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
