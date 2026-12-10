@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.78">
+<meta name="mps16-web-build" content="1.79">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46. Everything after 1.46 starts with the sample player. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -851,6 +851,31 @@ body.setupOn #kitEdit,body.sdOn #kitEdit,body.midiOn #kitEdit{display:none!impor
 #bankCol .bankB .bTy,#bankCol .bankB .bWd{font:700 10px 'JetBrains Mono',monospace;letter-spacing:.12em;line-height:1;min-height:10px}
 #bankCol .bankB .bWd{font:700 11px 'Space Grotesk',sans-serif;letter-spacing:.14em}
 #bankCol .bankB.bEmpty .bTy{display:none}
+/* WEB 1.79: BUILD KIT */
+#secKit{display:flex;flex-direction:column;gap:10px;padding:4px 2px 8px;font-family:'Space Grotesk',sans-serif;color:#FFFFFF;position:relative;user-select:none;-webkit-user-select:none}
+#secKit .kbTop{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#secKit .kbB,#secKit .kbSave,#secKit .kbMenu button{height:38px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:#313043;color:#FFFFFF;font:700 12px 'Space Grotesk',sans-serif;letter-spacing:.08em;box-shadow:0 3px 0 #313043;cursor:pointer}
+#secKit .kbGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;touch-action:none}
+#secKit .kbP{position:relative;height:70px;border-radius:10px;background:#424C60;box-shadow:0 3px 0 #313043;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:none}
+#secKit .kbP.full,.kbGhost{background:linear-gradient(160deg,#57556F,#424C60)}
+#secKit .kbP i,.kbGhost i{position:absolute;top:6px;left:8px;font:700 11px 'JetBrains Mono',monospace;font-style:normal;color:#7EB3D2}
+#secKit .kbP.full i,.kbGhost i{color:#ADCFDE}
+#secKit .kbP span,.kbGhost span{font:700 11px 'Space Grotesk',sans-serif;letter-spacing:.05em;text-align:center;padding:0 4px;line-height:1.15;word-break:break-word}
+#secKit .kbP.lift{opacity:.35}#secKit .kbP.over{outline:3px solid #ADCFDE;outline-offset:-3px}
+.kbGhost{position:fixed;z-index:9999;pointer-events:none;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#FFFFFF;box-shadow:0 10px 20px rgba(49,48,67,.6)}
+#secKit .kbName{display:flex;align-items:center;gap:10px}#secKit .kbName small,#secKit .kbSlots small{font:700 10px 'JetBrains Mono',monospace;letter-spacing:.12em;color:#ADCFDE;flex:0 0 auto}
+#secKit #kbName{flex:1;height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:#424C60;color:#FFFFFF;font:700 14px 'Space Grotesk',sans-serif;letter-spacing:.08em;padding:0 10px;text-transform:uppercase;user-select:text;-webkit-user-select:text}
+#secKit .kbSlots{display:flex;align-items:center;gap:6px}
+#secKit .kbS{flex:1;min-width:0;height:44px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:#313043;color:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:0 2px}
+#secKit .kbS b{font:700 11px 'Space Grotesk',sans-serif;letter-spacing:.06em}#secKit .kbS span{font:700 8px 'JetBrains Mono',monospace;color:#ADCFDE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#secKit .kbS.on{background:#ADCFDE;color:#313043;border-color:#ADCFDE}#secKit .kbS.on span{color:#313043}
+#secKit .kbSave{background:#DC7B78;border-color:#DC7B78;height:42px;font-size:13px}
+#secKit .kbMenu{display:none;position:absolute;left:6px;right:6px;top:52px;z-index:5;background:#313043;border:1px solid #ADCFDE;border-radius:10px;padding:12px;flex-direction:column;gap:10px;box-shadow:0 10px 24px rgba(49,48,67,.7)}
+#secKit .kbMenu.on{display:flex}#secKit .kbMenu b{font:700 12px 'JetBrains Mono',monospace;letter-spacing:.08em;color:#ADCFDE}
+#secKit .kbMr{display:flex;gap:8px}#secKit .kbMr button{flex:1}#secKit .kbMenu button.red{background:#DC7B78;border-color:#DC7B78}
+#secKit .kbRn{display:flex;gap:8px}#secKit .kbRn input{flex:1;height:38px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:#424C60;color:#FFFFFF;font:700 13px 'Space Grotesk',sans-serif;padding:0 10px;text-transform:uppercase;user-select:text;-webkit-user-select:text}#secKit .kbRn button{flex:0 0 100px}
+#setup[data-scr="kit"] #setBody{height:calc(100% - 52px)}#setup[data-scr="kit"] #secKit{height:100%;box-sizing:border-box}
+#secKit .kbGrid{flex:1 1 auto;grid-template-rows:repeat(4,minmax(60px,1fr));max-height:440px}#secKit .kbP{height:auto!important;min-height:60px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
 </head>
@@ -952,7 +977,7 @@ body.setupOn #kitEdit,body.sdOn #kitEdit,body.midiOn #kitEdit{display:none!impor
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.78</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.79</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -2098,12 +2123,12 @@ function playhead(i){ const it=pads[i]; if(!it||it._sl==null||src!=='file') retu
   ph.animate([{left:'0%'},{left:'calc(100% - 2px)'}],{duration:ms,easing:'linear'}).onfinish=()=>ph.remove(); }
 
 /* ---------- SETUP: the old pages, for the rest ---------- */
-const SET={midi:[],key:['#secKey'],out:['#secOut'],in:['#secOut']}; /* WEB 1.26: SETUP main screen is the stacked buttons; MIDI OUT and MIDI IN are their own screens */
-function openSetup(t){ closeSetup(); qa('[data-set]').forEach(b=>{ b.classList.toggle('on',b.dataset.set===t); b.classList.toggle('hidden',b.dataset.set!==t); }); SET[t].forEach(id=>q('#setBody').appendChild(q(id))); q('#setup').style.display='block'; q('#setup').dataset.scr=t; q('#setClose').textContent=(t==='out'||t==='in')?'BACK':'CLOSE';
+const SET={midi:[],key:['#secKey'],out:['#secOut'],in:['#secOut'],kit:['#secKit']}; /* WEB 1.26: SETUP main screen is the stacked buttons; MIDI OUT and MIDI IN are their own screens */
+function openSetup(t){ closeSetup(); qa('[data-set]').forEach(b=>{ b.classList.toggle('on',b.dataset.set===t); b.classList.toggle('hidden',b.dataset.set!==t); }); SET[t].forEach(id=>q('#setBody').appendChild(q(id))); q('#setup').style.display='block'; q('#setup').dataset.scr=t; q('#setClose').textContent=(t==='out'||t==='in'||t==='kit')?'BACK':'CLOSE'; if(t==='kit'&&window.__kbDraw) window.__kbDraw();
  }
 q('#bwKey').onclick=()=>{ if(!probing()) openSetup('key'); };
 function closeSetup(){ [...q('#setBody').children].forEach(c=>q('#oldUI').appendChild(c)); q('#padHost').appendChild(q('#pads')); q('#setup').style.display='none'; }
-qa('[data-set]').forEach(b=>b.onclick=()=>openSetup(b.dataset.set)); q('#bSetup').onclick=()=>{ if(!probing()) openSetup('midi'); }; q('#setClose').onclick=()=>{ const sc=q('#setup').dataset.scr; if(sc==='out'||sc==='in'){ openSetup('midi'); return; } closeSetup(); refresh(); };
+qa('[data-set]').forEach(b=>b.onclick=()=>openSetup(b.dataset.set)); q('#bSetup').onclick=()=>{ if(!probing()) openSetup('midi'); }; q('#setClose').onclick=()=>{ const sc=q('#setup').dataset.scr; if(sc==='out'||sc==='in'||sc==='kit'){ openSetup('midi'); return; } closeSetup(); refresh(); };
 
 /* ---------- drop a MIDI file onto the file window ---------- */
 ['dragover','drop'].forEach(t=>addEventListener(t,e=>e.preventDefault()));
@@ -2995,10 +3020,11 @@ let midiCtx=null;
   const close=(back=true)=>{ const kd=kind; mode=0; document.body.classList.remove('midiOn'); panel.classList.remove('on'); layer.style.display='none'; layer.innerHTML=''; say(kd==='midi'?'ASSIGN MIDI':kd==='trig'?'ASSIGN TRIGGER':'ASSIGN SOUND','SAVED'); if(back) try{ if(typeof openSetup==='function') openSetup('midi'); }catch(e){} };
   window.__asgClose=()=>close(); window.__asgCloseAll=()=>{ if(mode) close(false); };
   { const row=document.createElement('div'); row.id='asgRow';
-    row.innerHTML='<button class="hbtn" id="bAsgSnd" data-probe="ASSIGN SOUND: tap to give each section one of the sounds, hold to give each key and pad its own.">ASSIGN SOUND</button><button class="hbtn" id="bSndDes" data-probe="DESIGN SOUND: shape the 10 sounds. While it is open every pad and key plays the sound you are editing.">DESIGN SOUND</button><button class="hbtn" id="bAsgMidi" data-probe="ASSIGN MIDI: tap to give each section a MIDI channel, hold to give each key and pad its own. A section on MIDI plays only MIDI.">ASSIGN MIDI</button><button class="hbtn" id="bAsgTrg" data-probe="ASSIGN TRIGGER: how pads play (THROUGH, LOOP, HOLD, REVERSE) and MUTE GROUPS. Tap: pad rows. Hold: each pad.">ASSIGN TRIGGER</button><button class="hbtn" id="bMOut" data-probe="MIDI OUT: connect MIDI and pick the output port. Needs Chrome or Edge on a computer.">MIDI OUT</button><button class="hbtn" id="bMIn" data-probe="MIDI IN: pick the input port. Needs Chrome or Edge on a computer.">MIDI IN</button>';
+    row.innerHTML='<button class="hbtn" id="bAsgSnd" data-probe="ASSIGN SOUND: tap to give each section one of the sounds, hold to give each key and pad its own.">ASSIGN SOUND</button><button class="hbtn" id="bSndDes" data-probe="DESIGN SOUND: shape the 10 sounds. While it is open every pad and key plays the sound you are editing.">DESIGN SOUND</button><button class="hbtn" id="bBuildKit" data-probe="BUILD KIT: make a kit from your own samples, 16 pads.">BUILD KIT</button><button class="hbtn" id="bAsgMidi" data-probe="ASSIGN MIDI: tap to give each section a MIDI channel, hold to give each key and pad its own. A section on MIDI plays only MIDI.">ASSIGN MIDI</button><button class="hbtn" id="bAsgTrg" data-probe="ASSIGN TRIGGER: how pads play (THROUGH, LOOP, HOLD, REVERSE) and MUTE GROUPS. Tap: pad rows. Hold: each pad.">ASSIGN TRIGGER</button><button class="hbtn" id="bMOut" data-probe="MIDI OUT: connect MIDI and pick the output port. Needs Chrome or Edge on a computer.">MIDI OUT</button><button class="hbtn" id="bMIn" data-probe="MIDI IN: pick the input port. Needs Chrome or Edge on a computer.">MIDI IN</button>';
     const sh=q('#setup .sh'); if(sh) sh.after(row);
     const sub=t=>{ if(probing()) return; if(typeof openSetup==='function') openSetup(t); };
     row.querySelector('#bSndDes').addEventListener('click',()=>{ if(probing()) return; try{ const sc=q('#setClose'); if(q('#setup')&&getComputedStyle(q('#setup')).display!=='none'&&sc) sc.click(); }catch(e){} try{ panic(); }catch(e){} if(window.mpsSD) window.mpsSD.open(); });
+    row.querySelector('#bBuildKit').addEventListener('click',()=>sub('kit'));
     row.querySelector('#bMOut').addEventListener('click',()=>sub('out')); row.querySelector('#bMIn').addEventListener('click',()=>sub('in'));
     [['#bAsgMidi','midi'],['#bAsgSnd','sound'],['#bAsgTrg','trig']].forEach(([id,kd])=>{ const b=row.querySelector(id); let ht=null, held=false;
       b.addEventListener('pointerdown',e=>{ if(probing()) return; e.preventDefault(); held=false; ht=setTimeout(()=>{ ht=null; held=true; open(2,kd); say(kd==='midi'?'ASSIGN MIDI':kd==='trig'?'TRIGGER':'ASSIGN SOUND',kd==='trig'?'EACH PAD ON ITS OWN':'EACH KEY AND PAD ON ITS OWN'); },450); });
@@ -3976,6 +4002,95 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     idbPut('bank'+b,{name:'EMPTY',names:[],files:[]}); keep(); try{ drawKit(); draw(); }catch(_){} return true; };
   const loadSaved=async b=>{ const rec=await idbGet('bank'+b); if(!rec||!rec.files) return; const bufs=await Promise.all(rec.files.map(f=>f?decode(f):null)); kits[b]={name:rec.name||'KIT',names:rec.names,bufs}; draw(); };
   let loadedSaved=false; const ensureSaved=()=>{ if(loadedSaved) return; loadedSaved=true; for(let b=0;b<NB;b++) loadSaved(b); };
+  /* WEB 1.79: BUILD KIT, in SETUP under DESIGN SOUND. 16 pads laid out like the drum pads.
+     Tap a pad to hear it (an empty pad asks for a sample). Hold a pad: IMPORT SAMPLE, RENAME, CLEAR. Drag a pad onto another to swap them.
+     IMPORT 16 takes several audio files or one zip and fills the empty pads in file-name order. FROM BANK brings in the kit on the bank you are on.
+     SAVE KIT keeps it in the lit KIT slot (1 to 5) and, on a kit bank, puts it on that bank too. Hold a KIT slot to open it here. */
+  const KB={name:'',names:new Array(16).fill(''),files:new Array(16).fill(null),bufs:new Array(16).fill(null)};
+  if(!Array.isArray(S.kitSlots)) S.kitSlots=[null,null,null,null,null]; if(typeof S.kitSlot!=='number') S.kitSlot=0;
+  const cleanName=n=>String(n||'').replace(/^.*[\\/]/,'').replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim().toUpperCase().slice(0,16);
+  const isAudio=n=>/\.(wav|wave|mp3|m4a|aac|aif|aiff|caf|ogg|flac)$/i.test(n);
+  /* a decoded sound written back out as a 16-bit WAV, so a kit made from the built-in sounds can be saved */
+  const toWav=buf=>{ const ch=Math.min(2,buf.numberOfChannels), n=buf.length, sr=buf.sampleRate, ab=new ArrayBuffer(44+n*ch*2), v=new DataView(ab); let o=0;
+    const w4=s=>{ for(let i=0;i<4;i++) v.setUint8(o++,s.charCodeAt(i)); }, u32=x=>{ v.setUint32(o,x,true); o+=4; }, u16=x=>{ v.setUint16(o,x,true); o+=2; };
+    w4('RIFF'); u32(36+n*ch*2); w4('WAVE'); w4('fmt '); u32(16); u16(1); u16(ch); u32(sr); u32(sr*ch*2); u16(ch*2); u16(16); w4('data'); u32(n*ch*2);
+    const d=[...Array(ch)].map((_,c)=>buf.getChannelData(c)); for(let i=0;i<n;i++) for(let c=0;c<ch;c++){ const x=Math.max(-1,Math.min(1,d[c][i])); v.setInt16(o,x<0?x*0x8000:x*0x7FFF,true); o+=2; } return ab; };
+  /* zip files open right here: stored and deflated entries */
+  const unzip=async ab=>{ const u=new Uint8Array(ab), dv=new DataView(ab), out=[]; let e=-1;
+    for(let i=u.length-22;i>=Math.max(0,u.length-65558);i--) if(dv.getUint32(i,true)===0x06054b50){ e=i; break; } if(e<0) return out;
+    const cnt=dv.getUint16(e+10,true); let p=dv.getUint32(e+16,true); const td=new TextDecoder();
+    for(let k=0;k<cnt;k++){ if(dv.getUint32(p,true)!==0x02014b50) break; const meth=dv.getUint16(p+10,true), csz=dv.getUint32(p+20,true), nl=dv.getUint16(p+28,true), xl=dv.getUint16(p+30,true), cl=dv.getUint16(p+32,true), lo=dv.getUint32(p+42,true);
+      const name=td.decode(u.subarray(p+46,p+46+nl)); p+=46+nl+xl+cl;
+      if(/\/$/.test(name)||/(^|\/)(__MACOSX|\.)/.test(name)||!isAudio(name)) continue;
+      const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true), raw=u.slice(ds,ds+csz);
+      try{ let data=null; if(meth===0) data=raw.buffer; else if(meth===8&&typeof DecompressionStream!=='undefined') data=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+        if(data) out.push({name,ab:data}); }catch(_){} }
+    return out; };
+  const kbSec=document.createElement('section'); kbSec.id='secKit';
+  kbSec.innerHTML=`<div class="kbTop"><button class="kbB" data-a="many" data-probe="IMPORT 16: pick several audio files, or one zip. They fill the empty pads in file-name order.">IMPORT 16</button><button class="kbB" data-a="bank" data-probe="FROM BANK: bring in the kit on the bank you are on, to change it.">FROM BANK</button><button class="kbB" data-a="clear" data-probe="CLEAR ALL: empty all 16 pads here.">CLEAR ALL</button></div>
+    <div class="kbGrid">${[12,13,14,15,8,9,10,11,4,5,6,7,0,1,2,3].map(i=>`<div class="kbP" data-i="${i}"><i>${i+1}</i><span></span></div>`).join('')}</div>
+    <div class="kbName"><small>NAME</small><input id="kbName" maxlength="24" placeholder="NEW KIT" autocomplete="off" spellcheck="false"></div>
+    <div class="kbSlots"><small>SAVE TO</small>${[0,1,2,3,4].map(n=>`<button class="kbS" data-s="${n}" data-probe="KIT ${n+1}: tap to save here, hold to open it."><b>KIT ${n+1}</b><span></span></button>`).join('')}</div>
+    <button class="kbSave" data-a="save" data-probe="SAVE KIT: keeps it in the lit KIT slot, and on a kit bank puts it on that bank too.">SAVE KIT</button>
+    <div class="kbMenu"></div>
+    <input type="file" id="kbOne" accept="audio/*,.wav,.mp3,.m4a,.aif,.aiff,.caf,.flac,.ogg" style="display:none">
+    <input type="file" id="kbMany" accept="audio/*,.wav,.mp3,.m4a,.aif,.aiff,.caf,.flac,.ogg,.zip,application/zip" multiple style="display:none">`;
+  (q('#oldUI')||document.body).appendChild(kbSec);
+  const kbq=s=>kbSec.querySelector(s);
+  const kbDraw=()=>{ kbSec.querySelectorAll('.kbP').forEach(p=>{ const i=+p.dataset.i, has=!!KB.bufs[i]; p.classList.toggle('full',has); p.querySelector('span').textContent=has?(KB.names[i]||'SOUND '+(i+1)):''; });
+    kbSec.querySelectorAll('.kbS').forEach(b=>{ const n=+b.dataset.s, sl=S.kitSlots[n]; b.classList.toggle('on',n===S.kitSlot); b.querySelector('span').textContent=sl&&sl.name?sl.name:'EMPTY'; });
+    const ni=kbq('#kbName'); if(document.activeElement!==ni) ni.value=KB.name||''; };
+  const kbPlay=i=>{ const b=KB.bufs[i]; if(!b) return; const c=audio(), s=c.createBufferSource(), g=c.createGain(); s.buffer=b; g.gain.value=0.9; s.connect(g); g.connect(master); s.start(); };
+  const kbPut=async (i,name,ab)=>{ const buf=await decode(ab); if(!buf) return false; KB.files[i]=ab; KB.bufs[i]=buf; KB.names[i]=cleanName(name).replace(/^\d{1,3}\s+(?=\S)/,'')||('SOUND '+(i+1)); return true; }; /* a leading number like 01 only sets the order; it is left off the name */
+  let kbTarget=0;
+  kbq('#kbOne').addEventListener('change',async e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return; const ok=await kbPut(kbTarget,f.name,await f.arrayBuffer()); kbDraw(); if(ok){ kbPlay(kbTarget); say('PAD '+(kbTarget+1),KB.names[kbTarget]); } else say('IMPORT','THAT FILE COULD NOT BE READ'); });
+  kbq('#kbMany').addEventListener('change',async e=>{ const fs=[...(e.target.files||[])]; e.target.value=''; if(!fs.length) return; let items=[];
+    for(const f of fs){ if(/\.zip$/i.test(f.name)||f.type==='application/zip'){ items=items.concat(await unzip(await f.arrayBuffer())); } else items.push({name:f.name,ab:await f.arrayBuffer()}); }
+    items.sort((a,b)=>cleanName(a.name).localeCompare(cleanName(b.name),undefined,{numeric:true}));
+    const empty=[...Array(16).keys()].filter(i=>!KB.bufs[i]); let put=0, bad=0, left=0;
+    for(const it of items){ if(put>=empty.length){ left++; continue; } if(await kbPut(empty[put],it.name,it.ab)) put++; else bad++; }
+    kbDraw(); say('IMPORT 16',put+' SOUNDS IN'+(left?' · '+left+' DID NOT FIT':'')+(bad?' · '+bad+' COULD NOT BE READ':'')); });
+  /* the hold menu: IMPORT SAMPLE, RENAME, CLEAR */
+  const menu=kbq('.kbMenu'); const menuClose=()=>{ menu.classList.remove('on'); menu.innerHTML=''; };
+  const menuOpen=i=>{ const has=!!KB.bufs[i]; menu.innerHTML=`<b>PAD ${i+1}${has?' · '+(KB.names[i]||''):''}</b>`+(has?`<div class="kbRn"><input maxlength="16" value="${(KB.names[i]||'').replace(/"/g,'')}"><button data-m="ren">RENAME</button></div>`:'')+
+      `<div class="kbMr"><button data-m="imp">IMPORT SAMPLE</button>${has?'<button data-m="clr" class="red">CLEAR</button>':''}<button data-m="x">CANCEL</button></div>`; menu.classList.add('on'); menu.dataset.i=i; };
+  menu.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const i=+menu.dataset.i, m=b.dataset.m;
+    if(m==='imp'){ kbTarget=i; menuClose(); kbq('#kbOne').click(); }
+    else if(m==='ren'){ const v=cleanName(menu.querySelector('input').value)||KB.names[i]; KB.names[i]=v; menuClose(); kbDraw(); }
+    else if(m==='clr'){ KB.files[i]=KB.bufs[i]=null; KB.names[i]=''; menuClose(); kbDraw(); }
+    else menuClose(); });
+  /* pads: tap to hear, hold for the menu, drag onto another pad to swap */
+  { let st=null; const grid=kbq('.kbGrid');
+    const padAt=(x,y)=>{ const el=document.elementFromPoint(x,y); return el&&el.closest?el.closest('#secKit .kbP'):null; };
+    grid.addEventListener('pointerdown',e=>{ const p=e.target.closest('.kbP'); if(!p||(typeof probing==='function'&&probing())) return; e.preventDefault(); menuClose(); audio();
+      st={p,i:+p.dataset.i,x:e.clientX,y:e.clientY,drag:false,held:false,ghost:null,id:e.pointerId}; try{ grid.setPointerCapture(e.pointerId); }catch(_){}
+      st.t=setTimeout(()=>{ if(st&&!st.drag){ st.held=true; menuOpen(st.i); } },450); });
+    grid.addEventListener('pointermove',e=>{ if(!st||e.pointerId!==st.id) return; const dx=e.clientX-st.x, dy=e.clientY-st.y;
+      if(!st.drag&&!st.held&&KB.bufs[st.i]&&Math.hypot(dx,dy)>10){ st.drag=true; clearTimeout(st.t); const r=st.p.getBoundingClientRect(), g=st.p.cloneNode(true); g.className='kbP full kbGhost'; Object.assign(g.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'}); document.body.appendChild(g); st.ghost=g; st.r=r; st.p.classList.add('lift'); }
+      if(st.drag){ st.ghost.style.transform=`translate(${dx}px,${dy}px) scale(1.05)`; kbSec.querySelectorAll('.kbP').forEach(x=>x.classList.remove('over')); const o=padAt(e.clientX,e.clientY); if(o&&o!==st.p) o.classList.add('over'); } });
+    const end=e=>{ if(!st||(e&&e.pointerId!==st.id)) return; clearTimeout(st.t); const s0=st; st=null; kbSec.querySelectorAll('.kbP').forEach(x=>x.classList.remove('over','lift'));
+      if(s0.drag){ if(s0.ghost) s0.ghost.remove(); const o=e?padAt(e.clientX,e.clientY):null; if(o&&o!==s0.p){ const a=s0.i, b=+o.dataset.i; ['files','bufs','names'].forEach(k=>{ const t=KB[k][a]; KB[k][a]=KB[k][b]; KB[k][b]=t; }); kbDraw(); say('PADS '+(a+1)+' AND '+(b+1),'SWAPPED'); } return; }
+      if(s0.held) return; if(KB.bufs[s0.i]) kbPlay(s0.i); else { kbTarget=s0.i; kbq('#kbOne').click(); } };
+    grid.addEventListener('pointerup',end); grid.addEventListener('pointercancel',()=>{ if(st){ clearTimeout(st.t); if(st.ghost) st.ghost.remove(); kbSec.querySelectorAll('.kbP').forEach(x=>x.classList.remove('over','lift')); st=null; } }); }
+  /* top row, name, slots, save */
+  kbq('#kbName').addEventListener('input',e=>{ KB.name=e.target.value.toUpperCase().slice(0,24); });
+  kbSec.querySelectorAll('.kbTop .kbB').forEach(b=>b.addEventListener('click',async()=>{ if(typeof probing==='function'&&probing()) return; const a=b.dataset.a; menuClose();
+    if(a==='many') kbq('#kbMany').click();
+    else if(a==='clear'){ for(let i=0;i<16;i++){ KB.files[i]=KB.bufs[i]=null; KB.names[i]=''; } KB.name=''; kbDraw(); say('BUILD KIT','ALL 16 PADS EMPTY'); }
+    else if(a==='bank'){ ensureSaved(); const bk=bank(), k=kitOf(bk); const rec=await idbGet('bank'+bk); let n=0;
+      for(let i=0;i<16;i++){ const buf=k&&k.bufs&&k.bufs[i]; if(buf){ KB.bufs[i]=buf; KB.files[i]=rec&&rec.files&&rec.files[i]?rec.files[i]:toWav(buf); KB.names[i]=(k.names&&k.names[i])||''; n++; } else { KB.bufs[i]=KB.files[i]=null; KB.names[i]=''; } }
+      KB.name=k&&k.name&&!/^KIT · |^BUILT-IN$|^EMPTY$/.test(k.name)?k.name:(k&&k.name==='BUILT-IN'?'BUILT-IN':''); kbDraw(); say('FROM BANK '+'ABCD'[bk],n+' SOUNDS IN'); } }));
+  kbSec.querySelectorAll('.kbS').forEach(b=>{ let ht=null, held=false; const n=+b.dataset.s;
+    b.addEventListener('pointerdown',e=>{ if(typeof probing==='function'&&probing()) return; e.preventDefault(); held=false; ht=setTimeout(async()=>{ ht=null; held=true; const rec=await idbGet('slot'+n); if(!rec||!rec.files){ say('KIT '+(n+1),'NOTHING SAVED HERE YET'); return; }
+        const bufs=await Promise.all(rec.files.map(f=>f?decode(f):null)); for(let i=0;i<16;i++){ KB.files[i]=rec.files[i]||null; KB.bufs[i]=bufs[i]||null; KB.names[i]=(rec.names&&rec.names[i])||''; } KB.name=rec.name||''; S.kitSlot=n; keep(); kbDraw(); say('KIT '+(n+1),'OPENED'); },450); });
+    b.addEventListener('pointerup',()=>{ if(held) return; if(ht){ clearTimeout(ht); ht=null; S.kitSlot=n; keep(); kbDraw(); } });
+    b.addEventListener('pointercancel',()=>{ if(ht){ clearTimeout(ht); ht=null; } }); });
+  kbq('.kbSave').addEventListener('click',async()=>{ if(typeof probing==='function'&&probing()) return; const cnt=KB.bufs.filter(Boolean).length; if(!cnt){ say('SAVE KIT','THE PADS ARE EMPTY'); return; }
+    const n=S.kitSlot, name=(KB.name||'').trim()||('KIT '+(n+1)), rec={name,names:KB.names.slice(),files:KB.files.slice()};
+    await idbPut('slot'+n,rec); S.kitSlots[n]={name,count:cnt}; KB.name=name;
+    const bk=bank(); let onBank=false; if(isKitBank(bk)){ kits[bk]={name,names:KB.names.slice(),bufs:KB.bufs.slice()}; await idbPut('bank'+bk,rec); if(S.kitFx) S.kitFx[bk]=[]; onBank=true; try{ drawKit(); draw(); }catch(_){} }
+    keep(); kbDraw(); say('SAVED TO KIT '+(n+1),onBank?'AND ON BANK '+'ABCD'[bk]:'HOLD A BANK AND PICK KIT BANK TO USE IT'); });
+  window.__kbDraw=kbDraw; window.mpsKB=KB;
 
   /* ---------- sound ---------- */
   /* WEB 1.62: each drum pad of a kit has its own PITCH, LEVEL, PAN and ADSR (S.kitFx[bank][pad]) */
