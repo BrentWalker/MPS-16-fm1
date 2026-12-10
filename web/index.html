@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.73">
+<meta name="mps16-web-build" content="1.74">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46. Everything after 1.46 starts with the sample player. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -847,6 +847,7 @@ body.kitBank #bTab,body.kitBank #pOct{display:none!important}
 #peBar #bSave{width:auto!important;flex:1}
 div.abs:has(>#bUndo){grid-template-columns:1fr!important;display:grid!important}div.abs:has(>#bUndo)>#bUndo{width:100%!important;grid-column:1/-1}
 #bShift:active,#bUndo:active,#bLock:active,#bLatch:active{transform:translateY(2px);box-shadow:0 1px 0 #313043!important}
+body.setupOn #kitEdit,body.sdOn #kitEdit,body.midiOn #kitEdit{display:none!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
 </head>
@@ -948,7 +949,7 @@ div.abs:has(>#bUndo){grid-template-columns:1fr!important;display:grid!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.73</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.74</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -2159,7 +2160,6 @@ function setSrc(s){ src=s; qa('[data-src]').forEach(x=>x.classList.toggle('on',x
  
 let briefT=0;
 function hearPad(i){ if(i==null||!pads[i]) return; audio(); clearTimeout(briefT); startPad(i); const it=pads[i]; const ms=Math.min(2400,Math.max(350,(it.len||1)*beatMs())); briefT=setTimeout(()=>stopPad(i),ms); }
-const hear=()=>hearPad(lastPad);
 let noPlay=false; const _pe=playEdit; playEdit=function(){ if(noPlay) return; _pe(); };
 function playSlice(k){ const i=padOfSlice(k); if(i>=0){ hearPad(i); return; } const b=blocks()[k]; if(b&&b._get){ const it=b._get(); if(it){ audio(); preview(it); } } }
 
@@ -2174,7 +2174,6 @@ const _rB=renderBig; renderBig=function(){ _rB(); curShow(); requestAnimationFra
 
 function goSlice(k){ const n=omSlices.length; if(!n) return; cur=clamp(k,0,n-1); const i=padOfSlice(cur); if(i>=0) lastPad=i;
   blocks().forEach((b,j)=>b.classList.toggle('lit',j===cur&&i>=0)); renderPads(); drawSmall(); renderStrip(); curShow(); drawTrim(); }
-function trim(edge,d){ const p=P(); if(!p) return needPad(); if(p.hold) return heldStop(); ensureSrc(p); editPad=lastPad; noPlay=true; try{ pNudge(edge,d); } finally{ noPlay=false; } editPad=-1; renderPads(); }
 
 /* EXPAND: the lit keys, one at a time */
 function expList(){ const r=kbRoles(); return Object.keys(r).map(pc=>({pc:+pc,...r[pc]})); }
@@ -2192,7 +2191,7 @@ const PAGES=[
  {n:'CHOP',help:[],jog:{t:()=>'',s:()=>{}},dials:[]},
  {n:'KEY',help:[],jog:{t:()=>'',s:()=>{}},dials:[]},
  {n:'TRANSPOSE',help:[['JOG','TAP: MODE (MAJOR, MINOR, DORIAN...) · TURN: KEY'],['DIALS','TAP: STYLE · TURN: EXAMPLES'],['LIBRARY','DRAG ANY CHORD ONTO A PAD']],
-  enter(){ armed=false; scI=-1; setSrc('lib'); }, leave(){ setSrc('file'); }, fast:1,
+  enter(){ armed=false; setSrc('lib'); }, leave(){ setSrc('file'); }, fast:1,
   jog:{t:()=>{ const o=jxCur(), r=NN[o.r]; return (r.length<2?r+'\u00a0':r)+' '+FIND_NAME[o.sc].toUpperCase(); }, s:(d,fine)=>jxTurn(d,fine), tap:()=>jxTap()},
   dials:[{get n(){ const st=SEQ_STYLES[S.seqStyle||0]; return 'PROGRESSIONS · '+((S.seqSet||0)+1)+' OF '+seqSets(S.seqStyle||0).length; },t:()=>SEQ_STYLES[S.seqStyle||0].n,
     f:()=>{ const n=seqSets(S.seqStyle||0).length; return n>1?(S.seqSet||0)/(n-1):0; },
@@ -2353,12 +2352,11 @@ const useShift=()=>{ shUsed=true; if(shLatch){ shLatch=false; setShift(false); }
 
 /* slices from the line list (OM.mb) */
 CUTS.push('manual'); CUTN.manual='MANUAL';
-let selCut=null;
 const _osl=omSliceList; omSliceList=function(){ if(OM.slice==='manual'&&OM.mb&&OM.mb.length>1&&notes.length){ const b=OM.mb, out=[]; for(let i=0;i<b.length-1;i++) out.push({s:b[i],e:b[i+1]}); return out; } if(OM.slice==='manual'){ OM.slice='bars'; const r=_osl(); OM.slice='manual'; return r; } return _osl(); };
 
 /* EJECT: the file leaves the player, the pads stay */
 q('#bEject').onclick=()=>{ if(probing()||!notes.length) return; snap(); try{ stopFile(); }catch(_){} pads.forEach(p=>{ if(p) p.lock=true; });
-  song=null; notes=[]; omSlices=[]; OM.mb=null; cur=0; selCut=null; lane.solo=null; try{ renderTracks(); }catch(_){} save(); renderPads(); refresh(); say('EJECTED','YOUR PADS STAY'); };
+  song=null; notes=[]; omSlices=[]; OM.mb=null; cur=0; lane.solo=null; try{ renderTracks(); }catch(_){} save(); renderPads(); refresh(); say('EJECTED','YOUR PADS STAY'); };
 const _rB3=renderBig; renderBig=function(){ _rB3(); q('#bEject').classList.toggle('on',!!notes.length); q('#bigGlass').closest('.bezel').classList.toggle('hasfile',!!notes.length); qa('#bwBody .blk .nm').forEach(n=>n.classList.toggle('long',n.textContent.length>5)); };
 
 /* kit labels and the keyboard legend */
@@ -2372,7 +2370,7 @@ const _rp4=renderPads; renderPads=function(){ _rp4(); legendShow(); };
 
 
 /* SCALES on the jog (CHORDS page): only the ones that fit your picked notes, or all of them up the keyboard */
- const scLong=o=>NN[o.r]+' '+FIND_NAME[o.sc].toUpperCase(); let scI=-1;
+ const scLong=o=>NN[o.r]+' '+FIND_NAME[o.sc].toUpperCase();
 
 /* TRANSPOSE jog: tap for the mode, turn for the key (only keys that fit your picked notes) */
 let jxPend=null, jxT=0;
@@ -2893,7 +2891,7 @@ const _rlHd=releasePad; releasePad=function(i){ const st=active[i]; if(st&&st.hd
     const c=q('#trimCv'); if(!c) return; const dpr=window.devicePixelRatio||1, W=c.clientWidth||396, H=c.clientHeight||62; c.width=W*dpr; c.height=H*dpr; const g=c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
     const chord=p.type==='chord', L=padLen(p), [a,b]=win(p), off=(p.tune||0)+12*(p.oct||0)+(S.trans||0)+12*(S.oct||0);
     const raw=chord?(p.pitches||[]).map(x=>({p:x,s:0,d:(p.fx&&p.fx.clen)||L,v:100})):JSON.parse(JSON.stringify(p.notes||[])); const ns=perform(p,JSON.parse(JSON.stringify(raw))); if(!ns.length) return;
-    const len=L, LM=0, X=t=>t/len*W, top=18, gap=(H-26)/5, Y=st=>top+(5-st)*gap;
+    const len=L, X=t=>t/len*W, top=18, gap=(H-26)/5, Y=st=>top+(5-st)*gap;
     g.fillStyle='#424C60'; g.fillRect(X(a),0,X(b)-X(a),H);
     g.strokeStyle='rgba(255,255,255,.32)'; g.lineWidth=1; for(let st=0;st<6;st++){ g.beginPath(); g.moveTo(0,Math.round(Y(st))+.5); g.lineTo(W,Math.round(Y(st))+.5); g.stroke(); }
     g.font="700 9px 'JetBrains Mono',monospace"; g.fillStyle='rgba(255,255,255,.55)'; g.textAlign='left'; g.textBaseline='middle'; NAMES.forEach((n,st)=>g.fillText(n,13,Y(st)));
@@ -3199,7 +3197,7 @@ const _drL=drawTrim; drawTrim=function(){ const r=_drL.apply(this,arguments); he
   const moveTo=x=>{ if(!sc) return; const G=geo(); sc.scrollLeft=G.room>0?clamp(x-grab,0,G.room)/G.room*G.max:0; later2(); };
   nav.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); try{ nav.setPointerCapture(e.pointerId); }catch(_){} sc=scroller(); if(!sc) return; pts.set(e.pointerId,xOf(e));
     if(pts.size===1){ const G=geo(), W=G.W, vx=G.vx, vw=G.vw, x=xOf(e); pin=null; edge=null;
-      const eg=Math.max(18,Math.min(30,vw/3)), inner=Math.min(12,Math.max(4,vw/4)), atL=vx<=1, atR=vx+vw>=W-1; /* WEB 1.21: zoom only on the handles; a handle against the end of the strip grabs instead */ if(!atL&&x>=vx-eg&&x<=vx+inner) edge={side:'L',R:vx+vw}; else if(!atR&&x<=vx+vw+eg&&x>=vx+vw-inner) edge={side:'R',L:vx}; else if(atL&&!atR&&x>=vx+vw-inner&&x<=vx+vw+eg) edge={side:'R',L:vx}; else if(atR&&!atL&&x>=vx-eg&&x<=vx+inner) edge={side:'L',R:vx+vw}; else if(atL&&atR){ if(x<=vx+inner+eg/2) edge={side:'L',R:vx+vw}; else if(x>=vx+vw-inner-eg/2) edge={side:'R',L:vx}; } if(edge){ edge.z0=S[window.__spwZKey()]||1; edge.w0=vw; return; }
+      const eg=Math.max(18,Math.min(30,vw/3)), inner=Math.min(12,Math.max(4,vw/4)), atL=vx<=1, atR=vx+vw>=W-1; /* WEB 1.21: zoom only on the handles; a handle against the end of the strip grabs instead */ if(!atL&&x>=vx-eg&&x<=vx+inner) edge={side:'L',R:vx+vw}; else if(!atR&&x<=vx+vw+eg&&x>=vx+vw-inner) edge={side:'R',L:vx}; else if(atL&&atR){ if(x<=vx+inner+eg/2) edge={side:'L',R:vx+vw}; else if(x>=vx+vw-inner-eg/2) edge={side:'R',L:vx}; } if(edge){ edge.z0=S[window.__spwZKey()]||1; edge.w0=vw; return; }
       grab=(x>=vx&&x<=vx+vw)?x-vx:vw/2; moveTo(x); }
     else if(pts.size===2){ const a=[...pts.values()]; pin={d0:Math.abs(a[0]-a[1])||1,z0:S[window.__spwZKey()]||1,c:(sc.scrollLeft+sc.clientWidth/2)/sc.scrollWidth}; } });
   nav.addEventListener('pointermove',e=>{ if(!pts.has(e.pointerId)) return; pts.set(e.pointerId,xOf(e));
@@ -4147,12 +4145,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     if(kb){ const kE=q('#kitEdit'); if(kE){ kE.querySelectorAll('.keHead,.keWv,.keKnobs').forEach((el,i)=>el.animate(rise,{...o,delay:i*50})); } }
     else { [...li.children].filter(el=>el.offsetParent&&!el.contains(nm)).forEach((el,i)=>el.animate(rise,{...o,delay:i*40})); } };
   const flash=i=>{ const d=KL.querySelector(`.sqD[data-i="${i}"]`); if(!d) return; d.classList.add('hit'); setTimeout(()=>d.classList.remove('hit'),110); };
-  const IC=(d,w=22)=>`<svg viewBox="0 0 24 16" width="${w}" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-  /* WEB 1.48: drawn icons: LOOP (arrows in a circle), ONCE (an arrow that stops at a line), HOLD (a finger pressing) */
-  const MODES=[['loop',IC('<path d="M5 6.5a6 4.5 0 0 1 11-2.2M19 9.5a6 4.5 0 0 1-11 2.2"/><path d="M16.5 1.5l.2 3-3 .3M7.5 14.5l-.2-3 3-.3"/>'),'LOOP'],
-               ['once',IC('<path d="M3 8h13M12 4l4 4-4 4M20 3v10"/>'),'ONCE'],
-               ['hold',IC('<path d="M10 9V3.2a1.6 1.6 0 0 1 3.2 0V9"/><path d="M13.2 6.5a1.5 1.5 0 0 1 3 0V9M7 14.5h10M9.5 12.5h5"/><path d="M8 9.5c0-1.4 1-2.2 2-2.2M16.2 8v1.5"/>'),'HOLD']],
-      LENS=[[1,'1'],[2,'2'],[4,'4'],[8,'8']];
+  const LENS=[[1,'1'],[2,'2'],[4,'4'],[8,'8']];
   const PLAY_IC='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>', PAUSE_IC='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor"/></svg>';
   const draw=()=>{ if(!on()) return; const i=SQ.lit, s=SQ.seqs[i], r=run[i], b=bank(), k=kitOf(b); if(window.__sqStrip!==i){ try{ renderStrip(); }catch(_){} }
     $('#sqName').textContent='SEQ '+(i+1)+(r.st==='armed'?' · PLAY TO RECORD':r.st==='rec'?' · RECORDING':r.st==='dub'?' · OVERDUB':'');
@@ -4165,7 +4158,6 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     drawKit(); $('#sqView').classList.toggle('recRim',r.st==='armed'||r.st==='rec'||r.st==='dub');
     L.querySelectorAll('.sqP').forEach(p=>{ const j=+p.dataset.s, rr=run[j], ss=SQ.seqs[j]; p.className='sqP'+(j===SQ.lit?' lit':'')+' '+rr.st;
       p.querySelector('small').textContent=rr.st==='armed'?'ARMED':rr.st==='rec'?'REC':rr.st==='dub'?'OVERDUB':ss.hits.length?(''+(ss.len/4).toFixed(ss.len%4?2:0).replace(/\.?0+$/,'')+(ss.len===4?' BAR':' BARS')):'EMPTY'; });
-    L.querySelectorAll('[data-m]').forEach(x=>x.onpointerdown=e=>{ e.preventDefault(); e.stopPropagation(); SQ.seqs[SQ.lit].mode=x.dataset.m; keep(); draw(); });
     /* bars: pick 1, 2, 4 or 8 to close the next recording at that length (tap the lit one again for tap-to-close). On a recorded
        sequence it also sets its length (cuts or adds silence). × doubles the sequence (repeats it), ÷ halves it (keeps the first half) */
     L.querySelectorAll('[data-l]').forEach(x=>x.onpointerdown=e=>{ e.preventDefault(); e.stopPropagation(); const sq=SQ.seqs[SQ.lit], v=+x.dataset.l; sq.lenSet=(sq.lenSet===v)?0:v;
@@ -4289,6 +4281,9 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
       const pt=el.querySelector('.kPtr'); pt.setAttribute('x2',(24+13*Math.cos(av)).toFixed(2)); pt.setAttribute('y2',(24+13*Math.sin(av)).toFixed(2)); el.querySelector('small').textContent=fmt(v); });
     KL.querySelectorAll('.sqD').forEach(d=>d.classList.toggle('sel',+d.dataset.i===kitSel)); requestAnimationFrame(keEnv); };
   window.__ked=keDraw;
+  /* WEB 1.74: KIT EDIT steps aside while SETUP, DESIGN SOUND or the MIDI panel is open over that corner */
+  { const su=q('#setup'); const chk=()=>document.body.classList.toggle('setupOn',!!(su&&su.style.display&&su.style.display!=='none'));
+    if(su) new MutationObserver(chk).observe(su,{attributes:true,attributeFilter:['style']}); chk(); }
   const setK=(key,v)=>{ const f=kfx(bank(),kitSel); f[key]=v; keep(); keDraw(); };
   /* knobs: drag up or down */
   KE.querySelectorAll('.keK').forEach(el=>{ const [key,,mn,mx,stp]=KN.find(x=>x[0]===el.dataset.k); let y0=null,v0=0,lastT=0;
