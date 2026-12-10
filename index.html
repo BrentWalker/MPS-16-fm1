@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.55">
+<meta name="mps16-web-build" content="1.56">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46. Everything after 1.46 starts with the sample player. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -743,10 +743,11 @@ body.seqOn #modeCol #bLoad{background:#424C60!important;color:#FFFFFF!important;
 #seqLayer .sqP.armed{animation:sqBlink .6s ease-in-out infinite;border-color:#DC7B78}@keyframes sqBlink{50%{background:#57556F}}
 #seqLayer .sqP.rec,#seqLayer .sqP.dub{background:#DC7B78;border-color:#DC7B78;color:#313043}#seqLayer .sqP.rec small,#seqLayer .sqP.dub small{color:#313043}
 #seqLayer .sqP.play,#seqLayer .sqP.once,#seqLayer .sqP.hold{background:#7EB3D2;border-color:#7EB3D2;color:#313043}#seqLayer .sqP.play small,#seqLayer .sqP.once small,#seqLayer .sqP.hold small{color:#313043}
-#seqLayer .sqD{position:absolute;border:0;border-radius:12px;background:linear-gradient(160deg,#57556F,#424C60);box-shadow:0 4px 0 #313043;color:#FFFFFF;cursor:pointer;touch-action:none;padding:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
-#seqLayer .sqD i{position:absolute;top:8px;left:10px;font:700 12px 'JetBrains Mono',monospace;font-style:normal;color:#ADCFDE}
-#seqLayer .sqD span{font:700 14px 'Space Grotesk',sans-serif;letter-spacing:.06em;text-align:center;padding:0 6px}
-#seqLayer .sqD.empty{opacity:.45}#seqLayer .sqD.hit{background:#ADCFDE;color:#313043;transform:translateY(2px);box-shadow:0 2px 0 #313043}
+#kitLayer{position:absolute;left:0;top:0;width:0;height:0;z-index:34}
+#kitLayer .sqD{position:absolute;border:0;border-radius:12px;background:linear-gradient(160deg,#57556F,#424C60);box-shadow:0 4px 0 #313043;color:#FFFFFF;cursor:pointer;touch-action:none;padding:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+#kitLayer .sqD i{position:absolute;top:8px;left:10px;font:700 12px 'JetBrains Mono',monospace;font-style:normal;color:#ADCFDE}
+#kitLayer .sqD span{font:700 14px 'Space Grotesk',sans-serif;letter-spacing:.06em;text-align:center;padding:0 6px}
+#kitLayer .sqD.empty{opacity:.45}#kitLayer .sqD.hit{background:#ADCFDE;color:#313043;transform:translateY(2px);box-shadow:0 2px 0 #313043}
 body.seqOn #modeCol .tab[data-src].on{background:linear-gradient(160deg,#424C60,#313043)!important;color:#FFFFFF!important}
 #sqCtl{display:flex;flex-direction:column;gap:10px;padding:10px;box-sizing:border-box;background:#424C60;border-radius:16px}
 #sqCtl .sqMet{flex:1.6;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#313043;border-radius:12px;color:#ADCFDE;cursor:pointer;touch-action:none;border:2px solid #57556F;opacity:.75}
@@ -767,6 +768,10 @@ body:not(.infoOn) #kbLegend{visibility:hidden!important}
 #bpmAsk{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;background:#313043;border:2px solid #ADCFDE;border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 8px 0 rgba(49,48,67,.6)}
 #bpmAsk b{font:700 12px 'JetBrains Mono',monospace;letter-spacing:.06em;color:#FFFFFF;white-space:nowrap}
 #bpmAsk span{display:flex;gap:10px}#bpmAsk button{border:0;border-radius:8px;background:#424C60;color:#FFFFFF;font:700 12px 'Space Grotesk',sans-serif;letter-spacing:.08em;padding:8px 14px;cursor:pointer}#bpmAsk button[data-v="file"]{background:#ADCFDE;color:#313043}
+#bankCol .bankB .bTy{display:block;font:700 9px 'JetBrains Mono',monospace;letter-spacing:.08em;color:#ADCFDE;margin-top:4px}#bankCol .bankB.on .bTy{color:#313043}
+#bankPop{position:absolute;z-index:80;display:none;flex-direction:column;gap:6px;background:#313043;border:2px solid #ADCFDE;border-radius:12px;padding:10px;box-shadow:0 8px 0 rgba(49,48,67,.6)}
+#bankPop.on{display:flex}#bankPop b{font:700 11px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#ADCFDE}
+#bankPop button{border:0;border-radius:8px;background:#424C60;color:#FFFFFF;font:700 12px 'Space Grotesk',sans-serif;letter-spacing:.08em;padding:9px 14px;cursor:pointer;white-space:nowrap}#bankPop button.on{background:#ADCFDE;color:#313043}
 #midiPanel .mdone{border:0;border-radius:8px;background:#ADCFDE;color:#313043;font:700 12px 'Space Grotesk',sans-serif;letter-spacing:.1em;padding:7px 14px;cursor:pointer}
 #asgRow{display:none;flex-direction:column;gap:8px;padding:8px 14px 10px} #setup[data-scr="midi"] #asgRow{display:flex}
 #setup .scrOut,#setup .scrIn,#setup .scrNote{display:none} #setup[data-scr="out"] .scrOut,#setup[data-scr="in"] .scrIn,#setup[data-scr="out"] .scrNote,#setup[data-scr="in"] .scrNote{display:block}
@@ -897,7 +902,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.55</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.56</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -3954,7 +3959,12 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   /* WEB 1.49: a bank holds a kit OR regular pads. A loaded kit makes it a kit bank; an empty bank plays the built-in kit; a bank with
      pads (chords, progressions, slices) shows them as they are, and they play and record like the kit */
   const banksNow=()=>window.mpsBanks?window.mpsBanks.snap():[pads];
-  const isKitBank=b=>{ if(kits[b]) return true; const a=b===bank()?pads:(banksNow()[b]||[]); return !a.some(Boolean); };
+  /* WEB 1.56: every bank has two layers, a MIDI layer (its 16 chords, progressions or slices) and a KIT layer (16 drum sounds; the
+     built-in kit until you load one). The bank's type picks which one shows and plays, in SEED, SAMPLE and SEQ alike: a MIDI BANK or
+     a KIT BANK. Hold a bank button to switch. Filling the MIDI layer (SEED, SAMPLE, drops) turns the bank back into a MIDI BANK.
+     A kit only loads onto an empty KIT layer */
+  const types=()=>{ if(!Array.isArray(S.bankType)) S.bankType=['midi','midi','midi','midi']; return S.bankType; };
+  const isKitBank=b=>types()[b]==='kit';
   /* saved kits live in the browser's larger storage (IndexedDB), one record per bank */
   const idb=()=>new Promise((ok,no)=>{ try{ const r=indexedDB.open('mps16',1); r.onupgradeneeded=()=>r.result.createObjectStore('kits'); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); }catch(e){ no(e); } });
   const idbPut=(k,v)=>idb().then(db=>new Promise(ok=>{ const tx=db.transaction('kits','readwrite'); tx.objectStore('kits').put(v,k); tx.oncomplete=()=>ok(); tx.onerror=()=>ok(); })).catch(()=>{});
@@ -4065,16 +4075,20 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
       <div class="sqUR"><button class="sqBig" id="sqUndo">UNDO</button><button class="sqBig" id="sqRedo">REDO</button></div>
       <div id="sqMPanel"></div></div>
     <div id="sqSeqs">${Array.from({length:NS},(_,i)=>`<button class="sqP" data-s="${i}"><b>${i+1}</b><small></small></button>`).join('')}</div>
-    <div id="sqPads">${Array.from({length:16},(_,i)=>`<button class="sqD" data-i="${i}"><i>${i+1}</i><span></span></button>`).join('')}</div>
     <input type="file" id="sqFile" accept="audio/*,.wav,.mp3,.m4a,.aif,.aiff,.caf" multiple style="display:none">`;
   const $=s=>L.querySelector(s);
   const place=()=>{ const big=q('#bigGlass'), kb=q('#kb'); if(!big||!kb) return; const a=R(big), k=R(kb);
     Object.assign($('#sqView').style,{left:a.l+'px',top:a.t+'px',width:a.w+'px',height:a.h+'px'});
     const ds=['#dl0','#dl1','#dl2'].map(x=>q(x)).filter(Boolean); if(ds.length){ const rs=ds.map(R), l=Math.min(...rs.map(r=>r.l)), t=Math.min(...rs.map(r=>r.t)), rr=Math.max(...rs.map(r=>r.l+r.w)), bb=Math.max(...rs.map(r=>r.t+r.h)); Object.assign($('#sqCtl').style,{left:l+'px',top:t+'px',width:(rr-l)+'px',height:(bb-t)+'px'}); }
     const jg=q('#jogU'); if(jg){ const j=R(jg); Object.assign($('#sqSeqs').style,{left:j.l+'px',top:j.t+'px',width:j.w+'px',height:j.h+'px'}); }
-    L.querySelectorAll('.sqD').forEach(d=>{ const pd=q(`#pads .pad[data-i="${d.dataset.i}"]`); if(!pd) return; const r=R(pd); Object.assign(d.style,{left:r.l+'px',top:r.t+'px',width:r.w+'px',height:r.h+'px'}); });
     draw(); };
-  const flash=i=>{ const d=L.querySelector(`.sqD[data-i="${i}"]`); if(!d) return; d.classList.add('hit'); setTimeout(()=>d.classList.remove('hit'),110); };
+  /* the KIT layer on screen: drum pads over the pads, whenever the bank you are on is a KIT BANK */
+  const KL=document.createElement('div'); KL.id='kitLayer'; st.appendChild(KL);
+  const placeKit=()=>{ KL.querySelectorAll('.sqD').forEach(d=>{ const pd=q(`#pads .pad[data-i="${d.dataset.i}"]`); if(!pd) return; const r=R(pd); Object.assign(d.style,{left:r.l+'px',top:r.t+'px',width:r.w+'px',height:r.h+'px'}); }); };
+  const drawKit=()=>{ const b=bank(), kb=isKitBank(b), k=kb?kitOf(b):null; KL.style.display=kb?'':'none'; document.body.classList.toggle('kitBank',kb);
+    if(kb){ placeKit(); KL.querySelectorAll('.sqD').forEach(d=>{ const n=k&&k.names[+d.dataset.i]; d.querySelector('span').textContent=n||''; d.classList.toggle('empty',!n); }); }
+    qa('#bankCol .bankB').forEach(x=>{ let t=x.querySelector('.bTy'); if(!t){ t=document.createElement('small'); t.className='bTy'; x.appendChild(t); } t.textContent=isKitBank(+x.dataset.b)?'KIT':'MIDI'; }); };
+  const flash=i=>{ const d=KL.querySelector(`.sqD[data-i="${i}"]`); if(!d) return; d.classList.add('hit'); setTimeout(()=>d.classList.remove('hit'),110); };
   const IC=(d,w=22)=>`<svg viewBox="0 0 24 16" width="${w}" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   /* WEB 1.48: drawn icons: LOOP (arrows in a circle), ONCE (an arrow that stops at a line), HOLD (a finger pressing) */
   const MODES=[['loop',IC('<path d="M5 6.5a6 4.5 0 0 1 11-2.2M19 9.5a6 4.5 0 0 1-11 2.2"/><path d="M16.5 1.5l.2 3-3 .3M7.5 14.5l-.2-3 3-.3"/>'),'LOOP'],
@@ -4088,8 +4102,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     $('#sqMet').classList.toggle('on',!!SQ.metro); $('#sqMetS').textContent=SQ.metro?'ON · '+Math.round(bpmNow())+' BPM':(SQ.master>=0?'OFF · LOCKED TO SEQ '+(SQ.master+1):'OFF · FREE TIME');
     const any=run.some(playing); $('#sqPlay').innerHTML=any?PAUSE_IC:PLAY_IC; $('#sqPlay').classList.toggle('on',any);
     $('#sqUndo').classList.toggle('dim',!undoS.length); $('#sqRedo').classList.toggle('dim',!redoS.length);
-    const kb=isKitBank(b); $('#sqPads').style.display=kb?'':'none'; $('#sqView').classList.toggle('recRim',r.st==='armed'||r.st==='rec'||r.st==='dub');
-    L.querySelectorAll('.sqD').forEach(d=>{ const n=k&&k.names[+d.dataset.i]; d.querySelector('span').textContent=n||''; d.classList.toggle('empty',!n); });
+    drawKit(); $('#sqView').classList.toggle('recRim',r.st==='armed'||r.st==='rec'||r.st==='dub');
     L.querySelectorAll('.sqP').forEach(p=>{ const j=+p.dataset.s, rr=run[j], ss=SQ.seqs[j]; p.className='sqP'+(j===SQ.lit?' lit':'')+' '+rr.st;
       p.querySelector('small').textContent=rr.st==='armed'?'ARMED':rr.st==='rec'?'REC':rr.st==='dub'?'OVERDUB':ss.hits.length?(''+(ss.len/4).toFixed(ss.len%4?2:0).replace(/\.?0+$/,'')+(ss.len===4?' BAR':' BARS')):'EMPTY'; });
     L.querySelectorAll('[data-m]').forEach(x=>x.onpointerdown=e=>{ e.preventDefault(); e.stopPropagation(); SQ.seqs[SQ.lit].mode=x.dataset.m; keep(); draw(); });
@@ -4154,7 +4167,8 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     else if(r.st==='stop'){ if(!run.some(playing)) trStart(now+0.01); playSeq(i,'play'); }
     keep(); draw(); });
   /* drum pads */
-  L.querySelectorAll('.sqD').forEach(d=>d.addEventListener('pointerdown',e=>{ e.preventDefault(); ensureSaved(); hit(+d.dataset.i); }));
+  KL.innerHTML=Array.from({length:16},(_,i)=>`<button class="sqD" data-i="${i}"><i>${i+1}</i><span></span></button>`).join('');
+  KL.querySelectorAll('.sqD').forEach(d=>d.addEventListener('pointerdown',e=>{ e.preventDefault(); ensureSaved(); hit(+d.dataset.i); }));
   /* METRONOME: tap turns it on or off; hold for VOLUME, COUNT-IN, SOUND and CLICK IN PLAYBACK */
   { const m=$('#sqMet'), P=$('#sqMPanel'); let ht=null, held=false;
     const panel=()=>{ P.innerHTML=`<div class="mpRow"><small>VOLUME</small><input type="range" min="0" max="100" value="${Math.round(SQ.mVol*100)}" id="mpVol"></div>
@@ -4182,12 +4196,11 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   $('#sqRedo').addEventListener('pointerdown',e=>{ e.preventDefault(); if(!redoS.length) return; undoS.push(snap()); restore(redoS.pop()); say('REDO','PUT BACK'); });
   $('#sqClear').addEventListener('pointerdown',e=>{ e.preventDefault(); const i=SQ.lit; pushUndo(); SQ.seqs[i].hits=[]; SQ.seqs[i].len=0; run[i].st='idle'; if(SQ.master===i) SQ.master=SQ.seqs.findIndex(s=>s.hits.length&&s.len); keep(); draw(); });
   /* LOAD KIT is off the player window for now (WEB 1.52); the loader stays for its new home */
-  $('#sqFile').addEventListener('change',async e=>{ const fs=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).slice(0,16); e.target.value=''; if(!fs.length) return;
+  $('#sqFile').addEventListener('change',async e=>{ if(kits[bank()]){ e.target.value=''; say('BANK '+'ABCD'[bank()],'ITS KIT LAYER IS FULL'); return; } const fs=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).slice(0,16); e.target.value=''; if(!fs.length) return;
     const b=bank(), abs=await Promise.all(fs.map(f=>f.arrayBuffer())), bufs=await Promise.all(abs.map(decode)), names=fs.map(f=>f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').toUpperCase().slice(0,16));
     const ok=bufs.filter(Boolean).length; if(!ok){ say('LOAD KIT','THOSE FILES COULD NOT BE READ'); return; }
     while(bufs.length<16){ bufs.push(null); names.push(''); abs.push(null); }
-    if(pads.some(Boolean)){ for(let j=0;j<pads.length;j++) pads[j]=null; try{ renderPads(); refresh(); }catch(_){} save(); }
-    kits[b]={name:'KIT · '+ok+' SOUNDS',names,bufs}; idbPut('bank'+b,{name:kits[b].name,names,files:abs}); draw(); say('BANK '+'ABCD'[b],ok+' SOUNDS LOADED'); });
+    kits[b]={name:'KIT · '+ok+' SOUNDS',names,bufs}; idbPut('bank'+b,{name:kits[b].name,names,files:abs}); types()[b]='kit'; keep(); drawKit(); draw(); say('BANK '+'ABCD'[b],ok+' SOUNDS LOADED'); });
 
   /* the mode button */
   const mb=document.createElement('button'); mb.className='tab'; mb.id='bSeqMode'; mb.textContent='SEQ'; q('#modeCol').appendChild(mb);
@@ -4195,10 +4208,22 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   mb.addEventListener('click',()=>setOn(true));
   /* leave SEQ only after SEED or SAMPLE has switched, so the tempo box moves once (SEQ to SEED: no move) */
   q('#modeCol').querySelectorAll('[data-src]').forEach(b=>b.addEventListener('click',()=>{ if(on()) setTimeout(()=>setOn(false),0); }));
-  addEventListener('pointerdown',e=>{ if(on()&&e.target.closest&&e.target.closest('#bankCol .bankB')) setTimeout(draw,30); },true);
-  { const _rpQ=renderPads; renderPads=function(){ const r=_rpQ.apply(this,arguments); if(on()) draw(); return r; }; }
-  addEventListener('resize',()=>setTimeout(()=>{ if(on()) place(); },200));
-  const _fsQ=fitStage; fitStage=function(){ const r=_fsQ.apply(this,arguments); if(on()) requestAnimationFrame(place); return r; };
+  addEventListener('pointerdown',e=>{ if(e.target.closest&&e.target.closest('#bankCol .bankB')) setTimeout(()=>{ drawKit(); draw(); },30); },true);
+  { let ht=null; const pop=document.createElement('div'); pop.id='bankPop'; st.appendChild(pop);
+    const close=()=>{ pop.classList.remove('on'); };
+    const open=b=>{ const x=q(`#bankCol .bankB[data-b="${b}"]`); if(!x) return; const r=R(x); const kitFull=!!kits[b];
+      pop.innerHTML=`<b>BANK ${'ABCD'[b]}</b><button data-t="midi" class="${isKitBank(b)?'':'on'}">MIDI BANK</button><button data-t="kit" class="${isKitBank(b)?'on':''}">KIT BANK</button>${kitFull?'':'<button data-t="load">LOAD KIT</button>'}`;
+      Object.assign(pop.style,{left:(r.l+r.w+8)+'px',top:r.t+'px'}); pop.classList.add('on');
+      pop.querySelectorAll('button').forEach(bt=>bt.onpointerdown=e=>{ e.preventDefault(); e.stopPropagation(); const t=bt.dataset.t;
+        if(t==='load'){ close(); $('#sqFile').click(); return; } types()[b]=t; keep(); close(); drawKit(); draw(); try{ refresh(); }catch(_){} say('BANK '+'ABCD'[b],t==='kit'?'KIT BANK':'MIDI BANK'); }); };
+    addEventListener('pointerdown',e=>{ const x=e.target.closest&&e.target.closest('#bankCol .bankB'); if(pop.classList.contains('on')&&!pop.contains(e.target)) close(); if(!x) return; const b=+x.dataset.b; clearTimeout(ht); ht=setTimeout(()=>{ ht=null; open(b); },450); },true);
+    ['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>{ if(ht){ clearTimeout(ht); ht=null; } },true)); }
+  /* filling the MIDI layer turns a KIT BANK back into a MIDI BANK, so you see what you filled */
+  { const sig={}; const sg=()=>pads.map(p=>p?(p.title||p.name||p.type||'x'):'').join('|');
+    const _rpQ=renderPads; renderPads=function(){ const r=_rpQ.apply(this,arguments); if(!fromSeq){ const b=bank(), g=sg(); if(sig[b]!=null&&g!==sig[b]&&isKitBank(b)&&pads.some(Boolean)){ types()[b]='midi'; keep(); } sig[b]=g; } drawKit(); if(on()) draw(); return r; }; }
+  addEventListener('resize',()=>setTimeout(()=>{ if(on()) place(); drawKit(); },200));
+  const _fsQ=fitStage; fitStage=function(){ const r=_fsQ.apply(this,arguments); requestAnimationFrame(()=>{ if(on()) place(); drawKit(); }); return r; };
+  setTimeout(()=>{ ensureSaved(); drawKit(); },600);
   const _pnQ=panic; panic=function(){ run.forEach((r,i)=>{ if(r.st==='armed'){ r.autoB=null; } if(r.st!=='idle') stopSeq(i); }); mNext=null; draw(); return _pnQ.apply(this,arguments); };
   setInterval(()=>{ if(on()) { const any=run.some(playing); const pb=$('#sqPlay'); if(pb.classList.contains('on')!==any) draw(); } },250);
   window.mpsSeq={hit,run,SQ,on,TR,trB,undoS,redoS};
