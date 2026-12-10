@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.59">
+<meta name="mps16-web-build" content="1.60">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46. Everything after 1.46 starts with the sample player. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -907,7 +907,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.59</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.60</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -4006,23 +4006,31 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   const playing=r=>r.st==='play'||r.st==='dub'||r.st==='once'||r.st==='hold';
   const stopSeq=i=>{ const r=run[i]; r.st=SQ.seqs[i].hits.length&&SQ.seqs[i].len?'stop':'idle'; };
   const nextBar=now=>{ if(!TR.on){ trStart(now+0.03); return 0; } const b=trB(now); const nb=Math.ceil(b/4-0.02)*4; return Math.max(nb,0); };
-  const playSeq=(i,st,atB)=>{ const c=audio(), now=c.currentTime, r=run[i]; r.st=st; r.startB=atB!=null?atB:(st==='hold'?(TR.on?trB(now):(trStart(now),0)):nextBar(now)); r.untilB=r.startB; };
+  /* WEB 1.60: each sequence keeps its place against the others (anchor = the beat it was recorded at); ph gives the latest cycle start at or before beat b */
+  const anc=i=>{ const a=SQ.seqs[i].anchor; return typeof a==='number'&&isFinite(a)?a:0; };
+  const ph=(i,b)=>{ const L=SQ.seqs[i].len; if(!(L>0)) return b; const a=anc(i); return b-(((b-a)%L)+L)%L; };
+  const mAnc=()=>SQ.master>=0&&SQ.seqs[SQ.master]&&SQ.seqs[SQ.master].len?anc(SQ.master):0;
+  const playSeq=(i,st,atB)=>{ const c=audio(), now=c.currentTime, r=run[i];
+    if(st==='play'&&atB==null){ let nb; if(!TR.on){ nb=anc(i); trStart(now+0.03,nb); } else nb=nextBar(now); r.st=st; r.startB=ph(i,nb); r.untilB=nb; return; }
+    r.st=st; r.startB=atB!=null?atB:(st==='hold'?(TR.on?trB(now):(trStart(now),0)):nextBar(now)); r.untilB=r.startB; };
   /* undo and redo: the whole looper as it was before each recording or overdub pass */
-  const undoS=[], redoS=[]; const snap=()=>JSON.stringify({seqs:SQ.seqs.map(s=>({hits:s.hits,len:s.len})),master:SQ.master});
+  const undoS=[], redoS=[]; const snap=()=>JSON.stringify({seqs:SQ.seqs.map(s=>({hits:s.hits,len:s.len,anchor:s.anchor})),master:SQ.master});
   const pushUndo=()=>{ undoS.push(snap()); if(undoS.length>40) undoS.shift(); redoS.length=0; };
-  const restore=j=>{ const o=JSON.parse(j); o.seqs.forEach((x,i)=>{ SQ.seqs[i].hits=x.hits; SQ.seqs[i].len=x.len; const r=run[i]; if(!x.hits.length||!x.len){ r.st='idle'; } else if(r.st==='idle'||r.st==='armed'||r.st==='rec') r.st='stop'; }); SQ.master=o.master; keep(); draw(); };
+  const restore=j=>{ const o=JSON.parse(j); o.seqs.forEach((x,i)=>{ SQ.seqs[i].hits=x.hits; SQ.seqs[i].len=x.len; SQ.seqs[i].anchor=x.anchor; const r=run[i]; if(!x.hits.length||!x.len){ r.st='idle'; } else if(r.st==='idle'||r.st==='armed'||r.st==='rec') r.st='stop'; }); SQ.master=o.master; keep(); draw(); };
   /* set the tempo box (used when the first free loop sets the time) */
   const setTempo=v=>{ try{ if(window.__setBpm) window.__setBpm(v); }catch(_){} };
   const estimate=D=>{ const cur=bpmNow(); let best=null; [1,2,4,8].forEach(n=>{ const b=n*4*60/D, out=b<70?70-b:b>160?b-160:0, sc=out*10+Math.abs(b-cur); if(!best||sc<best.sc) best={n,b,sc}; }); return best; };
   const roundUp=e=>{ for(const n of [1,2,4,8,16]) if(e<=n+1e-6) return n; return 16; };
   const close=(i,now)=>{ const r=run[i], s=SQ.seqs[i];
     if(r.free){ const D=now-r.T0, est=estimate(D), bpm=Math.round(est.b); const scale=est.n*4/D; s.hits.forEach(h=>{ h.t=h.t*scale; });
-      setTempo(bpm); s.len=est.n*4; r.free=false; SQ.master=i; trStart(now,s.len); r.startB=0; r.untilB=s.len; r.st='play'; keep(); say('SEQ '+(i+1),est.n+(est.n===1?' BAR':' BARS')+' · '+bpm+' BPM'); return; }
+      setTempo(bpm); s.len=est.n*4; r.free=false; SQ.master=i; trStart(now,s.len); s.anchor=0; r.startB=0; r.untilB=s.len; r.st='play'; keep(); say('SEQ '+(i+1),est.n+(est.n===1?' BAR':' BARS')+' · '+bpm+' BPM'); return; }
     const el=(trB(now)-r.startB)/4, n=s.lenSet&&el>=s.lenSet-1e-6?s.lenSet:roundUp(Math.max(el,0.01)); r.endB=r.startB+Math.min(n,s.lenSet||16)*4; };
-  const finish=(i)=>{ const r=run[i], s=SQ.seqs[i]; r.noMore=false; s.len=r.endB-r.startB; r.endB=0; r.untilB=r.startB+s.len; r.st='play'; if(SQ.master<0) SQ.master=i; keep(); draw(); };
+  const finish=(i)=>{ const r=run[i], s=SQ.seqs[i]; r.noMore=false; s.len=r.endB-r.startB; s.anchor=r.startB; r.endB=0; r.untilB=r.startB+s.len; r.st='play'; if(SQ.master<0) SQ.master=i; keep(); draw(); };
   /* start recording into the armed sequence */
   const begin=(k,now,atB)=>{ const r=run[k], s=SQ.seqs[k]; pushUndo(); r.st='rec'; r.noMore=false; s.hits=[]; s.len=0; r.endB=0; r.snapPass=0;
-    if(locked()){ if(!TR.on) trStart(now); r.free=false; r.startB=atB!=null?atB:Math.floor(trB(now)/4+1e-6)*4; const ml=SQ.master>=0&&SQ.seqs[SQ.master]?SQ.seqs[SQ.master].len:0;
+    if(locked()){ const idle=!run.some((x,j)=>j!==k&&playing(x)); r.free=false;
+      /* WEB 1.60: nothing playing, so the first hit is the downbeat, in line with the top of the master loop */
+      if(atB==null&&(idle||!TR.on)){ const M=mAnc(); trStart(now,M); r.startB=M; } else r.startB=atB!=null?atB:Math.floor(trB(now)/4+1e-6)*4; const ml=SQ.master>=0&&SQ.seqs[SQ.master]?SQ.seqs[SQ.master].len:0;
       if(!SQ.metro&&ml) r.endB=r.startB+ml; else if(s.lenSet) r.endB=r.startB+s.lenSet*4; }
     else { r.free=true; r.T0=now; } };
   /* record an event into the sequence that is armed or recording: a kit hit {p,v,b}, a pad {k:'pad',p,b,d}, a sequence launch {k:'seq',s,d} */
@@ -4214,7 +4222,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     $('#sqPlay').addEventListener('pointerdown',e=>{ e.preventDefault(); audio(); const now=ctx.currentTime;
       if(run.some(playing)||run.some(r=>r.st==='rec'||r.st==='armed')){ paused=run.map((r,i)=>playing(r)?i:-1).filter(i=>i>=0);
         run.forEach((r,i)=>{ if(r.st==='rec'){ if(undoS.length) restore(undoS.pop()); r.st=SQ.seqs[i].hits.length&&SQ.seqs[i].len?'stop':'idle'; } else if(r.st==='armed'){ r.st=SQ.seqs[i].hits.length?'stop':'idle'; r.autoB=null; } else if(playing(r)) stopSeq(i); }); }
-      else { let list=paused.filter(i=>SQ.seqs[i].len); if(!list.length) list=SQ.seqs.map((s,i)=>s.len?i:-1).filter(i=>i>=0); if(list.length){ trStart(now+0.05,0); list.forEach(i=>playSeq(i,'play',0)); } paused=[]; }
+      else { let list=paused.filter(i=>SQ.seqs[i].len); if(!list.length) list=SQ.seqs.map((s,i)=>s.len?i:-1).filter(i=>i>=0); if(list.length){ const M=mAnc(); trStart(now+0.05,M); list.forEach(i=>{ const r=run[i]; r.st='play'; r.startB=ph(i,M); r.untilB=M; }); } paused=[]; }
       draw(); }); }
   $('#sqUndo').addEventListener('pointerdown',e=>{ e.preventDefault(); if(!undoS.length) return; redoS.push(snap()); restore(undoS.pop()); say('UNDO','LAST RECORDING TAKEN BACK'); });
   $('#sqRedo').addEventListener('pointerdown',e=>{ e.preventDefault(); if(!redoS.length) return; undoS.push(snap()); restore(redoS.pop()); say('REDO','PUT BACK'); });
