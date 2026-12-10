@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.63">
+<meta name="mps16-web-build" content="1.64">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46. Everything after 1.46 starts with the sample player. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -816,6 +816,17 @@ body.kitBank #kitEdit{display:flex}
 #lowIn div.pnRow:has(>#pName){min-height:28px!important}
 body.seqOn #bTab,body.seqOn #pOct{display:none!important}
 #tapBox small .tbName{color:#DC7B78;letter-spacing:.08em}#tapBox small #verTag{color:#ADCFDE;margin-left:6px}
+/* WEB 1.64: big tempo box (SEED, SEQ): MPS-16 large at the left, the build at the right, tops lined up */
+#tapBox.big small{display:flex!important;justify-content:space-between;align-items:flex-start;padding:0 4px 0 2px;line-height:1}
+#tapBox.big small .tbName{font:700 26px 'Space Grotesk',sans-serif;letter-spacing:.02em;line-height:.8;display:block;white-space:nowrap}
+#tapBox.big small #verTag{font:700 10px 'JetBrains Mono',monospace;letter-spacing:.1em;line-height:.8;display:block;margin:0;white-space:nowrap}
+#tapBox small>span{display:inline-block}
+/* WEB 1.64: the kit info on the PAD EDIT line; bigger knobs with their names a little lower; diamond nodes */
+#kitEdit{pointer-events:none}#kitEdit .keWv,#kitEdit .keKnobs{pointer-events:auto}
+#kitEdit .keHead{align-items:center!important;justify-content:flex-end!important;gap:14px;box-sizing:border-box;flex:0 0 auto}
+#kitEdit .keK svg{width:60px!important;height:60px!important}
+#kitEdit .keK b{margin-top:5px}
+#kitEdit{gap:8px!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
 </head>
@@ -917,7 +928,7 @@ body.seqOn #bTab,body.seqOn #pOct{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.63</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.64</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -2704,7 +2715,7 @@ const _rf4=refresh; refresh=function(){ _rf4(); try{ renderTrkGrid(); }catch(e){
   box.addEventListener('pointercancel',()=>{ clearTimeout(ht); ht=null; onNum=false; drag=false; }); })();
 /* tempo box: large in SEED, compact in SAMPLE, morphs between them */
 (()=>{ const box=q('#tapBox'); if(!box) return;
-  const parts=()=>[box.querySelector('small'),q('#tapBpm'),q('#bpmDn'),q('#bTap'),q('#bpmUp')].filter(Boolean);
+  const parts=()=>[...(box.querySelectorAll('small>span').length?box.querySelectorAll('small>span'):[box.querySelector('small')]),q('#tapBpm'),q('#bpmDn'),q('#bTap'),q('#bpmUp')].filter(Boolean);
   let booted=false;
   const setBig=on=>{ if(box.classList.contains('big')===on) return;
     const els=parts(), a=els.map(e=>e.getBoundingClientRect());
@@ -2712,7 +2723,7 @@ const _rf4=refresh; refresh=function(){ _rf4(); try{ renderTrkGrid(); }catch(e){
     if(!booted||!box.animate) return;
     const k=(box.getBoundingClientRect().width/box.offsetWidth)||1;
     els.forEach((e,i)=>{ const b=e.getBoundingClientRect(); if(!b.width||!a[i].width) return;
-      let sx=a[i].width/b.width, sy=a[i].height/b.height; if(e.tagName==='B'||e.tagName==='SMALL'){ sx=sy=a[i].height/b.height; }
+      let sx=a[i].width/b.width, sy=a[i].height/b.height; if(e.tagName==='B'||e.tagName==='SMALL'||e.tagName==='SPAN'){ sx=sy=a[i].height/b.height; }
       const dx=(a[i].left-b.left)/k, dy=(a[i].top-b.top)/k;
       e.animate([{transformOrigin:'0 0',transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`},{transformOrigin:'0 0',transform:'translate(0,0) scale(1,1)'}],{duration:560,delay:i*35,easing:'cubic-bezier(.22,1.2,.36,1)',fill:'backwards'}); });
     if(!on){ const g=q('#trkGrid'); if(g) [...g.children].forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(10px) scale(.85)'},{opacity:1,transform:'none'}],{duration:320,delay:180+i*22,easing:'cubic-bezier(.2,.9,.3,1)',fill:'backwards'})); }
@@ -4192,8 +4203,10 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   const knobSvg='<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="#424C60"/><path class="kTrk" fill="none" stroke="#313043" stroke-width="4" stroke-linecap="round"/><path class="kArc" fill="none" stroke="#7EB3D2" stroke-width="4" stroke-linecap="round"/><line class="kPtr" x1="24" y1="24" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/></svg>';
   KE.innerHTML=`<div class="keHead"><b id="keName">PAD 1</b><span id="keKit"></span></div><div class="keWv"><canvas id="keEnv"></canvas></div><div class="keKnobs">`+
     KN.map(([k,l])=>`<div class="keK" data-k="${k}" data-probe="${l}: for the highlighted drum pad. Drag up or down. Double tap to reset.">${knobSvg}<b>${l}</b><small></small></div>`).join('')+`</div>`;
-  const kePlace=()=>{ const li=q('#lowIn'), nm=q('#pName'); if(!li||!nm) return; const a=R(li), n=R(nm);
-    const top=n.t+n.h+8, bot=a.t+a.h-10; Object.assign(KE.style,{left:(a.l+12)+'px',width:(a.w-24)+'px',top:top+'px',height:Math.max(80,bot-top)+'px'}); };
+  /* WEB 1.64: the pad and kit sit on the PAD EDIT line, to the right of the title; the waveform starts right under it */
+  const kePlace=()=>{ const li=q('#lowIn'), nm=q('#pName'); if(!li||!nm) return; const row=nm.parentElement||nm, a=R(li), n=R(nm), w=R(row);
+    const top=w.t, bot=a.t+a.h-10; Object.assign(KE.style,{left:(a.l+12)+'px',width:(a.w-24)+'px',top:top+'px',height:Math.max(80,bot-top)+'px'});
+    const hd=KE.querySelector('.keHead'); hd.style.height=w.h+'px'; hd.style.paddingLeft=(n.l+n.w-a.l-12+16)+'px'; };
   /* the waveform, as peaks per pixel column, kept per buffer and width */
   const pkCache=new WeakMap();
   const peaks=(buf,n)=>{ let m=pkCache.get(buf); if(m&&m.n===n) return m.p; const d=buf.getChannelData(0), L=d.length, p=new Float32Array(n);
@@ -4205,7 +4218,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     return {buf,f,T,A,D,Rl,rs,Sv:f.s/100}; };
   let keN=null; /* node positions in canvas px, for touches */
   const keEnv=()=>{ const c=q('#keEnv'); if(!c) return; const w=c.clientWidth, h=c.clientHeight; if(!w||!h) return; const dpr=devicePixelRatio||1; c.width=Math.round(w*dpr); c.height=Math.round(h*dpr); const g=c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,w,h);
-    const E=envG(bank(),kitSel), P=10, W=w-2*P, top=10, H=h-20, X=t=>P+W*t/E.T, Y=v=>top+H*(1-v), mid=top+H/2;
+    const E=envG(bank(),kitSel), P=15, W=w-2*P, top=15, H=h-30, X=t=>P+W*t/E.T, Y=v=>top+H*(1-v), mid=top+H/2;
     const lv=t=>t<E.A?(E.A?t/E.A:1):t<E.A+E.D?1-(1-E.Sv)*(t-E.A)/(E.D||1):t<E.rs?E.Sv:E.Sv*Math.max(0,1-(t-E.rs)/((E.T-E.rs)||1));
     if(E.buf){ const pk=peaks(E.buf,Math.max(16,Math.round(W)));
       for(let x=0;x<pk.length;x++){ const a=pk[x]*H/2, t=E.T*x/pk.length, e=lv(t); g.fillStyle='#57556F'; g.fillRect(P+x,mid-a,1,a*2||1); if(e>0){ g.fillStyle='#7EB3D2'; g.fillRect(P+x,mid-a*e,1,a*e*2||1); } } }
@@ -4214,10 +4227,14 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     g.strokeStyle='#ADCFDE'; g.lineWidth=2; g.lineJoin='round'; g.beginPath(); pts.forEach(([t,v],k)=>{ const x=X(t), y=Y(v); k?g.lineTo(x,y):g.moveTo(x,y); }); g.stroke();
     keN={A:[X(E.A),Y(1)],D:[X(E.A+E.D),Y(E.Sv)],S:[(X(E.A+E.D)+X(E.rs))/2,Y(E.Sv)],R:[X(E.rs),Y(E.Sv)],geo:{X,Y,P,W,top,H,E}};
     /* S sits on the plateau; keep the four nodes apart when they would overlap */
-    { const ks=['A','D','S','R'], gap=22, lo=P, hi=P+W; for(let j=1;j<4;j++) keN[ks[j]][0]=Math.max(keN[ks[j]][0],keN[ks[j-1]][0]+gap);
+    { const ks=['A','D','S','R'], gap=28, lo=P, hi=P+W; for(let j=1;j<4;j++) keN[ks[j]][0]=Math.max(keN[ks[j]][0],keN[ks[j-1]][0]+gap);
       keN.R[0]=Math.min(keN.R[0],hi); for(let j=2;j>=0;j--) keN[ks[j]][0]=Math.min(keN[ks[j]][0],keN[ks[j+1]][0]-gap); keN.A[0]=Math.max(keN.A[0],lo); window.__keN=keN; }
     g.font="700 9px 'JetBrains Mono',monospace"; g.textAlign='center'; g.textBaseline='middle';
-    ['A','D','S','R'].forEach(k=>{ const [x,y]=keN[k]; g.fillStyle=keDrag===k?'#DC7B78':'#FFFFFF'; g.beginPath(); g.arc(x,y,8,0,7); g.fill(); g.fillStyle='#313043'; g.fillText(k,x,y+0.5); }); };
+    /* WEB 1.64: rounded diamonds: a circle with two points, the points facing the way the node drags (A, D, R sideways; S up and down) */
+    const node=(x,y,vert,col)=>{ const r=8, d=13, th=Math.acos(r/d); g.save(); g.translate(x,y); if(vert) g.rotate(Math.PI/2);
+      g.beginPath(); g.moveTo(d,0); g.arc(0,0,r,-th,-(Math.PI-th),true); g.lineTo(-d,0); g.arc(0,0,r,Math.PI-th,th,true); g.closePath();
+      g.fillStyle=col; g.strokeStyle=col; g.lineWidth=2; g.lineJoin='round'; g.fill(); g.stroke(); g.restore(); };
+    ['A','D','S','R'].forEach(k=>{ const [x,y]=keN[k]; node(x,y,k==='S',keDrag===k?'#DC7B78':'#FFFFFF'); g.fillStyle='#313043'; g.fillText(k,x,y+0.5); }); };
   const kArc=(a0,a1)=>{ const P=a=>[24+16*Math.cos(a),24+16*Math.sin(a)], [x0,y0]=P(a0), [x1,y1]=P(a1); return `M${x0.toFixed(2)} ${y0.toFixed(2)}A16 16 0 ${Math.abs(a1-a0)>Math.PI?1:0} ${a1>a0?1:0} ${x1.toFixed(2)} ${y1.toFixed(2)}`; };
   const keDraw=()=>{ const kb=document.body.classList.contains('kitBank'); if(!kb) return; kePlace(); const b=bank(), k=kitOf(b), f=kfx(b,kitSel), nm=k&&k.names&&k.names[kitSel];
     q('#keName').textContent='PAD '+(kitSel+1)+(nm?' · '+String(nm).toUpperCase():' · EMPTY'); q('#keKit').textContent='BANK '+'ABCD'[b]+' · KIT';
@@ -4335,6 +4352,13 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
 { const tb=q('#tapBox small'), v=(document.querySelector('meta[name="mps16-web-build"]')||{}).content||''; if(tb){ tb.innerHTML='<span class="tbName">MPS-16</span><span id="verTag">WEB '+v+'</span>'; }
   const at=q('#appTitle'); if(at) at.remove();
   const pb=q('#peBar'), stg=q('#stage'); if(pb&&stg&&pb.parentNode!==stg) stg.appendChild(pb); }
+/* WEB 1.64: in the big tempo box MPS-16 takes all the room the build leaves it */
+{ const box=q('#tapBox'); const fit=()=>{ const sm=box&&box.querySelector('small'), nm=sm&&sm.querySelector('.tbName'), vt=sm&&sm.querySelector('#verTag'); if(!nm||!vt) return;
+    if(!box.classList.contains('big')){ nm.style.fontSize=''; vt.style.marginTop=''; return; }
+    const room=sm.clientWidth-vt.offsetWidth-14; let f=40; nm.style.fontSize=f+'px'; while(f>14&&nm.offsetWidth>room){ f--; nm.style.fontSize=f+'px'; }
+    /* line up the tops of the capitals: a cap starts about 0.1 of the size below the top of its line */
+    vt.style.marginTop=Math.max(0,Math.round(f*0.1-2))+'px'; };
+  if(box){ new MutationObserver(fit).observe(box,{attributes:true,attributeFilter:['class']}); addEventListener('resize',()=>setTimeout(fit,80)); setTimeout(fit,300); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit); } }
 /* WEB 1.51: REC is gone from PAD EDIT; the SEQ looper is the only recording now */
 /* WEB 1.55: one global tempo. SEED's progressions and SAMPLE's file both play at it. Loading a MIDI file whose tempo differs asks which to use */
 { if(S.gBpm==null) S.gBpm=Math.round(S.progBpm||80); S.progBpm=S.gBpm; S.bpm=S.gBpm;
@@ -4360,7 +4384,7 @@ function layoutFor(H){ const m=20, bot=H-20, r=Math.round; /* WEB 1.1: outer mar
 .unit{left:10px!important;top:10px!important;width:1346px!important;height:${H-20}px!important}
 #trkLane{left:20px!important;top:${m}px!important}
 #jogU{left:${rx}px!important;top:${m}px!important;width:${W}px!important;height:${JH}px!important;transform:none!important;border-radius:28px!important}
-#jLedW{left:10px!important;right:10px!important;top:10px!important;height:48px!important;border-radius:9px!important}
+#jLedW{left:10px!important;right:10px!important;top:16px!important;height:48px!important;border-radius:9px!important}
 #jLed,#jLed.two{left:0!important;right:0!important;top:0!important;height:48px!important;padding:0!important;display:block!important;border-radius:9px!important;background:#313043!important}
 #jMode,#jLed.two #jMode{position:absolute;left:10px;top:5px;right:8px;font:700 10px 'JetBrains Mono',monospace!important;letter-spacing:.12em!important;color:rgba(255,255,255,.6)!important;text-shadow:none!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #jVal,#jLed.two #jVal{position:absolute;left:10px;right:8px;top:20px;max-width:none!important;font:700 17px 'JetBrains Mono',monospace;letter-spacing:.06em!important;color:#DC7B78;text-shadow:0 0 6px #DC7B78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
