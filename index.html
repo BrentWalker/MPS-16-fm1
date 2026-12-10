@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.66">
+<meta name="mps16-web-build" content="1.67">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46. Everything after 1.46 starts with the sample player. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -934,7 +934,7 @@ body.seqOn #bTab,body.seqOn #pOct{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.66</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.67</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -2733,6 +2733,8 @@ const _rf4=refresh; refresh=function(){ _rf4(); try{ renderTrkGrid(); }catch(e){
       let sx=a[i].width/b.width, sy=a[i].height/b.height; if(e.tagName==='B'||e.tagName==='SMALL'){ sx=sy=a[i].height/b.height; }
       /* WEB 1.66: the name and the build scale by their type size (the name is stretched taller in the big box) */
       if(e.tagName==='SPAN'){ sx=fa[i]/fsOf(e); sy=sx*ya[i]/ysOf(e); }
+      /* WEB 1.67: the build does not travel across the title: it fades out, and back in at its new place once the title has grown */
+      if(e.id==='verTag'){ e.animate([{opacity:0},{opacity:0,offset:.6},{opacity:1}],{duration:620,easing:'ease-out',fill:'backwards'}); return; }
       const dx=(a[i].left-b.left)/k, dy=(a[i].top-b.top)/k;
       e.animate([{transformOrigin:'0 0',transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`},{transformOrigin:'0 0',transform:'translate(0,0) scale(1,1)'}],{duration:560,delay:i*35,easing:'cubic-bezier(.22,1.2,.36,1)',fill:'backwards'}); });
     if(!on){ const g=q('#trkGrid'); if(g) [...g.children].forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(10px) scale(.85)'},{opacity:1,transform:'none'}],{duration:320,delay:180+i*22,easing:'cubic-bezier(.2,.9,.3,1)',fill:'backwards'})); }
