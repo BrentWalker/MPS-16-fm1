@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.62">
+<meta name="mps16-web-build" content="1.63">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46. Everything after 1.46 starts with the sample player. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -795,19 +795,27 @@ body:not(.seed) .vsw{display:none!important}
 body.seed #bPlayF{display:none!important}
 #smpHead{position:absolute;top:0;bottom:0;width:2px;background:#DC7B78;box-shadow:0 0 6px rgba(220,123,120,.8);pointer-events:none;z-index:5}
 #jRot{position:absolute;inset:0}
-#kitEdit{position:absolute;z-index:34;display:none;flex-direction:column;gap:3px;background:#313043;border:1px solid #424C60;border-radius:8px;padding:8px 12px;box-sizing:border-box;color:#FFFFFF;font-family:'JetBrains Mono',monospace}
+#kitEdit{position:absolute;z-index:34;display:none;flex-direction:column;gap:6px;box-sizing:border-box;color:#FFFFFF;font-family:'JetBrains Mono',monospace}
 body.kitBank #kitEdit{display:flex}
 #kitEdit .keHead{display:flex;justify-content:space-between;align-items:baseline;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.06em}#kitEdit .keHead b{color:#ADCFDE}#kitEdit .keHead span{font-size:9px;opacity:.75}
-#kitEdit #keEnv{width:100%;flex:1 1 34px;min-height:0;max-height:46px}#kitEdit.tight #keEnv{display:none}#kitEdit{overflow:hidden}
-#kitEdit .keRow{display:grid;grid-template-columns:66px 1fr 58px;align-items:center;gap:8px;flex:1 1 0;min-height:0;max-height:26px;touch-action:none;cursor:ew-resize}
-#kitEdit .keRow b{font:700 10px 'JetBrains Mono',monospace;letter-spacing:.05em}#kitEdit .keRow small{font:700 10px 'JetBrains Mono',monospace;text-align:right;color:#ADCFDE;white-space:nowrap}
-#kitEdit .keTr{position:relative;height:8px;background:#424C60;border-radius:4px}
-#kitEdit .keTr .fl{position:absolute;top:0;bottom:0;border-radius:4px;opacity:.75}
-#kitEdit .keTr .th{position:absolute;top:50%;width:12px;height:18px;margin:-9px 0 0 -6px;border-radius:4px;background:#FFFFFF;box-shadow:0 2px 0 #313043}
+#kitEdit .keWv{flex:1 1 auto;min-height:60px;background:#313043;border-radius:8px;overflow:hidden}
+#kitEdit #keEnv{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
+#kitEdit .keKnobs{display:flex;justify-content:space-around;flex:0 0 auto}
+#kitEdit .keK{display:flex;flex-direction:column;align-items:center;gap:1px;touch-action:none;cursor:ns-resize;width:90px}
+#kitEdit .keK svg{width:46px;height:46px;display:block}
+#kitEdit .keK b{font:700 10px 'JetBrains Mono',monospace;letter-spacing:.06em}#kitEdit .keK small{font:700 10px 'JetBrains Mono',monospace;color:#ADCFDE;white-space:nowrap}
 #kitLayer .sqD.sel{outline:3px solid #ADCFDE;outline-offset:-3px}
 #fxs.sqFx{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important}
 #fxs.sqFx .fx1{min-width:0}#fxs.sqFx .fx1 b{font-size:10px!important}#fxs.sqFx .fx1 small{font-size:10px!important;white-space:nowrap}
 #fxs.sqFx .fx1 .tr .fl{bottom:auto}
+/* WEB 1.63: one border on PAD EDIT, a smaller title, no app title in it; TAB and OCT hidden in SEQ */
+.bezel:has(#lowIn){padding:0!important}
+#lowIn{border-radius:10px!important}
+#appTitle{display:none!important}
+#pName{font-size:14px!important;letter-spacing:.06em}
+#lowIn div.pnRow:has(>#pName){min-height:28px!important}
+body.seqOn #bTab,body.seqOn #pOct{display:none!important}
+#tapBox small .tbName{color:#DC7B78;letter-spacing:.08em}#tapBox small #verTag{color:#ADCFDE;margin-left:6px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
 </head>
@@ -909,7 +917,7 @@ body.kitBank #kitEdit{display:flex}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.62</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.63</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -3937,7 +3945,8 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     g.gain.setValueAtTime(A>0?0:pk,t0); if(A>0) g.gain.linearRampToValueAtTime(pk,t0+A); if(Sv<1) g.gain.linearRampToValueAtTime(pk*Sv,t0+A+Math.max(D,0.001));
     let out=g; if(c.createStereoPanner&&f.pan){ const pn=c.createStereoPanner(); pn.pan.value=f.pan/100; g.connect(pn); out=pn; }
     src.connect(g); out.connect(master); src.start(t0);
-    if(end<nat-0.002){ const te=t0+end; g.gain.cancelScheduledValues(te); g.gain.setValueAtTime(lv(end),te); g.gain.linearRampToValueAtTime(0,te+Rl); src.stop(te+Rl+0.02); } };
+    /* WEB 1.63: RELEASE fades out over the end of the sound: the end of the sample, or where LENGTH cuts it */
+    const rs=Math.max(Math.min(A+D,end),end-Rl); if(rs<end-0.001){ g.gain.cancelScheduledValues(t0+rs); g.gain.setValueAtTime(lv(rs),t0+rs); g.gain.linearRampToValueAtTime(0,t0+end); } src.stop(t0+end+0.02); };
 
   /* ---------- the looper ---------- */
   /* WEB 1.51: one clock for all sequences (the transport), counted in beats with 4 beats to a bar.
@@ -4174,31 +4183,69 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     keep(); draw(); };
   /* drum pads */
   KL.innerHTML=Array.from({length:16},(_,i)=>`<button class="sqD" data-i="${i}"><i>${i+1}</i><span></span></button>`).join('');
-  /* WEB 1.62: KIT PAD EDIT: on a KIT bank, PAD EDIT shows the highlighted drum pad: PITCH, LEVEL, PAN and its ADSR. Double tap a slider: back to its start */
+  /* WEB 1.63: KIT PAD EDIT: on a KIT bank, PAD EDIT shows the highlighted drum pad: its waveform with the ADSR on top
+     (4 nodes: A and D slide sideways, S up and down, R sideways; the part the envelope keeps stays bright) and knobs for PITCH, LEVEL, PAN.
+     Double tap a node or a knob: back to its start */
   let kitSel=0;
   const KE=document.createElement('div'); KE.id='kitEdit'; st.appendChild(KE);
-  const KDEFS=[['pitch','PITCH',-24,24,1,'#ADCFDE',v=>v===0?'0 ST':(v>0?'+':'')+v+' ST',1],['level','LEVEL',0,150,1,'#7EB3D2',v=>v+'%'],['pan','PAN',-100,100,1,'#7EB3D2',v=>v===0?'C':(v<0?'L ':'R ')+Math.abs(v),1],
-    ['a','ATTACK',0,1000,5,'#DC7B78',v=>v+' MS'],['d','DECAY',0,2000,10,'#DC7B78',v=>v+' MS'],['s','SUSTAIN',0,100,1,'#DC7B78',v=>v+'%'],['r','RELEASE',0,2000,10,'#DC7B78',v=>v+' MS']];
-  KE.innerHTML=`<div class="keHead"><b id="keName">PAD 1</b><span id="keKit"></span></div><canvas id="keEnv"></canvas>`+KDEFS.map(([k,l])=>`<div class="keRow" data-k="${k}" data-probe="${l}: for the highlighted drum pad. Double tap to reset."><b>${l}</b><div class="keTr"><div class="fl"></div><div class="th"></div></div><small></small></div>`).join('');
-  const kePlace=()=>{ const li=q('#lowIn'), nm=q('#pName'), su=q('#bSetup'); if(!li||!nm||!su) return; const a=R(li), n=R(nm), b=R(su);
-    const top=n.t+n.h+8, bot=b.t-10; const hh=Math.max(80,bot-top); Object.assign(KE.style,{left:(a.l+12)+'px',width:(a.w-24)+'px',top:top+'px',height:hh+'px'}); KE.classList.toggle('tight',hh<200); };
-  const keEnv=()=>{ const c=q('#keEnv'); if(!c) return; const w=c.clientWidth, h=c.clientHeight; if(!w||!h) return; const dpr=devicePixelRatio||1; c.width=w*dpr; c.height=h*dpr; const g=c.getContext('2d'); g.scale(dpr,dpr); g.clearRect(0,0,w,h);
-    const f=kfx(bank(),kitSel), tot=f.a+f.d+400+f.r||1, X=t=>4+(w-8)*t/tot, Y=v=>h-3-(h-6)*v;
-    g.strokeStyle='#7EB3D2'; g.lineWidth=2; g.lineJoin='round'; g.beginPath(); g.moveTo(X(0),Y(0)); g.lineTo(X(f.a),Y(f.level/150)); g.lineTo(X(f.a+f.d),Y(f.level/150*f.s/100)); g.lineTo(X(f.a+f.d+400),Y(f.level/150*f.s/100)); g.lineTo(X(tot),Y(0)); g.stroke(); };
+  const KN=[['pitch','PITCH',-24,24,1,v=>v===0?'0 ST':(v>0?'+':'')+v+' ST',1],['level','LEVEL',0,150,1,v=>v+'%'],['pan','PAN',-100,100,1,v=>v===0?'C':(v<0?'L ':'R ')+Math.abs(v),1]];
+  const knobSvg='<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="#424C60"/><path class="kTrk" fill="none" stroke="#313043" stroke-width="4" stroke-linecap="round"/><path class="kArc" fill="none" stroke="#7EB3D2" stroke-width="4" stroke-linecap="round"/><line class="kPtr" x1="24" y1="24" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/></svg>';
+  KE.innerHTML=`<div class="keHead"><b id="keName">PAD 1</b><span id="keKit"></span></div><div class="keWv"><canvas id="keEnv"></canvas></div><div class="keKnobs">`+
+    KN.map(([k,l])=>`<div class="keK" data-k="${k}" data-probe="${l}: for the highlighted drum pad. Drag up or down. Double tap to reset.">${knobSvg}<b>${l}</b><small></small></div>`).join('')+`</div>`;
+  const kePlace=()=>{ const li=q('#lowIn'), nm=q('#pName'); if(!li||!nm) return; const a=R(li), n=R(nm);
+    const top=n.t+n.h+8, bot=a.t+a.h-10; Object.assign(KE.style,{left:(a.l+12)+'px',width:(a.w-24)+'px',top:top+'px',height:Math.max(80,bot-top)+'px'}); };
+  /* the waveform, as peaks per pixel column, kept per buffer and width */
+  const pkCache=new WeakMap();
+  const peaks=(buf,n)=>{ let m=pkCache.get(buf); if(m&&m.n===n) return m.p; const d=buf.getChannelData(0), L=d.length, p=new Float32Array(n);
+    for(let x=0;x<n;x++){ const a=Math.floor(x*L/n), b=Math.max(a+1,Math.floor((x+1)*L/n)); let mx=0; for(let j=a;j<b;j+=4){ const v=Math.abs(d[j]); if(v>mx) mx=v; } p[x]=mx; }
+    let top=0; for(let x=0;x<n;x++) if(p[x]>top) top=p[x]; if(top>0) for(let x=0;x<n;x++) p[x]/=top; pkCache.set(buf,{n,p}); return p; };
+  /* envelope geometry in seconds over the sample as it plays at this pitch */
+  const envG=(b,i)=>{ const k=kitOf(b), buf=k&&k.bufs[i], f=kfx(b,i), rate=Math.pow(2,f.pitch/12), T=buf?buf.duration/rate:1;
+    const A=Math.min(f.a/1000,T), D=Math.min(f.d/1000,Math.max(0,T-A)), Rl=Math.min(f.r/1000,T), rs=Math.max(A+D,T-Rl);
+    return {buf,f,T,A,D,Rl,rs,Sv:f.s/100}; };
+  let keN=null; /* node positions in canvas px, for touches */
+  const keEnv=()=>{ const c=q('#keEnv'); if(!c) return; const w=c.clientWidth, h=c.clientHeight; if(!w||!h) return; const dpr=devicePixelRatio||1; c.width=Math.round(w*dpr); c.height=Math.round(h*dpr); const g=c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,w,h);
+    const E=envG(bank(),kitSel), P=10, W=w-2*P, top=10, H=h-20, X=t=>P+W*t/E.T, Y=v=>top+H*(1-v), mid=top+H/2;
+    const lv=t=>t<E.A?(E.A?t/E.A:1):t<E.A+E.D?1-(1-E.Sv)*(t-E.A)/(E.D||1):t<E.rs?E.Sv:E.Sv*Math.max(0,1-(t-E.rs)/((E.T-E.rs)||1));
+    if(E.buf){ const pk=peaks(E.buf,Math.max(16,Math.round(W)));
+      for(let x=0;x<pk.length;x++){ const a=pk[x]*H/2, t=E.T*x/pk.length, e=lv(t); g.fillStyle='#57556F'; g.fillRect(P+x,mid-a,1,a*2||1); if(e>0){ g.fillStyle='#7EB3D2'; g.fillRect(P+x,mid-a*e,1,a*e*2||1); } } }
+    else { g.fillStyle='#57556F'; g.fillRect(P,mid,W,1); g.font="700 10px 'JetBrains Mono',monospace"; g.fillStyle='#ADCFDE'; g.textAlign='center'; g.fillText('NO SAMPLE ON THIS PAD',w/2,mid-8); }
+    const pts=[[0,0],[E.A,1],[E.A+E.D,E.Sv],[E.rs,E.Sv],[E.T,0]];
+    g.strokeStyle='#ADCFDE'; g.lineWidth=2; g.lineJoin='round'; g.beginPath(); pts.forEach(([t,v],k)=>{ const x=X(t), y=Y(v); k?g.lineTo(x,y):g.moveTo(x,y); }); g.stroke();
+    keN={A:[X(E.A),Y(1)],D:[X(E.A+E.D),Y(E.Sv)],S:[(X(E.A+E.D)+X(E.rs))/2,Y(E.Sv)],R:[X(E.rs),Y(E.Sv)],geo:{X,Y,P,W,top,H,E}};
+    /* S sits on the plateau; keep the four nodes apart when they would overlap */
+    { const ks=['A','D','S','R'], gap=22, lo=P, hi=P+W; for(let j=1;j<4;j++) keN[ks[j]][0]=Math.max(keN[ks[j]][0],keN[ks[j-1]][0]+gap);
+      keN.R[0]=Math.min(keN.R[0],hi); for(let j=2;j>=0;j--) keN[ks[j]][0]=Math.min(keN[ks[j]][0],keN[ks[j+1]][0]-gap); keN.A[0]=Math.max(keN.A[0],lo); window.__keN=keN; }
+    g.font="700 9px 'JetBrains Mono',monospace"; g.textAlign='center'; g.textBaseline='middle';
+    ['A','D','S','R'].forEach(k=>{ const [x,y]=keN[k]; g.fillStyle=keDrag===k?'#DC7B78':'#FFFFFF'; g.beginPath(); g.arc(x,y,8,0,7); g.fill(); g.fillStyle='#313043'; g.fillText(k,x,y+0.5); }); };
+  const kArc=(a0,a1)=>{ const P=a=>[24+16*Math.cos(a),24+16*Math.sin(a)], [x0,y0]=P(a0), [x1,y1]=P(a1); return `M${x0.toFixed(2)} ${y0.toFixed(2)}A16 16 0 ${Math.abs(a1-a0)>Math.PI?1:0} ${a1>a0?1:0} ${x1.toFixed(2)} ${y1.toFixed(2)}`; };
   const keDraw=()=>{ const kb=document.body.classList.contains('kitBank'); if(!kb) return; kePlace(); const b=bank(), k=kitOf(b), f=kfx(b,kitSel), nm=k&&k.names&&k.names[kitSel];
     q('#keName').textContent='PAD '+(kitSel+1)+(nm?' · '+String(nm).toUpperCase():' · EMPTY'); q('#keKit').textContent='BANK '+'ABCD'[b]+' · KIT';
-    KE.querySelectorAll('.keRow').forEach(row=>{ const D=KDEFS.find(x=>x[0]===row.dataset.k), [key,,mn,mx,,col,fmt,bi]=D, v=f[key], pp=(v-mn)/(mx-mn), fl=row.querySelector('.fl');
-      row.querySelector('.th').style.left=(pp*100)+'%'; fl.style.background=col;
-      if(bi){ const c0=(0-mn)/(mx-mn); fl.style.left=(Math.min(pp,c0)*100)+'%'; fl.style.width=(Math.abs(pp-c0)*100)+'%'; } else { fl.style.left='0'; fl.style.width=(pp*100)+'%'; }
-      row.querySelector('small').textContent=fmt(v); });
-    KL.querySelectorAll('.sqD').forEach(d=>d.classList.toggle('sel',+d.dataset.i===kitSel)); keEnv(); };
+    KE.querySelectorAll('.keK').forEach(el=>{ const [key,,mn,mx,,fmt,bi]=KN.find(x=>x[0]===el.dataset.k), v=f[key], pp=(v-mn)/(mx-mn), A0=Math.PI*0.75, A1=Math.PI*2.25, av=A0+(A1-A0)*pp, c0=A0+(A1-A0)*(bi?0.5:0);
+      el.querySelector('.kTrk').setAttribute('d',kArc(A0,A1)); el.querySelector('.kArc').setAttribute('d',Math.abs(av-c0)<0.01?'':kArc(Math.min(av,c0),Math.max(av,c0)));
+      const pt=el.querySelector('.kPtr'); pt.setAttribute('x2',(24+13*Math.cos(av)).toFixed(2)); pt.setAttribute('y2',(24+13*Math.sin(av)).toFixed(2)); el.querySelector('small').textContent=fmt(v); });
+    KL.querySelectorAll('.sqD').forEach(d=>d.classList.toggle('sel',+d.dataset.i===kitSel)); requestAnimationFrame(keEnv); };
   window.__ked=keDraw;
-  KE.querySelectorAll('.keRow').forEach(row=>{ const D=KDEFS.find(x=>x[0]===row.dataset.k), [key,,mn,mx,stp]=D, tr=row.querySelector('.keTr'); let down=false, lastT=0;
-    const setV=v=>{ const b=bank(); kfx(b,kitSel); const o=S.kitFx[b][kitSel]; o[key]=Math.max(mn,Math.min(mx,Math.round(v/stp)*stp)); keep(); keDraw(); };
-    const from=e=>{ const r=tr.getBoundingClientRect(); setV(mn+(mx-mn)*Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))); };
-    row.addEventListener('pointerdown',e=>{ if(typeof probing==='function'&&probing()) return; e.preventDefault(); e.stopPropagation(); const t=performance.now();
-      if(t-lastT<320){ setV(KDEF[key]); lastT=0; return; } lastT=t; down=true; try{ row.setPointerCapture(e.pointerId); }catch(_){} from(e); });
-    row.addEventListener('pointermove',e=>{ if(down) from(e); }); ['pointerup','pointercancel'].forEach(x=>row.addEventListener(x,()=>{ down=false; })); });
+  const setK=(key,v)=>{ const f=kfx(bank(),kitSel); f[key]=v; keep(); keDraw(); };
+  /* knobs: drag up or down */
+  KE.querySelectorAll('.keK').forEach(el=>{ const [key,,mn,mx,stp]=KN.find(x=>x[0]===el.dataset.k); let y0=null,v0=0,lastT=0;
+    el.addEventListener('pointerdown',e=>{ if(typeof probing==='function'&&probing()) return; e.preventDefault(); e.stopPropagation(); const t=performance.now(); if(t-lastT<320){ setK(key,KDEF[key]); lastT=0; y0=null; return; } lastT=t;
+      y0=e.clientY; v0=kfx(bank(),kitSel)[key]; try{ el.setPointerCapture(e.pointerId); }catch(_){} });
+    el.addEventListener('pointermove',e=>{ if(y0==null) return; const v=Math.max(mn,Math.min(mx,Math.round((v0+(y0-e.clientY)*(mx-mn)/160)/stp)*stp)); if(v!==kfx(bank(),kitSel)[key]) setK(key,v); });
+    ['pointerup','pointercancel'].forEach(x=>el.addEventListener(x,()=>{ y0=null; })); });
+  /* the envelope nodes */
+  let keDrag=null, keLast={k:null,t:0};
+  { const c=q('#keEnv'); const pos=e=>{ const r=c.getBoundingClientRect(); return [(e.clientX-r.left)*c.clientWidth/r.width,(e.clientY-r.top)*c.clientHeight/r.height]; };
+    c.addEventListener('pointerdown',e=>{ if(typeof probing==='function'&&probing()) return; if(!keN) return; e.preventDefault(); e.stopPropagation(); const [x,y]=pos(e); let best=null,bd=26;
+      ['A','D','S','R'].forEach(k=>{ const d=Math.hypot(keN[k][0]-x,keN[k][1]-y); if(d<bd){ bd=d; best=k; } }); if(!best) return;
+      const t=performance.now(); if(keLast.k===best&&t-keLast.t<320){ const m={A:'a',D:'d',S:'s',R:'r'}[best]; setK(m,KDEF[m]); keLast={k:null,t:0}; return; } keLast={k:best,t};
+      keDrag=best; try{ c.setPointerCapture(e.pointerId); }catch(_){} keEnv(); });
+    c.addEventListener('pointermove',e=>{ if(!keDrag||!keN) return; const [x,y]=pos(e), G=keN.geo, E=G.E, tx=Math.max(0,Math.min(E.T,(x-G.P)/G.W*E.T)), ms=v=>Math.round(Math.max(0,v)*1000/5)*5;
+      if(keDrag==='A') setK('a',ms(Math.min(tx,E.T)));
+      else if(keDrag==='D') setK('d',ms(Math.max(0,tx-E.A)));
+      else if(keDrag==='S') setK('s',Math.round(Math.max(0,Math.min(1,1-(y-G.top)/G.H))*100));
+      else if(keDrag==='R') setK('r',ms(Math.max(0,E.T-Math.max(tx,E.A+E.D)))); });
+    ['pointerup','pointercancel'].forEach(x=>c.addEventListener(x,()=>{ if(keDrag){ keDrag=null; keEnv(); } })); }
   addEventListener('resize',()=>setTimeout(keDraw,60));
 
   /* WEB 1.62: PLAYBACK in SEQ: five faders for the lit sequence. SHIFT, SPREAD and LENGTH start at center (0). Double tap a fader: back to its start */
@@ -4284,6 +4331,10 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   setInterval(()=>{ if(on()) { const any=run.some(playing); const pb=$('#sqPlay'); if(pb.classList.contains('on')!==any) draw(); } },250);
   window.mpsSeq={hit,run,SQ,on,TR,trB,undoS,redoS};
 }
+/* WEB 1.63: the tempo box carries the name and build; SETUP · INFO · ALL STOP sit on their own row under PAD EDIT */
+{ const tb=q('#tapBox small'), v=(document.querySelector('meta[name="mps16-web-build"]')||{}).content||''; if(tb){ tb.innerHTML='<span class="tbName">MPS-16</span><span id="verTag">WEB '+v+'</span>'; }
+  const at=q('#appTitle'); if(at) at.remove();
+  const pb=q('#peBar'), stg=q('#stage'); if(pb&&stg&&pb.parentNode!==stg) stg.appendChild(pb); }
 /* WEB 1.51: REC is gone from PAD EDIT; the SEQ looper is the only recording now */
 /* WEB 1.55: one global tempo. SEED's progressions and SAMPLE's file both play at it. Loading a MIDI file whose tempo differs asks which to use */
 { if(S.gBpm==null) S.gBpm=Math.round(S.progBpm||80); S.progBpm=S.gBpm; S.bpm=S.gBpm;
@@ -4353,9 +4404,10 @@ body.seed .bwHead{left:auto!important;top:${8+pnH+2+8}px!important;z-index:5}
 body.seed #chKeys{padding-right:90px!important;box-sizing:border-box}
 #chHead .pno button.wk{height:${pnH}px!important}
 #chHead .pno button.bk{height:${r(pnH*0.6)}px!important}
-#lowIn #trimCv{height:${Math.max(70,Math.min(120,eh-206))}px!important}
+#lowIn #trimCv{height:${Math.max(70,Math.min(140,eh-140))}px!important}
 #lowIn #msg.inPad{bottom:74px!important}
-.bezel:has(#lowIn){left:20px!important;top:${y0}px!important;height:${eh}px!important}
+.bezel:has(#lowIn){left:20px!important;top:${y0}px!important;height:${eh-48}px!important}
+#stage>#peBar{position:absolute!important;left:20px!important;right:auto!important;bottom:auto!important;width:420px!important;top:${y0+eh-38}px!important;height:38px}
 ${eh<330?'#pageHelp{display:none}':''}
 #fxStrip{left:20px!important;top:${y0+eh+10}px!important;height:${fh}px!important}
 .fx1 .tr{height:${fh-106}px!important}
