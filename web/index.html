@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.47">
+<meta name="mps16-web-build" content="1.48">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46. Everything after 1.46 starts with the sample player. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -728,6 +728,10 @@ body:not(.seqOn) #seqLayer{display:none}
 #sqView #sqKit{font:700 10px 'JetBrains Mono',monospace;letter-spacing:.06em;color:#ADCFDE;white-space:nowrap}
 #seqLayer .sqB{border:0;border-radius:6px;background:#424C60;color:#FFFFFF;font:700 10px 'Space Grotesk',sans-serif;letter-spacing:.06em;height:24px;padding:0 8px;cursor:pointer;touch-action:none;white-space:nowrap}
 #seqLayer .sqB.on{background:#ADCFDE;color:#313043}
+#seqLayer .sqB.sqI{display:inline-flex;align-items:center;justify-content:center;padding:0 7px}
+#seqLayer .sqB[data-x]{font-size:15px;padding:0 9px}
+body.seqOn #trkGrid{display:none!important}
+body.seqOn #modeCol #bLoad{background:#424C60!important;color:#FFFFFF!important;opacity:.35!important;pointer-events:none!important}
 #sqView .sqBody{position:relative;flex:1;min-height:0;background:#424C60;border-radius:6px;overflow:hidden}
 #sqView .sqBody canvas{position:absolute;left:0;top:0;width:100%;height:100%}
 #sqSeqs{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;padding:10px;box-sizing:border-box;background:#424C60;border-radius:12px}
@@ -874,7 +878,7 @@ body.seed #bPlayF{display:none!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads keep playing after you let go. Tap a playing pad to stop it. Tap LATCH again to stop them all.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.47</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.48</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -2672,7 +2676,7 @@ const _rf4=refresh; refresh=function(){ _rf4(); try{ renderTrkGrid(); }catch(e){
       e.animate([{transformOrigin:'0 0',transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`},{transformOrigin:'0 0',transform:'translate(0,0) scale(1,1)'}],{duration:560,delay:i*35,easing:'cubic-bezier(.22,1.2,.36,1)',fill:'backwards'}); });
     if(!on){ const g=q('#trkGrid'); if(g) [...g.children].forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(10px) scale(.85)'},{opacity:1,transform:'none'}],{duration:320,delay:180+i*22,easing:'cubic-bezier(.2,.9,.3,1)',fill:'backwards'})); }
   };
-  const sync=()=>setBig(document.body.classList.contains('seed'));
+  const sync=()=>setBig(document.body.classList.contains('seed')||document.body.classList.contains('seqOn')); /* WEB 1.48: SEQ uses SEED's big tempo box */
   sync(); new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
   setTimeout(()=>{ sync(); booted=true; },300);
 })();
@@ -3976,7 +3980,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   const on=()=>document.body.classList.contains('seqOn');
   const L=document.createElement('div'); L.id='seqLayer'; st.appendChild(L);
   L.innerHTML=`<div id="sqView"><div class="sqHead"><b id="sqName">SEQ 1</b><span class="sqSeg" id="sqMode"></span><span class="sqSeg" id="sqLen"></span>
-      <button class="sqB" id="sqMetro">METRO</button><span style="flex:1"></span><span id="sqKit"></span><button class="sqB" id="sqLoad">LOAD KIT</button><button class="sqB" id="sqClear">CLEAR</button></div>
+      <button class="sqB sqI" id="sqMetro" aria-label="Metronome"></button><span style="flex:1"></span><span id="sqKit"></span><button class="sqB" id="sqLoad">LOAD KIT</button><button class="sqB" id="sqClear">CLEAR</button></div>
     <div class="sqBody"><canvas id="sqCanvas"></canvas><canvas id="sqLine"></canvas></div></div>
     <div id="sqSeqs">${Array.from({length:NS},(_,i)=>`<button class="sqP" data-s="${i}"><b>${i+1}</b><small></small></button>`).join('')}</div>
     <div id="sqPads">${Array.from({length:16},(_,i)=>`<button class="sqD" data-i="${i}"><i>${i+1}</i><span></span></button>`).join('')}</div>
@@ -3988,18 +3992,30 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     L.querySelectorAll('.sqD').forEach(d=>{ const pd=q(`#pads .pad[data-i="${d.dataset.i}"]`); if(!pd) return; const r=R(pd); Object.assign(d.style,{left:r.l+'px',top:r.t+'px',width:r.w+'px',height:r.h+'px'}); });
     draw(); };
   const flash=i=>{ const d=L.querySelector(`.sqD[data-i="${i}"]`); if(!d) return; d.classList.add('hit'); setTimeout(()=>d.classList.remove('hit'),110); };
-  const MODES=[['loop','LOOP'],['once','ONCE'],['hold','HOLD']], LENS=[[0,'TAP'],[1,'1'],[2,'2'],[4,'4'],[8,'8']];
+  const IC=(d,w=22)=>`<svg viewBox="0 0 24 16" width="${w}" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  /* WEB 1.48: drawn icons: LOOP (arrows in a circle), ONCE (an arrow that stops at a line), HOLD (a finger pressing) */
+  const MODES=[['loop',IC('<path d="M5 6.5a6 4.5 0 0 1 11-2.2M19 9.5a6 4.5 0 0 1-11 2.2"/><path d="M16.5 1.5l.2 3-3 .3M7.5 14.5l-.2-3 3-.3"/>'),'LOOP'],
+               ['once',IC('<path d="M3 8h13M12 4l4 4-4 4M20 3v10"/>'),'ONCE'],
+               ['hold',IC('<path d="M10 9V3.2a1.6 1.6 0 0 1 3.2 0V9"/><path d="M13.2 6.5a1.5 1.5 0 0 1 3 0V9M7 14.5h10M9.5 12.5h5"/><path d="M8 9.5c0-1.4 1-2.2 2-2.2M16.2 8v1.5"/>'),'HOLD']],
+      LENS=[[1,'1'],[2,'2'],[4,'4'],[8,'8']], METRO_IC=IC('<path d="M8.5 15h7l-2.3-13h-2.4z"/><path d="M12 11l5-8"/><circle cx="17" cy="3" r="1.2" fill="currentColor" stroke="none"/>',24);
   const draw=()=>{ if(!on()) return; const i=SQ.lit, s=SQ.seqs[i], r=run[i], b=bank(), k=kitOf(b);
     $('#sqName').textContent='SEQ '+(i+1)+(r.st==='armed'?' · PLAY TO RECORD':r.st==='rec'?' · RECORDING':r.st==='dub'?' · ADDING':'');
-    $('#sqMode').innerHTML=MODES.map(([v,l])=>`<button class="sqB${s.mode===v?' on':''}" data-m="${v}">${l}</button>`).join('');
-    $('#sqLen').innerHTML='<small>LENGTH</small>'+LENS.map(([v,l])=>`<button class="sqB${(s.lenSet||0)===v?' on':''}" data-l="${v}">${l}</button>`).join('');
-    $('#sqMetro').classList.toggle('on',!!SQ.metro);
+    $('#sqMode').innerHTML=MODES.map(([v,ic,nm])=>`<button class="sqB sqI${s.mode===v?' on':''}" data-m="${v}" aria-label="${nm}">${ic}</button>`).join('');
+    $('#sqLen').innerHTML='<small>BARS</small>'+LENS.map(([v,l])=>`<button class="sqB${(s.lenSet||0)===v?' on':''}" data-l="${v}">${l}</button>`).join('')+`<button class="sqB" data-x="2" aria-label="Double">×</button><button class="sqB" data-x="0.5" aria-label="Halve">÷</button>`;
+    $('#sqMetro').classList.toggle('on',!!SQ.metro); if(!$('#sqMetro').innerHTML) $('#sqMetro').innerHTML=METRO_IC;
     $('#sqKit').textContent='BANK '+'ABCD'[b]+' · '+(k?k.name:'NO KIT');
     L.querySelectorAll('.sqD').forEach(d=>{ const n=k&&k.names[+d.dataset.i]; d.querySelector('span').textContent=n||''; d.classList.toggle('empty',!n); });
     L.querySelectorAll('.sqP').forEach(p=>{ const j=+p.dataset.s, rr=run[j], ss=SQ.seqs[j]; p.className='sqP'+(j===SQ.lit?' lit':'')+' '+rr.st;
       p.querySelector('small').textContent=rr.st==='armed'?'ARMED':rr.st==='rec'?'REC':rr.st==='dub'?'DUB':ss.hits.length?(ss.mode.toUpperCase()+' · '+(ss.len/4).toFixed(ss.len%4?2:0).replace(/\.?0+$/,'')+(ss.len===4?' BAR':' BARS')):'EMPTY'; });
     L.querySelectorAll('[data-m]').forEach(x=>x.onpointerdown=e=>{ e.preventDefault(); e.stopPropagation(); SQ.seqs[SQ.lit].mode=x.dataset.m; keep(); draw(); });
-    L.querySelectorAll('[data-l]').forEach(x=>x.onpointerdown=e=>{ e.preventDefault(); e.stopPropagation(); SQ.seqs[SQ.lit].lenSet=+x.dataset.l; keep(); draw(); });
+    /* bars: pick 1, 2, 4 or 8 to close the next recording at that length (tap the lit one again for tap-to-close). On a recorded
+       sequence it also sets its length (cuts or adds silence). × doubles the sequence (repeats it), ÷ halves it (keeps the first half) */
+    L.querySelectorAll('[data-l]').forEach(x=>x.onpointerdown=e=>{ e.preventDefault(); e.stopPropagation(); const sq=SQ.seqs[SQ.lit], v=+x.dataset.l; sq.lenSet=(sq.lenSet===v)?0:v;
+      if(sq.lenSet&&sq.hits.length&&run[SQ.lit].st!=='rec'){ sq.len=sq.lenSet*4; sq.hits=sq.hits.filter(h=>h.t<sq.len); } keep(); draw(); });
+    L.querySelectorAll('[data-x]').forEach(x=>x.onpointerdown=e=>{ e.preventDefault(); e.stopPropagation(); const sq=SQ.seqs[SQ.lit]; if(!sq.len||run[SQ.lit].st==='rec') return; const f=+x.dataset.x;
+      if(f===2){ if(sq.len*2>64) return; sq.hits=sq.hits.concat(sq.hits.map(h=>Object.assign({},h,{t:h.t+sq.len}))); sq.len*=2; }
+      else { if(sq.len/2<0.25) return; sq.len/=2; sq.hits=sq.hits.filter(h=>h.t<sq.len); }
+      sq.lenSet=[1,2,4,8].includes(sq.len/4)?sq.len/4:0; keep(); draw(); });
     drawTrack(); };
   const drawTrack=()=>{ const c=$('#sqCanvas'); const W=c.clientWidth, H=c.clientHeight; if(!W||!H) return; const dpr=(window.devicePixelRatio||1)*K(); c.width=Math.round(W*dpr); c.height=Math.round(H*dpr); const g=c.getContext('2d'); g.setTransform(c.width/W,0,0,c.height/H,0,0); g.clearRect(0,0,W,H);
     const s=SQ.seqs[SQ.lit], r=run[SQ.lit], rec=r.st==='rec', len=s.len||(rec?Math.max(4,Math.ceil((((ctx?ctx.currentTime:0)-r.T0)/B())/4)*4):4), rh=H/16;
@@ -4041,7 +4057,8 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   const mb=document.createElement('button'); mb.className='tab'; mb.id='bSeqMode'; mb.textContent='SEQ'; q('#modeCol').appendChild(mb);
   const setOn=v=>{ document.body.classList.toggle('seqOn',v); mb.classList.toggle('on',v); if(v){ audio(); ensureSaved(); place(); } };
   mb.addEventListener('click',()=>setOn(true));
-  q('#modeCol').querySelectorAll('[data-src]').forEach(b=>b.addEventListener('pointerdown',()=>{ if(on()) setOn(false); },true));
+  /* leave SEQ only after SEED or SAMPLE has switched, so the tempo box moves once (SEQ to SEED: no move) */
+  q('#modeCol').querySelectorAll('[data-src]').forEach(b=>b.addEventListener('click',()=>{ if(on()) setTimeout(()=>setOn(false),0); }));
   addEventListener('pointerdown',e=>{ if(on()&&e.target.closest&&e.target.closest('#bankCol .bankB')) setTimeout(draw,30); },true);
   addEventListener('resize',()=>setTimeout(()=>{ if(on()) place(); },200));
   const _fsQ=fitStage; fitStage=function(){ const r=_fsQ.apply(this,arguments); if(on()) requestAnimationFrame(place); return r; };
