@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.99">
+<meta name="mps16-web-build" content="2.00">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -1028,7 +1028,7 @@ body.kitBank #lowIn>*:not(.pnRow):not(#msg):not(#probeOut){visibility:hidden!imp
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.99</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.00</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -3686,7 +3686,7 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
     for(let i=0;i<16;i++){ const st=active[i]; if(st&&st._bank==null) st._bank=cur; }
     cur=n; if(!banks[n]) banks[n]=fresh(); pads=banks[n];
     if(lastPad==null||!pads[lastPad]){ const f=pads.findIndex(Boolean); lastPad=f<0?null:f; }
-    show(); renderPads(); refresh(); save(); say('BANK '+L[n],pads.some(Boolean)?'':'EMPTY · FILL IT HERE'); }
+    show(); renderPads(); (window.__bankRef||refresh)(); save(); say('BANK '+L[n],pads.some(Boolean)?'':'EMPTY · FILL IT HERE'); }
   col.addEventListener('pointerdown',e=>{ const b=e.target.closest('.bankB'); if(!b||probing()) return; e.preventDefault(); go(+b.dataset.b); });
   window.mpsBanks.go=n=>go(n);
   /* a pad still sounding from another bank: playing this slot here sets it free to finish (or ring until LATCH goes off) */
@@ -4361,7 +4361,12 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     if(kb){ placeKit(); KL.querySelectorAll('.sqD').forEach(d=>{ const n=k&&k.names[+d.dataset.i]; d.querySelector('span').textContent=n||''; d.classList.toggle('empty',!n); }); }
     bankLabels(); if(window.__ked) window.__ked();
     /* WEB 1.65: the editor says what it edits (KIT EDIT or MIDI EDIT) and animates when that changes */
-    if(kbWas!==null&&kbWas!==kb){ if(!kb){ try{ refresh(); }catch(_){} } edSwap(kb); } kbWas=kb; nameEd(); };
+    if(kbWas!==null&&kbWas!==kb){ if(!kb) bankRef(); edSwap(kb); } kbWas=kb; nameEd(); };
+  /* WEB 2.00: a bank switch in SEED rebuilds the whole seed panel, which is heavy on iPad and was eating the window glide. The rebuild now
+     runs once (it ran twice going from a kit bank to a MIDI bank) and, in SEED, waits until the glide's first frame is on screen */
+  let refQ=false, refNow=false; const bankRef=()=>{ if(!document.body.classList.contains('seed')){ if(refNow) return; refNow=true; queueMicrotask(()=>{ refNow=false; }); try{ refresh(); }catch(_){} return; } if(refQ) return; refQ=true;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ refQ=false; try{ refresh(); }catch(_){} })); };
+  window.__bankRef=bankRef;
   const nameEd=()=>{ const n=q('#pName'); if(n&&document.body.classList.contains('kitBank')&&n.textContent!=='KIT EDIT') n.textContent='KIT EDIT'; };
   { const n=q('#pName'); if(n) new MutationObserver(nameEd).observe(n,{childList:true,characterData:true,subtree:true}); }
   /* WEB 1.96: the dark window glides between MIDI EDIT's size and KIT EDIT's; the new window's insides fade in after */
