@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.89">
+<meta name="mps16-web-build" content="1.90">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46. Everything after 1.46 starts with the sample player. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -915,6 +915,10 @@ body.kitBank #lowIn>*:not(.pnRow):not(#msg):not(#probeOut){visibility:hidden!imp
 #kitEdit .keInfo{position:absolute;left:10px;bottom:2px;display:flex;flex-direction:column;gap:3px;max-width:38%;pointer-events:none}
 #kitEdit .keInfo small{font:700 10px 'JetBrains Mono',monospace;letter-spacing:.12em;color:#ADCFDE}
 #kitEdit .keInfo b{font:700 16px 'Space Grotesk',sans-serif;letter-spacing:.06em;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* WEB 1.90: the ORGAN / PLUCK / SUPERSAW choice */
+#sdBox .sdVar{position:relative}#sdBox .sdVar .sdDots{position:absolute;right:4px;bottom:1px;font:700 9px 'JetBrains Mono',monospace;font-style:normal;opacity:.7;letter-spacing:0}
+#sdBox .sdVarMenu{position:absolute;z-index:50;display:flex;flex-direction:column;gap:6px;padding:8px;background:#313043;border:1px solid #ADCFDE;border-radius:10px;box-shadow:0 10px 22px rgba(49,48,67,.7)}
+#sdBox .sdVarMenu .sdB{min-width:120px;height:36px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
 </head>
@@ -1016,7 +1020,7 @@ body.kitBank #lowIn>*:not(.pnRow):not(#msg):not(#probeOut){visibility:hidden!imp
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.89</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.90</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -3828,7 +3832,7 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
 {
   const WV=d=>`<svg viewBox="0 0 24 12" width="24" height="12" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
   const WAVES=[['sawtooth',WV('M1 10 L11 2 L11 10 L21 2 L21 10'),'SAW'],['square',WV('M1 10 L1 2 L8 2 L8 10 L16 10 L16 2 L23 2'),'SQUARE'],['sine',WV('M1 6 C4 -1 8 -1 12 6 S20 13 23 6'),'SINE'],['triangle',WV('M1 10 L6.5 2 L12 10 L17.5 2 L23 10'),'TRIANGLE']];
-  const INIT=n=>({n,type:'dual',w1:'sawtooth',w2:'sawtooth',mix:0.5,tune2:0,det:8,sub:0,oct:0,ratio:2,idx:1.5,fmd:0.6,org:[0.6,0.3,0.15],fc:1800,res:1.2,fe:1200,fv:12,a:0.01,dt:0.4,s:0.7,r:0.25,drive:0,chorus:0,delay:0,reverb:0});
+  const INIT=n=>({n,type:'dual',w1:'sawtooth',w2:'sawtooth',mix:0.5,tune2:0,det:8,sub:0,oct:0,ratio:2,idx:1.5,fmd:0.6,org:[0.6,0.3,0.15],pdec:1.5,pbr:0.6,fc:1800,res:1.2,fe:1200,fv:12,a:0.01,dt:0.4,s:0.7,r:0.25,drive:0,chorus:0,delay:0,reverb:0});
   /* the 10 factory sounds, written in the synth's own terms (they sound exactly as before) */
   const conv=o=>{ const p=INIT(o.n); Object.assign(p,{fc:o.fc,fv:o.fv,fe:o.fe,a:o.a,s:o.s,dt:o.dt,r:o.r,res:1.2});
     if(o.fm) Object.assign(p,{type:'fm',ratio:o.ratio,idx:o.idx,fmd:0.6});
@@ -3859,6 +3863,15 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
     if(P.reverb>0&&!B.rv){ const s=c.createGain(), cv=c.createConvolver(); cv.buffer=ir(c); B.out.connect(s); s.connect(cv); cv.connect(master); B.rv={s}; }
     if(B.rv) B.rv.s.gain.setTargetAtTime(P.reverb*0.9,t,0.02); };
 
+  /* a plucked string (Karplus-Strong): a burst of noise circling a tiny delay loop, worked out once per note and kept */
+  const pluckCache=new Map();
+  const pluckBuf=(c,f,dec,br)=>{ const key=c.sampleRate+'|'+f.toFixed(2)+'|'+dec.toFixed(2)+'|'+br.toFixed(2); let b=pluckCache.get(key); if(b) return b; if(pluckCache.size>64) pluckCache.clear();
+    const sr=c.sampleRate, sm=0.5-0.42*br, len=Math.floor(sr*Math.min(6,dec*1.15+0.05)), N=sr/f-sm /* the two-point smoothing adds sm samples to the loop */, d=Math.pow(0.001,1/Math.max(1,dec*f)), y=new Float32Array(len), n0=Math.ceil(N)+2;
+    let lp=0; for(let i=0;i<n0&&i<len;i++){ const r=Math.random()*2-1; lp+= (r-lp)*(0.25+0.75*br); y[i]=lp; }
+    const at=p=>{ const i0=Math.floor(p), fr=p-i0; return i0<0?0:(1-fr)*y[i0]+fr*y[i0+1]; };
+    for(let i=n0;i<len;i++){ const a=at(i-N), b2=at(i-N-1); y[i]=d*((1-sm)*a+sm*b2); }
+    let mx=0; for(let i=0;i<len;i++){ const v=Math.abs(y[i]); if(v>mx) mx=v; } if(mx>0) for(let i=0;i<len;i++) y[i]/=mx;
+    b=c.createBuffer(1,len,sr); b.getChannelData(0).set(y); pluckCache.set(key,b); return b; };
   synthOn=function(note,vel){ const c=audio(), t=c.currentTime, i=SOUNDS[curSound]?curSound:0, P=SOUNDS[i], f=440*Math.pow(2,(note-69)/12)*Math.pow(2,P.oct||0), pk=0.14*(vel/127)*(P.type!=='dual'?1.3:1);
     const g=c.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(pk,t+P.a); g.gain.setTargetAtTime(pk*P.s,t+P.a,P.dt);
     const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=P.res; const f0=Math.min(18000,P.fc+vel*P.fv); lp.frequency.setValueAtTime(Math.min(19000,f0+P.fe),t); lp.frequency.setTargetAtTime(f0,t+P.a,0.25);
@@ -3866,6 +3879,8 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
     if(P.type==='fm'){ const car=c.createOscillator(), mod=c.createOscillator(), mg=c.createGain(); car.type='sine'; mod.type='sine'; car.frequency.value=f; mod.frequency.value=f*P.ratio;
       const ix=f*P.idx*(vel/127); mg.gain.setValueAtTime(ix,t); mg.gain.setTargetAtTime(ix*0.15,t,Math.max(0.01,P.dt*P.fmd)); mod.connect(mg); mg.connect(car.frequency); car.connect(lp); os.push(car,mod); }
     else if(P.type==='org'){ [1,2,3].forEach((h,k)=>{ if(P.org[k]>0) add('sine',f*h,P.org[k]); }); }
+    else if(P.type==='pluck'){ const src=c.createBufferSource(); src.buffer=pluckBuf(c,f,P.pdec||1.5,P.pbr==null?0.6:P.pbr); src.connect(lp); os.push(src); if(P.sub>0) add('sine',f/2,P.sub*0.6); }
+    else if(P.type==='saw7'){ const sp=P.det==null?20:P.det, sd=P.mix==null?0.7:P.mix; [-3,-2,-1,0,1,2,3].forEach(k=>add('sawtooth',f,(k===0?0.3:0.3*sd),k*sp/3)); if(P.sub>0) add('sine',f/2,P.sub*0.6); }
     else { add(P.w1,f,1,-P.det); if(P.mix>0) add(P.w2,f*Math.pow(2,(P.tune2||0)/12),P.mix,P.det); if(P.sub>0) add('sine',f/2,P.sub); }
     const Bu=bus(i); if(Bu.dl) Bu.dl.d.delayTime.setTargetAtTime(Math.min(1.9,60/(S.bpm||100)*0.75),t,0.05); lp.connect(g); g.connect(Bu.inp); os.forEach(o=>o.start(t));
     const id=++vid; voices.set(id,{g,o:os,r:P.r}); return id; };
@@ -3904,7 +3919,10 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
   const pct=v=>Math.round(v*100)+'%', sec=v=>v<1?Math.round(v*1000)+'ms':v.toFixed(2)+'s', hz=v=>v>=1000?(v/1000).toFixed(1)+'k':Math.round(v)+'';
   const OSC={dual:[F('mix','LEVEL 2',0,1,{f:pct}),F('tune2','TUNE 2',-12,12,{st:1,f:v=>(v>0?'+':'')+v}),F('det','DETUNE',0,30,{f:v=>Math.round(v)+'c'}),F('sub','SUB',0,1,{f:pct})],
     fm:[F('ratio','RATIO',0.5,8,{st:0.5,f:v=>v.toFixed(1)}),F('idx','DEPTH',0,5,{st:0.1,f:v=>v.toFixed(1)}),F('fmd','FM DEC',0.1,2,{f:v=>v.toFixed(2)})],
-    org:[F('org.0','LOW',0,1,{f:pct}),F('org.1','MID',0,1,{f:pct}),F('org.2','HIGH',0,1,{f:pct})]};
+    org:[F('org.0','LOW',0,1,{f:pct}),F('org.1','MID',0,1,{f:pct}),F('org.2','HIGH',0,1,{f:pct})],
+    /* WEB 1.90: PLUCK (a plucked string) and SUPERSAW (seven saws, spread out of tune) */
+    pluck:[F('pdec','RING',0.2,6,{log:1,f:sec}),F('pbr','BRIGHT',0,1,{f:pct}),F('sub','SUB',0,1,{f:pct})],
+    saw7:[F('det','SPREAD',0,60,{f:v=>Math.round(v)+'c'}),F('mix','SIDES',0,1,{f:pct}),F('sub','SUB',0,1,{f:pct})]};
   const BLK=()=>{ const P=SOUNDS[lit()]; return [['OSC',OSC[P.type]||OSC.dual],
     ['FILTER',[F('fc','CUTOFF',80,12000,{log:1,f:hz}),F('res','RES',0.5,15,{f:v=>v.toFixed(1)}),F('fe','ENV',0,6000,{f:hz}),F('fv','VEL',0,40,{f:v=>Math.round(v)+''})]],
     ['AMP',[F('a','ATT',0.001,2,{log:1,f:sec}),F('dt','DEC',0.02,3,{log:1,f:sec}),F('s','SUS',0,1,{f:pct}),F('r','REL',0.02,3,{log:1,f:sec})]],
@@ -3924,10 +3942,22 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
       tr.addEventListener('pointermove',e=>{ if(on) set(e); });
       const end=()=>{ if(!on) return; on=false; keep(); }; tr.addEventListener('pointerup',end); tr.addEventListener('pointercancel',end); }); };
   const rows=()=>{ const P=SOUNDS[lit()];
-    $('#sdType').innerHTML='<small>TYPE</small>'+[['dual','2 OSC'],['fm','FM'],['org','ORGAN']].map(([v,l])=>`<button class="sdB${P.type===v?' on':''}" data-ty="${v}">${l}</button>`).join('');
-    $('#sdWave').innerHTML=P.type==='dual'?['w1','w2'].map((w,j)=>`<small>OSC ${j+1}</small>`+WAVES.map(([v,ic,nm])=>`<button class="sdB sdW${P[w]===v?' on':''}" data-w="${w}" data-v="${v}" aria-label="${nm}">${ic}</button>`).join('')).join(''):`<small>${P.type==='fm'?'FM: ONE SINE WAVE BENDS ANOTHER':'ORGAN: THREE SINE WAVES, LIKE DRAWBARS'}</small>`;
-    box.querySelectorAll('[data-ty]').forEach(b=>b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); SOUNDS[lit()].type=b.dataset.ty; keep(); render(); }));
+    const VAR=[['org','ORGAN'],['pluck','PLUCK'],['saw7','SUPERSAW']], vk=VAR.some(x=>x[0]===P.type)?P.type:(S.sdVar||'org'), vl=(VAR.find(x=>x[0]===vk)||VAR[0])[1];
+    $('#sdType').innerHTML='<small>TYPE</small>'+[['dual','2 OSC'],['fm','FM'],[vk,vl]].map(([v,l],j)=>`<button class="sdB${P.type===v?' on':''}${j===2?' sdVar':''}" data-ty="${v}"${j===2?' data-probe="Tap for '+l+'. Hold to choose ORGAN, PLUCK or SUPERSAW."':''}>${l}${j===2?'<em class="sdDots">···</em>':''}</button>`).join('');
+    const DESC={fm:'FM: ONE SINE WAVE BENDS ANOTHER',org:'ORGAN: THREE SINE WAVES, LIKE DRAWBARS',pluck:'PLUCK: A PLUCKED STRING',saw7:'SUPERSAW: SEVEN SAWS, SPREAD OUT OF TUNE'};
+    $('#sdWave').innerHTML=P.type==='dual'?['w1','w2'].map((w,j)=>`<small>OSC ${j+1}</small>`+WAVES.map(([v,ic,nm])=>`<button class="sdB sdW${P[w]===v?' on':''}" data-w="${w}" data-v="${v}" aria-label="${nm}">${ic}</button>`).join('')).join(''):`<small>${DESC[P.type]||''}</small>`;
+    box.querySelectorAll('[data-ty]').forEach(b=>{ const isVar=b.classList.contains('sdVar'); let ht=null, held=false;
+      b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); held=false; if(!isVar){ SOUNDS[lit()].type=b.dataset.ty; keep(); render(); return; }
+        ht=setTimeout(()=>{ ht=null; held=true; varMenu(b,VAR); },450); });
+      if(isVar){ b.addEventListener('pointerup',e=>{ if(held||!ht) return; clearTimeout(ht); ht=null; SOUNDS[lit()].type=b.dataset.ty; S.sdVar=b.dataset.ty; keep(); render(); });
+        b.addEventListener('pointercancel',()=>{ if(ht){ clearTimeout(ht); ht=null; } }); } });
     box.querySelectorAll('[data-w]').forEach(b=>b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); SOUNDS[lit()][b.dataset.w]=b.dataset.v; keep(); rows(); })); };
+  /* hold the third TYPE button: ORGAN, PLUCK, SUPERSAW */
+  const varMenu=(btn,VAR)=>{ let m=box.querySelector('.sdVarMenu'); if(m) m.remove(); m=document.createElement('div'); m.className='sdVarMenu';
+    const P=SOUNDS[lit()]; m.innerHTML=VAR.map(([v,l])=>`<button class="sdB${P.type===v?' on':''}" data-v="${v}">${l}</button>`).join('');
+    const br=btn.getBoundingClientRect(), gr=box.getBoundingClientRect(), k=(gr.width/box.offsetWidth)||1; m.style.left=((br.left-gr.left)/k)+'px'; m.style.top=((br.bottom-gr.top)/k+6)+'px'; box.appendChild(m);
+    m.querySelectorAll('button').forEach(x=>x.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); const Q=SOUNDS[lit()]; if(x.dataset.v==='saw7'&&Q.type!=='saw7'&&(Q.det||0)<12){ Q.det=25; Q.mix=0.7; } Q.type=x.dataset.v; S.sdVar=x.dataset.v; keep(); m.remove(); render(); }));
+    const off=e=>{ if(!m.contains(e.target)){ m.remove(); removeEventListener('pointerdown',off,true); } }; setTimeout(()=>addEventListener('pointerdown',off,true),0); };
   const render=()=>{ if(!api) return; const P=SOUNDS[lit()]; $('#sdTitle').textContent='DESIGN SOUND';
     $('#sdName').textContent=P.n; $('#sdOctV').textContent='OCT '+((P.oct||0)>0?'+':'')+(P.oct||0); slots(); rows(); grid(); };
   box.querySelectorAll('[data-oc]').forEach(b=>b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); const P=SOUNDS[lit()]; P.oct=Math.max(-2,Math.min(2,(P.oct||0)+(+b.dataset.oc))); keep(); $('#sdOctV').textContent='OCT '+(P.oct>0?'+':'')+P.oct; }));
