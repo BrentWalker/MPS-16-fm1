@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.90">
+<meta name="mps16-web-build" content="1.91">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46. Everything after 1.46 starts with the sample player. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -919,6 +919,19 @@ body.kitBank #lowIn>*:not(.pnRow):not(#msg):not(#probeOut){visibility:hidden!imp
 #sdBox .sdVar{position:relative}#sdBox .sdVar .sdDots{position:absolute;right:4px;bottom:1px;font:700 9px 'JetBrains Mono',monospace;font-style:normal;opacity:.7;letter-spacing:0}
 #sdBox .sdVarMenu{position:absolute;z-index:50;display:flex;flex-direction:column;gap:6px;padding:8px;background:#313043;border:1px solid #ADCFDE;border-radius:10px;box-shadow:0 10px 22px rgba(49,48,67,.7)}
 #sdBox .sdVarMenu .sdB{min-width:120px;height:36px}
+/* WEB 1.91: DESIGN SOUND layout */
+#sdBox .sdTopR{display:flex;align-items:center;gap:10px}
+#sdBox .sdTop #sdTitle{font:700 20px 'JetBrains Mono',monospace;letter-spacing:.06em;color:#DC7B78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#sdBox .sdNow{display:none!important}
+#sdBox #sdCopy{flex:0 0 auto!important;padding:0 10px!important;margin-left:6px}
+#sdBox #sdWave:not(:has(.sdW)){display:none!important}
+#sdGlass{gap:11px!important}
+#sdSlots{grid-auto-rows:40px!important;gap:7px!important}
+#sdBox .sdRow{min-height:34px!important}#sdBox .sdRow .sdB,#sdBox .sdOct .sdB{height:34px}
+#sdGrid{gap:10px!important}
+#sdBox .sdBlk{padding:9px 7px 8px!important}
+#sdBox .sdBt{margin-bottom:7px!important}
+#sdBox .sdF small{font-size:9px!important}#sdBox .sdF b{font-size:10px!important;margin-top:2px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
 </head>
@@ -1020,7 +1033,7 @@ body.kitBank #lowIn>*:not(.pnRow):not(#msg):not(#probeOut){visibility:hidden!imp
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.90</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.91</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -3958,10 +3971,13 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
     const br=btn.getBoundingClientRect(), gr=box.getBoundingClientRect(), k=(gr.width/box.offsetWidth)||1; m.style.left=((br.left-gr.left)/k)+'px'; m.style.top=((br.bottom-gr.top)/k+6)+'px'; box.appendChild(m);
     m.querySelectorAll('button').forEach(x=>x.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); const Q=SOUNDS[lit()]; if(x.dataset.v==='saw7'&&Q.type!=='saw7'&&(Q.det||0)<12){ Q.det=25; Q.mix=0.7; } Q.type=x.dataset.v; S.sdVar=x.dataset.v; keep(); m.remove(); render(); }));
     const off=e=>{ if(!m.contains(e.target)){ m.remove(); removeEventListener('pointerdown',off,true); } }; setTimeout(()=>addEventListener('pointerdown',off,true),0); };
-  const render=()=>{ if(!api) return; const P=SOUNDS[lit()]; $('#sdTitle').textContent='DESIGN SOUND';
+  const render=()=>{ if(!api) return; const P=SOUNDS[lit()]; $('#sdTitle').textContent=P.n; /* WEB 1.91: the sound's name is the title */
     $('#sdName').textContent=P.n; $('#sdOctV').textContent='OCT '+((P.oct||0)>0?'+':'')+(P.oct||0); slots(); rows(); grid(); };
   box.querySelectorAll('[data-oc]').forEach(b=>b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); const P=SOUNDS[lit()]; P.oct=Math.max(-2,Math.min(2,(P.oct||0)+(+b.dataset.oc))); keep(); $('#sdOctV').textContent='OCT '+(P.oct>0?'+':'')+P.oct; }));
 
+  /* WEB 1.91: OCT − + sits at the top, left of BACK; COPY TO ends the TYPE row; the name row and the description line are gone */
+  { const top=box.querySelector('.sdTop'), oc=box.querySelector('.sdOct'), bk=$('#sdBack'), cp=$('#sdCopy'), tr=$('#sdType').parentElement;
+    const grp=document.createElement('span'); grp.className='sdTopR'; top.appendChild(grp); grp.appendChild(oc); grp.appendChild(bk); tr.appendChild(cp); }
   $('#sdCopy').addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); copying=!copying; $('#sdCopy').classList.toggle('on',copying); slots(); });
   $('#sdBack').addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); window.mpsSD.close(); try{ if(typeof openSetup==='function') openSetup('midi'); }catch(_){} });
 
