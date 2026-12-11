@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.93">
+<meta name="mps16-web-build" content="1.94">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -1026,7 +1026,7 @@ body.kitBank #lowIn>*:not(.pnRow):not(#msg):not(#probeOut){visibility:hidden!imp
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.93</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.94</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -4623,8 +4623,9 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
      MIDI OUT channels 1 to 16 (the bank goes quiet here and sends). A pick applies at once. */
   { let ht=null; const pop=document.createElement('div'); pop.id='bankPop'; st.appendChild(pop);
     if(!S.bankVoice||typeof S.bankVoice!=='object') S.bankVoice={}; if(!S.bankKit||typeof S.bankKit!=='object') S.bankKit={};
-    const ICON={synth:'<svg viewBox="0 0 40 28"><path d="M2 14 C 8 -2, 12 -2, 16 14 S 24 30, 28 14 S 36 -2, 38 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
-      kit:'<svg viewBox="0 0 40 28"><rect x="9" y="1" width="22" height="22" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="12" r="4.5" fill="currentColor"/><rect x="9" y="25" width="22" height="2.5" rx="1.2" fill="currentColor"/></svg>',
+    /* WEB 1.94: SYNTH is an even sine, three tight cycles; KIT is a 4x4 grid of pads */
+    const ICON={synth:'<svg viewBox="0 0 40 28"><path d="M2 14 Q5 -2 8 14 T14 14 T20 14 T26 14 T32 14 T38 14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      kit:'<svg viewBox="0 0 40 28"><rect x="7.00" y="0.75" width="5.25" height="5.25" rx="1.3" fill="currentColor"/><rect x="13.75" y="0.75" width="5.25" height="5.25" rx="1.3" fill="currentColor"/><rect x="20.50" y="0.75" width="5.25" height="5.25" rx="1.3" fill="currentColor"/><rect x="27.25" y="0.75" width="5.25" height="5.25" rx="1.3" fill="currentColor"/><rect x="7.00" y="7.50" width="5.25" height="5.25" rx="1.3" fill="currentColor"/><rect x="13.75" y="7.50" width="5.25" height="5.25" rx="1.3" fill="currentColor"/><rect x="20.50" y="7.50" width="5.25" height="5.25" rx="1.3" fill="currentColor"/><rect x="27.25" y="7.50" width="5.25" height="5.25" rx="1.3" fill="currentColor"/><rect x="7.00" y="14.25" width="5.25" height="5.25" rx="1.3" fill="currentColor"/><rect x="13.75" y="14.25" width="5.25" height="5.25" rx="1.3" fill="currentColor"/><rect x="20.50" y="14.25" width="5.25" height="5.25" rx="1.3" fill="currentColor"/><rect x="27.25" y="14.25" width="5.25" height="5.25" rx="1.3" fill="currentColor"/><rect x="7.00" y="21.00" width="5.25" height="5.25" rx="1.3" fill="currentColor"/><rect x="13.75" y="21.00" width="5.25" height="5.25" rx="1.3" fill="currentColor"/><rect x="20.50" y="21.00" width="5.25" height="5.25" rx="1.3" fill="currentColor"/><rect x="27.25" y="21.00" width="5.25" height="5.25" rx="1.3" fill="currentColor"/></svg>',
       midi:'<svg viewBox="0 0 40 28"><circle cx="20" cy="14" r="12" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="12.5" cy="14" r="2" fill="currentColor"/><circle cx="27.5" cy="14" r="2" fill="currentColor"/><circle cx="15" cy="8.5" r="2" fill="currentColor"/><circle cx="25" cy="8.5" r="2" fill="currentColor"/><circle cx="20" cy="6.5" r="2" fill="currentColor"/><rect x="17.5" y="21" width="5" height="3" rx="1" fill="currentColor"/></svg>'};
     const voiceOf=b=>isKitBank(b)?'kit':(S.bankVoice[b]&&S.bankVoice[b].t==='midi'?'midi':'synth');
     const L=b=>'ABCD'[b];
