@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.88">
+<meta name="mps16-web-build" content="1.89">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46. Everything after 1.46 starts with the sample player. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -910,6 +910,11 @@ body.kitBank #lowIn>*:not(.pnRow):not(#msg):not(#probeOut){visibility:hidden!imp
 /* WEB 1.88: the kit knobs sit closer together (about 60% of the old spacing) and toward the right */
 #kitEdit .keKnobs{justify-content:flex-end!important;padding-right:8px;gap:0}
 #kitEdit .keK{width:20%!important;flex:0 0 20%}
+/* WEB 1.89: the pad and its sound at the bottom left of KIT EDIT */
+#kitEdit .keKnobs{position:relative}
+#kitEdit .keInfo{position:absolute;left:10px;bottom:2px;display:flex;flex-direction:column;gap:3px;max-width:38%;pointer-events:none}
+#kitEdit .keInfo small{font:700 10px 'JetBrains Mono',monospace;letter-spacing:.12em;color:#ADCFDE}
+#kitEdit .keInfo b{font:700 16px 'Space Grotesk',sans-serif;letter-spacing:.06em;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
 </head>
@@ -1011,7 +1016,7 @@ body.kitBank #lowIn>*:not(.pnRow):not(#msg):not(#probeOut){visibility:hidden!imp
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.88</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.89</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -4433,7 +4438,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   const KE=document.createElement('div'); KE.id='kitEdit'; st.appendChild(KE);
   const KN=[['pitch','PITCH',-24,24,1,v=>v===0?'0 ST':(v>0?'+':'')+v+' ST',1],['level','LEVEL',0,150,1,v=>v+'%'],['pan','PAN',-100,100,1,v=>v===0?'C':(v<0?'L ':'R ')+Math.abs(v),1]];
   const knobSvg='<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="#424C60"/><path class="kTrk" fill="none" stroke="#313043" stroke-width="4" stroke-linecap="round"/><path class="kArc" fill="none" stroke="#7EB3D2" stroke-width="4" stroke-linecap="round"/><line class="kPtr" x1="24" y1="24" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/></svg>';
-  KE.innerHTML=`<div class="keHead"><b id="keName">PAD 1</b><span id="keKit"></span></div><div class="keWv"><canvas id="keEnv"></canvas></div><div class="keKnobs">`+
+  KE.innerHTML=`<div class="keHead"><b id="keName">PAD 1</b><span id="keKit"></span></div><div class="keWv"><canvas id="keEnv"></canvas></div><div class="keKnobs"><div class="keInfo"><small id="kePad">PAD 1</small><b id="keSnd"></b></div>`+
     KN.map(([k,l])=>`<div class="keK" data-k="${k}" data-probe="${l}: for the highlighted drum pad. Drag up or down. Double tap to reset.">${knobSvg}<b>${l}</b><small></small></div>`).join('')+`</div>`;
   /* WEB 1.64: the pad and kit sit on the MIDI EDIT line, to the right of the title; the waveform starts right under it */
   const kePlace=()=>{ const li=q('#lowIn'), nm=q('#pName'); if(!li||!nm) return; const row=nm.parentElement||nm, a=R(li), n=R(nm), w=R(row);
@@ -4470,7 +4475,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     ['A','D','S','R'].forEach(k=>{ const [x,y]=keN[k]; node(x,y,k==='S',keDrag===k?'#DC7B78':'#FFFFFF'); g.fillStyle='#313043'; g.fillText(k,x,y+0.5); }); };
   const kArc=(a0,a1)=>{ const P=a=>[24+16*Math.cos(a),24+16*Math.sin(a)], [x0,y0]=P(a0), [x1,y1]=P(a1); return `M${x0.toFixed(2)} ${y0.toFixed(2)}A16 16 0 ${Math.abs(a1-a0)>Math.PI?1:0} ${a1>a0?1:0} ${x1.toFixed(2)} ${y1.toFixed(2)}`; };
   const keDraw=()=>{ const kb=document.body.classList.contains('kitBank'); if(!kb) return; kePlace(); const b=bank(), k=kitOf(b), f=kfx(b,kitSel), nm=k&&k.names&&k.names[kitSel];
-    q('#keName').textContent='PAD '+(kitSel+1)+(nm?' · '+String(nm).toUpperCase():' · EMPTY'); q('#keKit').textContent='BANK '+'ABCD'[b]+' · KIT';
+    q('#keName').textContent=''; q('#keKit').textContent=''; /* WEB 1.89: pad number and sound name sit at the bottom left */ q('#kePad').textContent='PAD '+(kitSel+1); q('#keSnd').textContent=nm?String(nm).toUpperCase():'EMPTY';
     KE.querySelectorAll('.keK').forEach(el=>{ const [key,,mn,mx,,fmt,bi]=KN.find(x=>x[0]===el.dataset.k), v=f[key], pp=(v-mn)/(mx-mn), A0=Math.PI-Math.asin(0.4), A1=2*Math.PI+Math.asin(0.4), av=A0+(A1-A0)*pp, c0=A0+(A1-A0)*(bi?0.5:0);
       el.querySelector('.kTrk').setAttribute('d',kArc(A0,A1)); el.querySelector('.kArc').setAttribute('d',Math.abs(av-c0)<0.01?'':kArc(Math.min(av,c0),Math.max(av,c0)));
       const pt=el.querySelector('.kPtr'); pt.setAttribute('x2',(24+13*Math.cos(av)).toFixed(2)); pt.setAttribute('y2',(24+13*Math.sin(av)).toFixed(2)); el.querySelector('small').textContent=fmt(v); });
