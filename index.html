@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.00">
+<meta name="mps16-web-build" content="2.01">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -1028,7 +1028,7 @@ body.kitBank #lowIn>*:not(.pnRow):not(#msg):not(#probeOut){visibility:hidden!imp
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.00</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.01</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -3776,7 +3776,12 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
   const SEL='#bwFile,#jMode,#jVal,#kb .tk span,#padTitle,#pInfo,#pName,#padArea .pad .l,#savesList .nm,#trkLane .tr2 span,.blk .nm,.dialU .dLed b,.dialU .dLed small,.padName,#asgRow .hbtn,#peBar button,#pOct button,#jPM button,.bankB,#midiLayer .mz,#sdBox .sdSlot span,#sdName';
   const mem=new WeakMap(); let busy=false, q2=0;
   const over=el=>el.scrollWidth>el.clientWidth+1||(el.clientHeight>0&&el.scrollHeight>el.clientHeight+1&&getComputedStyle(el).overflowY!=='visible');
-  const fit=(el,force)=>{ if(el.children.length||!el.offsetParent) return; const t=el.textContent; let m=mem.get(el);
+  /* WEB 2.01: SEED's chord names are never shortened (iPad measured them as too big and cut Gm to G, Ab to A). A name too wide for
+     its chip shrinks its font a little instead */
+  const chordNm=el=>{ const m=mem.get(el); if(m&&m.shown!==m.full&&el.textContent===m.shown) el.textContent=m.full; mem.delete(el);
+    el.style.fontSize=''; const box=el.closest('.blk'); if(!box) return; const room=box.clientWidth-8, w=el.scrollWidth;
+    if(room>0&&w>room){ const fs=parseFloat(getComputedStyle(el).fontSize)||13; el.style.fontSize=Math.max(8,Math.floor(fs*room/w*10)/10)+'px'; } };
+  const fit=(el,force)=>{ if(el.children.length||!el.offsetParent) return; if(el.closest('#bwBody .lib')){ chordNm(el); return; } const t=el.textContent; let m=mem.get(el);
     if(!m||(t!==m.shown&&t!==m.full)) m={full:t,shown:t}; else if(!force&&t===m.shown) return;
     if(el.textContent!==m.full) el.textContent=m.full; if(!over(el)){ m.shown=m.full; mem.set(el,m); return; }
     const st=steps(m.full); let shown=st[st.length-1]; for(const x of st.slice(1)){ el.textContent=x; if(!over(el)){ shown=x; break; } } el.textContent=shown; m.shown=shown; mem.set(el,m); };
