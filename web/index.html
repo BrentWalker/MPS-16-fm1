@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.94">
+<meta name="mps16-web-build" content="1.95">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -925,6 +925,9 @@ body.kitBank #lowIn>*:not(.pnRow):not(#msg):not(#probeOut){visibility:hidden!imp
 #sdBox .sdBlk{padding:9px 7px 8px!important}
 #sdBox .sdBt{margin-bottom:7px!important}
 #sdBox .sdF small{font-size:9px!important}#sdBox .sdF b{font-size:10px!important;margin-top:2px}
+/* WEB 1.95 */
+#kitEdit.keEmpty .keKnobs{visibility:hidden}#kitEdit.keEmpty #keEnv{cursor:default}
+#fxs .fx1.off .fl{opacity:0}#fxs .fx1.off{pointer-events:auto}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
 </head>
@@ -1026,7 +1029,7 @@ body.kitBank #lowIn>*:not(.pnRow):not(#msg):not(#probeOut){visibility:hidden!imp
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.94</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.95</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -4370,6 +4373,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   const LENS=[[1,'1'],[2,'2'],[4,'4'],[8,'8']];
   const PLAY_IC='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>', PAUSE_IC='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor"/></svg>';
   const draw=()=>{ if(!on()) return; const i=SQ.lit, s=SQ.seqs[i], r=run[i]; if(window.__sqStrip!==i){ try{ renderStrip(); }catch(_){} }
+    /* WEB 1.95: PLAYBACK FX is dimmed and does nothing until the lit sequence has something in it */ { const emp=!(s.len>0&&s.hits.length); qa('#fxs.sqFx .fx1').forEach(x=>x.classList.toggle('off',emp)); }
     $('#sqName').textContent='SEQ '+(i+1)+(r.st==='armed'?' · PLAY TO RECORD':r.st==='rec'?' · RECORDING':r.st==='dub'?' · OVERDUB':'');
     /* WEB 1.69: BARS lights the sequence's real length once it has one (a length not on the buttons shows as its own number) */
     const nb=s.len>0?Math.round(s.len/4*100)/100:(s.lenSet||0), onL=LENS.some(([v])=>v===nb);
@@ -4483,7 +4487,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     const lv=t=>t<E.A?(E.A?t/E.A:1):t<E.A+E.D?1-(1-E.Sv)*(t-E.A)/(E.D||1):t<E.rs?E.Sv:E.Sv*Math.max(0,1-(t-E.rs)/((E.T-E.rs)||1));
     if(E.buf){ const pk=peaks(E.buf,Math.max(16,Math.round(W)));
       for(let x=0;x<pk.length;x++){ const a=pk[x]*H/2, t=E.T*x/pk.length, e=lv(t); g.fillStyle='#57556F'; g.fillRect(P+x,mid-a,1,a*2||1); if(e>0){ g.fillStyle='#7EB3D2'; g.fillRect(P+x,mid-a*e,1,a*e*2||1); } } }
-    else { g.fillStyle='#57556F'; g.fillRect(P,mid,W,1); g.font="700 10px 'JetBrains Mono',monospace"; g.fillStyle='#ADCFDE'; g.textAlign='center'; g.fillText('NO SAMPLE ON THIS PAD',w/2,mid-8); }
+    else { keN=null; window.__keN=null; return; } /* WEB 1.95: an empty pad shows only the window, like MIDI EDIT */
     const pts=[[0,0],[E.A,1],[E.A+E.D,E.Sv],[E.rs,E.Sv],[E.T,0]];
     g.strokeStyle='#ADCFDE'; g.lineWidth=2; g.lineJoin='round'; g.beginPath(); pts.forEach(([t,v],k)=>{ const x=X(t), y=Y(v); k?g.lineTo(x,y):g.moveTo(x,y); }); g.stroke();
     keN={A:[X(E.A),Y(1)],D:[X(E.A+E.D),Y(E.Sv)],S:[(X(E.A+E.D)+X(E.rs))/2,Y(E.Sv)],R:[X(E.rs),Y(E.Sv)],geo:{X,Y,P,W,top,H,E}};
@@ -4502,6 +4506,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     KE.querySelectorAll('.keK').forEach(el=>{ const [key,,mn,mx,,fmt,bi]=KN.find(x=>x[0]===el.dataset.k), v=f[key], pp=(v-mn)/(mx-mn), A0=Math.PI-Math.asin(0.4), A1=2*Math.PI+Math.asin(0.4), av=A0+(A1-A0)*pp, c0=A0+(A1-A0)*(bi?0.5:0);
       el.querySelector('.kTrk').setAttribute('d',kArc(A0,A1)); el.querySelector('.kArc').setAttribute('d',Math.abs(av-c0)<0.01?'':kArc(Math.min(av,c0),Math.max(av,c0)));
       const pt=el.querySelector('.kPtr'); pt.setAttribute('x2',(24+13*Math.cos(av)).toFixed(2)); pt.setAttribute('y2',(24+13*Math.sin(av)).toFixed(2)); el.querySelector('small').textContent=fmt(v); });
+    KE.classList.toggle('keEmpty',!(k&&k.bufs&&k.bufs[kitSel]));
     KL.querySelectorAll('.sqD').forEach(d=>d.classList.toggle('sel',+d.dataset.i===kitSel)); requestAnimationFrame(keEnv); };
   window.__ked=keDraw;
   window.__kitOctOf=i=>kfx(bank(),i).pitch;
@@ -4553,13 +4558,13 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
       let down=false, lastT=0;
       /* WEB 1.69: the whole fader column takes the touch, and a grab moves the fader from where it is (no jump) */
       let y0=0, v0=0;
-      d.addEventListener('pointerdown',e=>{ if(typeof probing==='function'&&probing()) return; e.preventDefault(); const t=performance.now(); if(t-lastT<320){ setV(FXD[key]); lastT=0; return; } lastT=t; down=true; try{ d.setPointerCapture(e.pointerId); }catch(_){}
+      d.addEventListener('pointerdown',e=>{ if(typeof probing==='function'&&probing()) return; e.preventDefault(); if(d.classList.contains('off')) return; const t=performance.now(); if(t-lastT<320){ setV(FXD[key]); lastT=0; return; } lastT=t; down=true; try{ d.setPointerCapture(e.pointerId); }catch(_){}
         const r=tr.getBoundingClientRect(), thY=th.getBoundingClientRect(); y0=e.clientY; v0=f[key];
         /* a touch on the track away from the thumb moves it there; a touch on or near the thumb just grabs it */
         if(e.clientY>=r.top&&e.clientY<=r.bottom&&Math.abs(e.clientY-(thY.top+thY.height/2))>24){ from(e); v0=f[key]; } });
       d.addEventListener('pointermove',e=>{ if(!down) return; const r=tr.getBoundingClientRect(); setV(v0+(y0-e.clientY)/r.height*(mx-mn)); });
       ['pointerup','pointercancel'].forEach(x=>d.addEventListener(x,()=>{ down=false; }));
-      d._show=show; box.appendChild(d); requestAnimationFrame(show); show(); }); };
+      d._show=show; box.appendChild(d); requestAnimationFrame(show); show(); }); { const emp=!(s.len>0&&s.hits.length); box.querySelectorAll('.fx1').forEach(x=>x.classList.toggle('off',emp)); } };
   { const _rsS=renderStrip; renderStrip=function(){ const box=q('#fxs'); if(box&&on()){ seqStrip(); return; } if(box) box.classList.remove('sqFx'); window.__sqStrip=-1; return _rsS.apply(this,arguments); }; }
   { let was=on(); new MutationObserver(()=>{ const n=on(); if(n!==was){ was=n; try{ renderStrip(); }catch(_){} } keDraw(); }).observe(document.body,{attributes:true,attributeFilter:['class']}); }
   KL.querySelectorAll('.sqD').forEach(d=>d.addEventListener('pointerdown',e=>{ e.preventDefault(); ensureSaved(); kitSel=+d.dataset.i; hit(+d.dataset.i); keDraw(); }));
