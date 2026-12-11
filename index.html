@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.97">
+<meta name="mps16-web-build" content="1.98">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -797,7 +797,7 @@ body.kitBank #kitEdit{display:flex}
 #kitEdit .keK{display:flex;flex-direction:column;align-items:center;gap:1px;touch-action:none;cursor:ns-resize;width:90px}
 #kitEdit .keK svg{width:46px;height:46px;display:block}
 #kitEdit .keK b{font:700 10px 'JetBrains Mono',monospace;letter-spacing:.06em}#kitEdit .keK small{font:700 10px 'JetBrains Mono',monospace;color:#ADCFDE;white-space:nowrap}
-#kitLayer .sqD.sel{outline:3px solid #ADCFDE;outline-offset:-3px}
+#kitLayer .sqD.sel:not(.empty){outline:2px solid #7EB3D2;outline-offset:-2px} /* WEB 1.98: quieter, and not on an empty pad */
 #fxs.sqFx{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important}
 #fxs.sqFx .fx1{min-width:0}#fxs.sqFx .fx1 b{font-size:10px!important}#fxs.sqFx .fx1 small{font-size:10px!important;white-space:nowrap}
 #fxs.sqFx .fx1 .tr .fl{bottom:auto}
@@ -893,7 +893,7 @@ body.setupOn #kitEdit,body.sdOn #kitEdit,body.midiOn #kitEdit{display:none!impor
 #kbOct .led span{font:700 11px 'JetBrains Mono',monospace;letter-spacing:.08em}#kbOct .led b{font:700 11px 'JetBrains Mono',monospace;color:#FFFFFF}
 
 /* WEB 1.82: on a kit bank nothing of MIDI EDIT shows through KIT EDIT (the pad picture and its start and end flags were peeking out) */
-body.kitBank #lowIn>*:not(.pnRow):not(#msg):not(#probeOut){visibility:hidden!important}
+body.kitBank #lowIn>*:not(.pnRow):not(#msg):not(#probeOut):not(.winMorph){visibility:hidden!important}
 /* WEB 1.86: the knobs sit partly inside the bottom of the waveform window */
 #kitEdit .keKnobs{margin-top:calc(var(--kn,74px) * -0.6 - 5px);position:relative;z-index:2}
 /* WEB 1.87: the dark window reaches further down (about 60% of the knobs); the waveform keeps its size and place */
@@ -927,7 +927,7 @@ body.kitBank #lowIn>*:not(.pnRow):not(#msg):not(#probeOut){visibility:hidden!imp
 /* WEB 1.95 */
 #kitEdit.keEmpty .keKnobs{visibility:hidden}#kitEdit.keEmpty #keEnv{cursor:default}
 #fxs .fx1.off .fl{opacity:0}#fxs .fx1.off{pointer-events:auto}
-#stage>.winMorph{position:absolute;z-index:60;background:#313043;border-radius:8px;pointer-events:none}
+#lowIn>.winMorph{position:absolute;z-index:60;visibility:visible!important;background:#313043;border-radius:8px;pointer-events:none}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
 </head>
@@ -1029,7 +1029,7 @@ body.kitBank #lowIn>*:not(.pnRow):not(#msg):not(#probeOut){visibility:hidden!imp
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.97</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.98</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -4367,14 +4367,16 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   { const n=q('#pName'); if(n) new MutationObserver(nameEd).observe(n,{childList:true,characterData:true,subtree:true}); }
   /* WEB 1.96: the dark window glides between MIDI EDIT's size and KIT EDIT's; the new window's insides fade in after */
   let keWvR=null; const winMorph=kb=>{ const tc=q('#trimCv'), kw=q('#kitEdit .keWv'); if(!tc||!kw) return; const mr=R(tc), kr=kb?R(kw):keWvR; if(!mr.w||!kr||!kr.w) return;
-    const [a,b]=kb?[mr,kr]:[kr,mr], tgt=kb?kw:tc, ov=document.createElement('div'); ov.className='winMorph'; Object.assign(ov.style,{left:a.l+'px',top:a.t+'px',width:a.w+'px',height:a.h+'px'}); st.appendChild(ov);
+    /* WEB 1.98: the gliding window lives inside the MIDI EDIT panel itself, so iPad draws it above the panel's glass */
+    const host=q('#lowIn'), hr=R(host), ox=hr.l+(host.clientLeft||0), oy=hr.t+(host.clientTop||0);
+    const [a0,b0]=kb?[mr,kr]:[kr,mr], a={l:a0.l-ox,t:a0.t-oy,w:a0.w,h:a0.h}, b={l:b0.l-ox,t:b0.t-oy,w:b0.w,h:b0.h}, tgt=kb?kw:tc, ov=document.createElement('div'); ov.className='winMorph'; Object.assign(ov.style,{left:a.l+'px',top:a.t+'px',width:a.w+'px',height:a.h+'px'}); host.appendChild(ov);
     tgt.style.opacity='0'; const an=ov.animate([{left:a.l+'px',top:a.t+'px',width:a.w+'px',height:a.h+'px'},{left:b.l+'px',top:b.t+'px',width:b.w+'px',height:b.h+'px'}],{duration:340,easing:'cubic-bezier(.2,.9,.3,1)',fill:'forwards'});
     an.onfinish=()=>{ tgt.style.opacity=''; if(tgt.animate) tgt.animate([{opacity:0},{opacity:1}],{duration:160,easing:'ease-out'}); ov.remove(); }; };
   const edSwap=kb=>{ const li=q('#lowIn'); if(!li||!li.animate) return; winMorph(kb); const rise=[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}], o={duration:420,easing:'cubic-bezier(.22,1.2,.36,1)',fill:'backwards'};
     const nm=q('#pName'); if(nm) nm.animate([{opacity:0},{opacity:1}],{duration:300,easing:'ease-out'});
     if(kb){ const kE=q('#kitEdit'); if(kE){ kE.querySelectorAll('.keKnobs').forEach((el,i)=>el.animate(rise,{...o,delay:120})); } }
     /* WEB 1.97: only what is meant to show rises in (the pad playhead line was being faded in from nothing: the white line) */
-    else { [...li.children].filter(el=>el.offsetParent&&!el.contains(nm)&&el.id!=='trimCv'&&el.id!=='padHead'&&getComputedStyle(el).opacity!=='0'&&getComputedStyle(el).visibility!=='hidden').forEach((el,i)=>el.animate(rise,{...o,delay:i*40})); } };
+    else { [...li.children].filter(el=>el.offsetParent&&!el.contains(nm)&&el.id!=='trimCv'&&el.id!=='padHead'&&!el.classList.contains('winMorph')&&getComputedStyle(el).opacity!=='0'&&getComputedStyle(el).visibility!=='hidden').forEach((el,i)=>el.animate(rise,{...o,delay:i*40})); } };
   const flash=i=>{ const d=KL.querySelector(`.sqD[data-i="${i}"]`); if(!d) return; d.classList.add('hit'); setTimeout(()=>d.classList.remove('hit'),110); };
   const LENS=[[1,'1'],[2,'2'],[4,'4'],[8,'8']];
   const PLAY_IC='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>', PAUSE_IC='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor"/></svg>';
