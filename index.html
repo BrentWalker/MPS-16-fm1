@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.02">
+<meta name="mps16-web-build" content="2.03">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -623,7 +623,8 @@ body.seed #jRing .pushIco,body.seed .dK .pushIco{display:block}
 #lowIn #pageHelp{display:none!important}
 #pName{font-size:20px!important;line-height:1.1}
 #pInfo{display:block;margin-top:6px!important;max-width:none!important;text-align:left!important}
-#lowIn #trimCv{margin-top:10px}
+#lowIn #trimCv{margin-top:10px;border-radius:8px}
+/* WEB 2.03: the MIDI EDIT notes window is Ink all through, like KIT EDIT's waveform window; outside the trim gets a light Purple tint */
 #msg.inPad{bottom:62px!important}
 #pOct{position:static!important}
 html,body{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;touch-action:manipulation}
@@ -1028,7 +1029,7 @@ body.kitBank #lowIn>*:not(.pnRow):not(#msg):not(#probeOut){visibility:hidden!imp
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.02</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.03</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -2292,8 +2293,8 @@ function drawTrim(){ const c=q('#trimCv'); if(!c) return; const dpr=window.devic
   const p=P(); if(!p) return; const s=p.src||{notes:p.notes||(p.pitches||[]).map(x=>({p:x,s:0,d:p.len||1,v:100})),len:p.len||1};
   const len=s.len||1, a=p.src?p.a:0, b=p.src?p.b:len, ns=s.notes||[]; if(!ns.length) return;
   const lo=Math.min(...ns.map(n=>n.p)), hi=Math.max(...ns.map(n=>n.p))+1, sp=Math.max(12,hi-lo), X=t=>t/len*W, Y=pp=>H-8-(pp-lo)/sp*(H-16);
-  g.fillStyle='#424C60'; g.fillRect(X(a),0,X(b)-X(a),H);
-  const cols=['#7EB3D2','#DC7B78','#ADCFDE']; ns.forEach(n=>{ const inn=n.s>=a-1e-6&&n.s<b-1e-6; g.fillStyle=inn?cols[((n.p%12)+12)%3]:'#57556F'; g.fillRect(X(n.s),Y(n.p)-2,Math.max(3,X(n.s+n.d)-X(n.s)-1),4); }); g.fillStyle='rgba(49,48,67,.45)'; g.fillRect(0,0,X(a),H); g.fillRect(X(b),0,W-X(b),H);
+  g.fillStyle='#313043'; g.fillRect(X(a),0,X(b)-X(a),H);
+  const cols=['#7EB3D2','#DC7B78','#ADCFDE']; ns.forEach(n=>{ const inn=n.s>=a-1e-6&&n.s<b-1e-6; g.fillStyle=inn?cols[((n.p%12)+12)%3]:'#57556F'; g.fillRect(X(n.s),Y(n.p)-2,Math.max(3,X(n.s+n.d)-X(n.s)-1),4); }); g.fillStyle='rgba(87,85,111,.35)'; g.fillRect(0,0,X(a),H); g.fillRect(X(b),0,W-X(b),H);
   const xa=Math.max(0,X(a)-1), xb=Math.min(W-4,X(b)-2); g.fillStyle='#ADCFDE'; g.fillRect(xa,0,4,H); g.fillRect(xa,0,18,24); g.fillStyle='#DC7B78'; g.fillRect(xb,0,4,H); g.fillRect(xb-14,H-24,18,24); }
 
 /* the track lane: the file's parts. Tap: on / off. Hold: solo (hold again: all on) */
@@ -2708,12 +2709,12 @@ const _dt=drawTrim; drawTrim=function(){ const p=P(); if(!isBuild(p)) return _dt
   ns=perform(p,ns); if(!chord&&!(p.fx&&p.fx.arp&&p.fx.arp!=='off')) ns=ns.map(n=>({...n,d:n.d*gate})); if(!ns.length) return;
   const sg=padSegs(p), ghosts=sg.filter(c=>!c.bassOn&&c.bp!=null);
   const len=L, lo=Math.min(...ns.map(n=>n.p),...ghosts.map(c=>c.bp)), hi=Math.max(...ns.map(n=>n.p))+1, sp=Math.max(12,hi-lo), X=t=>t/len*W, Y=pp=>H-8-(pp-lo)/sp*(H-16);
-  g.fillStyle='#424C60'; g.fillRect(X(a),0,X(b)-X(a),H);
+  g.fillStyle='#313043'; g.fillRect(X(a),0,X(b)-X(a),H);
   const XA=X(a), XB=X(b);
   ghosts.forEach(c=>{ const x0=X(c.s)+1, x1=X(c.e)-2, y=Y(c.bp)-2; if(x1>x0){ g.strokeStyle=ROLE_C.bass; g.lineWidth=2; g.strokeRect(x0+1,y,x1-x0-2,4); } });
   ns.forEach(n=>{ const x0=X(n.s), x1=Math.max(x0+3,X(n.s+n.d)-1), y=Y(n.p)-2; g.fillStyle='#57556F'; g.fillRect(x0,y,x1-x0,4);
     const i0=Math.max(x0,XA), i1=Math.min(x1,XB); if(i1>i0){ g.fillStyle=ROLE_C[noteRole(sg,n)]; g.fillRect(i0,y,i1-i0,4); } });
-  g.fillStyle='rgba(49,48,67,.35)'; g.fillRect(0,0,XA,H); g.fillRect(XB,0,W-XB,H);
+  g.fillStyle='rgba(87,85,111,.35)'; g.fillRect(0,0,XA,H); g.fillRect(XB,0,W-XB,H);
   const xa=Math.max(0,X(a)-1), xb=Math.min(W-4,X(b)-2); g.fillStyle='#ADCFDE'; g.fillRect(xa,0,4,H); g.fillRect(xa,0,18,24); g.fillStyle='#DC7B78'; g.fillRect(xb,0,4,H); g.fillRect(xb-14,H-24,18,24);
   if(p.hold){ g.fillStyle='rgba(173,207,222,.85)'; g.font="700 9px 'JetBrains Mono',monospace"; g.fillText('LOCKED',W-48,12); } };
 /* LOCK: hold it, tap pads to lock or unlock them */
@@ -2998,7 +2999,7 @@ const _rlHd=releasePad; releasePad=function(i){ const st=active[i]; if(st&&st.hd
     const chord=p.type==='chord', L=padLen(p), [a,b]=win(p), off=(p.tune||0)+12*(p.oct||0)+(S.trans||0)+12*(S.oct||0);
     const raw=chord?(p.pitches||[]).map(x=>({p:x,s:0,d:(p.fx&&p.fx.clen)||L,v:100})):JSON.parse(JSON.stringify(p.notes||[])); const ns=perform(p,JSON.parse(JSON.stringify(raw))); if(!ns.length) return;
     const len=L, X=t=>t/len*W, top=18, gap=(H-26)/5, Y=st=>top+(5-st)*gap;
-    g.fillStyle='#424C60'; g.fillRect(X(a),0,X(b)-X(a),H);
+    g.fillStyle='#313043'; g.fillRect(X(a),0,X(b)-X(a),H);
     g.strokeStyle='rgba(255,255,255,.32)'; g.lineWidth=1; for(let st=0;st<6;st++){ g.beginPath(); g.moveTo(0,Math.round(Y(st))+.5); g.lineTo(W,Math.round(Y(st))+.5); g.stroke(); }
     g.font="700 9px 'JetBrains Mono',monospace"; g.fillStyle='rgba(255,255,255,.55)'; g.textAlign='left'; g.textBaseline='middle'; NAMES.forEach((n,st)=>g.fillText(n,13,Y(st)));
     const src=[]; raw.slice().sort((x,y)=>x.s-y.s).forEach(n=>{ const gr=src[src.length-1]; if(gr&&Math.abs(gr.s-n.s)<0.02) gr.ps.push(n.p+off); else src.push({s:n.s,ps:[n.p+off]}); });
@@ -3008,8 +3009,8 @@ const _rlHd=releasePad; releasePad=function(i){ const st=active[i]; if(st&&st.hd
       const cl=cols[cols.length-1]; if(cl&&Math.abs(cl.s-n.s)<0.02){ if(!cl.a.some(x=>x.s===hit.s)) cl.a.push(hit); } else cols.push({s:n.s,a:[hit]}); });
     let lastX=-99; const fs=Math.max(10,Math.min(13,gap*0.62)); g.font=`700 ${fs}px 'JetBrains Mono',monospace`; g.textAlign='center';
     cols.forEach(cl=>{ let x=Math.max(X(cl.s)+fs*0.8,26); if(x-lastX<fs*1.15) x=lastX+fs*1.15; lastX=x; const inWin=cl.s>=a-1e-6&&cl.s<b-1e-6;
-      cl.a.forEach(n=>{ const y=Y(n.s), t=String(n.f), w=g.measureText(t).width+4; g.fillStyle='#424C60'; g.fillRect(x-w/2,y-fs/2-1,w,fs+2); g.fillStyle=inWin?ROLE_C[noteRole(padSegs(p),{p:n.p-off,s:cl.s},Math.min(...cl.a.map(z=>z.p))===n.p)]:'#57556F'; g.fillText(t,x,y+.5); }); });
-    const XA=X(a), XB=X(b); g.fillStyle='rgba(49,48,67,.35)'; g.fillRect(0,0,XA,H); g.fillRect(XB,0,W-XB,H);
+      cl.a.forEach(n=>{ const y=Y(n.s), t=String(n.f), w=g.measureText(t).width+4; g.fillStyle='#313043'; g.fillRect(x-w/2,y-fs/2-1,w,fs+2); g.fillStyle=inWin?ROLE_C[noteRole(padSegs(p),{p:n.p-off,s:cl.s},Math.min(...cl.a.map(z=>z.p))===n.p)]:'#57556F'; g.fillText(t,x,y+.5); }); });
+    const XA=X(a), XB=X(b); g.fillStyle='rgba(87,85,111,.35)'; g.fillRect(0,0,XA,H); g.fillRect(XB,0,W-XB,H);
     const xa=Math.max(0,XA-1), xb=Math.min(W-4,XB-2); g.fillStyle='#ADCFDE'; g.fillRect(xa,0,4,H); g.fillRect(xa,0,18,24); g.fillStyle='#DC7B78'; g.fillRect(xb,0,4,H); g.fillRect(xb-14,H-24,18,24);
     g.textAlign='left'; g.textBaseline='alphabetic'; };
 })();
