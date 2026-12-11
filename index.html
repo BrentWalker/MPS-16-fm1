@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.84">
+<meta name="mps16-web-build" content="1.85">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46. Everything after 1.46 starts with the sample player. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -809,7 +809,7 @@ body.kitBank #kitEdit{display:flex}
 #fxs.sqFx .fx1{min-width:0}#fxs.sqFx .fx1 b{font-size:10px!important}#fxs.sqFx .fx1 small{font-size:10px!important;white-space:nowrap}
 #fxs.sqFx .fx1 .tr .fl{bottom:auto}
 /* WEB 1.63: one border on MIDI EDIT, a smaller title, no app title in it; TAB and OCT hidden in SEQ */
-.bezel:has(#lowIn){padding:0!important}
+/* WEB 1.85: the margin is back around MIDI EDIT */
 #lowIn{border-radius:10px!important}
 #appTitle{display:none!important}
 #pName{font-size:14px!important;letter-spacing:.06em}
@@ -824,7 +824,7 @@ body.seqOn #bTab,body.seqOn #pOct{display:none!important}
 /* WEB 1.64: the kit info on the MIDI EDIT line; bigger knobs with their names a little lower; diamond nodes */
 #kitEdit{pointer-events:none}#kitEdit .keWv,#kitEdit .keKnobs{pointer-events:auto}
 #kitEdit .keHead{align-items:center!important;justify-content:flex-end!important;gap:14px;box-sizing:border-box;flex:0 0 auto}
-#kitEdit .keK svg{width:74px!important;height:74px!important}
+#kitEdit .keK svg{width:var(--kn,74px)!important;height:var(--kn,74px)!important}
 #kitEdit .keK b{margin-top:-8px}
 #kitEdit{gap:5px!important}
 /* WEB 1.65: the big tempo title a little lower and taller (stretched up, not wider) */
@@ -1003,7 +1003,7 @@ body.kitBank #lowIn>*:not(.pnRow):not(#msg):not(#probeOut){visibility:hidden!imp
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.84</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.85</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -4430,6 +4430,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   /* WEB 1.64: the pad and kit sit on the MIDI EDIT line, to the right of the title; the waveform starts right under it */
   const kePlace=()=>{ const li=q('#lowIn'), nm=q('#pName'); if(!li||!nm) return; const row=nm.parentElement||nm, a=R(li), n=R(nm), w=R(row);
     const top=w.t, bot=a.t+a.h-6; Object.assign(KE.style,{left:(a.l+12)+'px',width:(a.w-24)+'px',top:top+'px',height:Math.max(80,bot-top)+'px'});
+    /* WEB 1.85: knobs size to the panel, so the waveform keeps its room on a short screen */ KE.style.setProperty('--kn',Math.round(Math.max(44,Math.min(74,(bot-top)*0.24)))+'px');
     const hd=KE.querySelector('.keHead'); hd.style.height=w.h+'px'; hd.style.paddingLeft=(n.l+n.w-a.l-12+16)+'px'; };
   /* the waveform, as peaks per pixel column, kept per buffer and width */
   const pkCache=new WeakMap();
@@ -4677,7 +4678,7 @@ function layoutFor(H){ const m=20, bot=H-20, r=Math.round; /* WEB 1.1: outer mar
   const W=200, JH=326, rx=1346-W, R=rx-10, dz=m+JH+10, slot=(bot-dz+10)/3, dh=r(slot-10), ks=Math.max(56,Math.min(90,dh-76)); /* WEB 1.2: right column 200 wide, nothing scaled so text keeps its size */
   const oldTop=r(clamp(300-(1024-H)*0.45,210,300)), topH=r(clamp(250-(1024-H)*0.35,200,250)), gain=Math.max(0,oldTop-topH), kbH=86+gain, y0=m+topH+10, avail=bot-y0;
   const pnH=r(clamp((topH-119)*0.5,40,74)), stH=topH-119-pnH; /* WEB 1.5: SEED fills the space the tabs left, shared between the piano and the chord strip */
-  const fh=r(clamp((avail-64)*0.4,160,228)), eh=avail-64-fh, pw=R-450, ph=bot-y0-kbH-16;
+  const fh=r(clamp((avail-58)*0.5,170,330)), eh=avail-58-fh, /* WEB 1.85: PLAYBACK FX gets the room the shorter bottom row and the gone OCT left: longer faders */ pw=R-450, ph=bot-y0-kbH-16;
   const krw=Math.round(Math.min(78,Math.max(58,kbH*0.62))), kw=(pw-krw-12)/8, bkL=r(450+3), bkW=r(kw-6), pL=bkL+bkW+10, pW=R-pL; /* WEB 1.7: BANK A to D under the first white key */
   fitCss.textContent=`
 .unit{left:10px!important;top:10px!important;width:1346px!important;height:${H-20}px!important}
