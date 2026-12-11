@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.83">
+<meta name="mps16-web-build" content="1.84">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46. Everything after 1.46 starts with the sample player. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -1003,7 +1003,7 @@ body.kitBank #lowIn>*:not(.pnRow):not(#msg):not(#probeOut){visibility:hidden!imp
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.83</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.84</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -2849,30 +2849,34 @@ const _rBC10=renderBC; renderBC=function(){ _rBC10(); try{ const box=q('#kb'), w
   o.dataset.probe='OCTAVE: − and + move every pad of this bank. Hold a key while you tap: the keyboard moves. Hold a pad: just that pad moves.'; box.appendChild(o); if(window.__octLed) window.__octLed();
 }catch(e){ console.error(e); } };
 
-/* WEB 1.81: what OCT changes follows what you are holding: nothing = PADS (this bank), a key = KEYS, a pad = that PAD (a drum pad on a kit bank moves by 12 semitones) */
-(()=>{ const held={key:new Set(),pad:new Map(),drum:new Map()}; const sg=v=>(v>0?'+':'')+v;
-  const tgt=()=>{ if(held.pad.size){ const i=[...held.pad.values()].pop(); return {t:'pad',i}; } if(held.drum.size){ const i=[...held.drum.values()].pop(); return {t:'drum',i}; } if(held.key.size) return {t:'key'}; return {t:document.body.classList.contains('kitBank')?'drums':'pads'}; };
-  let pressing=false;
-  /* WEB 1.83: the label says OCT; only while − or + is pressed does it say what moved (PADS, KEYS, PAD 5) */
-  const led=()=>{ const l=q('#kbOct .led'); if(!l) return; if(!pressing){ l.innerHTML='<span>OCT</span>'; return; } const g=tgt(); let a='',b='';
-    if(g.t==='key'){ a='KEYS'; b=sg(S.kbOct||0); } else if(g.t==='pad'){ const p=pads[g.i]; a='PAD '+(g.i+1); b=sg(p?(p.oct||0):0); } else if(g.t==='drum'){ a='PAD '+(g.i+1); b=window.__kitOctOf?sg(Math.round(window.__kitOctOf(g.i)/12)):''; } else { a='PADS'; b=''; }
-    l.innerHTML='<span>'+a+'</span>'+(b?'<b>'+b+'</b>':''); };
-  window.__octLed=()=>led(false);
-  window.__octMove=d=>{ const g=tgt();
-    if(g.t==='key'){ S.kbOct=clamp((S.kbOct||0)+d,-3,3); save(); say('KEYBOARD','OCTAVE '+sg(S.kbOct)); renderBC(); }
-    else if(g.t==='pad'){ const p=pads[g.i]; if(!p){ say('PAD '+(g.i+1),'EMPTY'); return; } snap(); p.oct=clamp((p.oct||0)+d,-3,3); save(); renderPads(); refresh(); say('PAD '+(g.i+1),'OCTAVE '+sg(p.oct)); }
-    else if(g.t==='drum'){ if(window.__kitOct) window.__kitOct(g.i,d); }
-    else if(g.t==='drums'){ if(window.__kitOct) window.__kitOct(null,d); }
-    else { if(!pads.some(Boolean)){ say('PADS','NOTHING ON THIS BANK YET'); return; } snap(); pads.forEach(p=>{ if(p) p.oct=clamp((p.oct||0)+d,-3,3); }); save(); renderPads(); refresh(); say('ALL PADS · BANK '+'ABCD'[window.mpsBanks?window.mpsBanks.cur():0],(d>0?'UP':'DOWN')+' AN OCTAVE'); }
-    pressing=true; led(); };
-  window.__octUp=()=>{ if(!pressing) return; pressing=false; led(); };
-  const down=e=>{ const t=e.target; if(!t||!t.closest) return; let x;
-    if((x=t.closest('#kb [data-pc]'))) held.key.add(e.pointerId);
-    else if((x=t.closest('#pads .pad[data-i]'))) held.pad.set(e.pointerId,+x.dataset.i);
-    else if((x=t.closest('#kitLayer .sqD[data-i]'))) held.drum.set(e.pointerId,+x.dataset.i); };
-  const up=e=>{ held.key.delete(e.pointerId); held.pad.delete(e.pointerId); held.drum.delete(e.pointerId); if(e.target&&e.target.closest&&e.target.closest('#kbOct')) window.__octUp(); };
+/* WEB 1.84: OCT moves the last thing you touched: the keyboard (KEYS), the pads of this bank (PADS) or its kit (KIT).
+   Holding a pad or a drum pad while you tap − or + moves just that one. While − or + is pressed, and a moment after,
+   the label shows what moved and its octave (KEYS +1, PADS -1, KIT +2, PAD 5 +1); otherwise it says OCT */
+(()=>{ const held={pad:new Map(),drum:new Map()}; const sg=v=>(v>0?'+':'')+v; let last='pads', showT=null, shown=null;
+  const bk=()=>window.mpsBanks?window.mpsBanks.cur():0;
+  if(!S.padsOct||typeof S.padsOct!=='object') S.padsOct={}; if(!S.kitOct||typeof S.kitOct!=='object') S.kitOct={};
+  const tgt=()=>{ if(held.pad.size) return {t:'pad',i:[...held.pad.values()].pop()}; if(held.drum.size) return {t:'drum',i:[...held.drum.values()].pop()};
+    if(last==='pads'&&document.body.classList.contains('kitBank')) return {t:'kit'}; return {t:last}; };
+  const label=g=>{ if(g.t==='keys') return ['KEYS',sg(S.kbOct||0)]; if(g.t==='pad'){ const p=pads[g.i]; return ['PAD '+(g.i+1),sg(p?(p.oct||0):0)]; }
+    if(g.t==='drum') return ['PAD '+(g.i+1),window.__kitOctOf?sg(Math.round(window.__kitOctOf(g.i)/12)):'0'];
+    if(g.t==='kit') return ['KIT',sg(S.kitOct[bk()]||0)]; return ['PADS',sg(S.padsOct[bk()]||0)]; };
+  const led=()=>{ const l=q('#kbOct .led'); if(!l) return; if(!shown){ l.innerHTML='<span>OCT</span>'; return; } const [a,b]=label(shown); l.innerHTML='<span>'+a+'</span><b>OCT '+b+'</b>'; };
+  window.__octLed=led;
+  window.__octMove=d=>{ const g=tgt(); clearTimeout(showT);
+    if(g.t==='keys'){ S.kbOct=clamp((S.kbOct||0)+d,-3,3); save(); renderBC(); }
+    else if(g.t==='pad'){ const p=pads[g.i]; if(!p){ say('PAD '+(g.i+1),'EMPTY'); return; } snap(); p.oct=clamp((p.oct||0)+d,-3,3); save(); renderPads(); refresh(); }
+    else if(g.t==='drum'){ if(window.__kitOct) window.__kitOct(g.i,d,true); }
+    else if(g.t==='kit'){ if(window.__kitOct&&window.__kitOct(null,d,true)!==false){ S.kitOct[bk()]=clamp((S.kitOct[bk()]||0)+d,-2,2); save(); } }
+    else { if(!pads.some(Boolean)){ say('PADS','NOTHING ON THIS BANK YET'); return; } snap(); pads.forEach(p=>{ if(p) p.oct=clamp((p.oct||0)+d,-3,3); }); S.padsOct[bk()]=clamp((S.padsOct[bk()]||0)+d,-3,3); save(); renderPads(); refresh(); }
+    shown=g; led(); };
+  window.__octUp=()=>{ clearTimeout(showT); showT=setTimeout(()=>{ shown=null; led(); },1800); };
+  const down=e=>{ const t=e.target; if(!t||!t.closest||t.closest('#kbOct')) return; let x;
+    if(t.closest('#kb [data-pc]')) last='keys';
+    else if((x=t.closest('#pads .pad[data-i]'))){ last='pads'; held.pad.set(e.pointerId,+x.dataset.i); }
+    else if((x=t.closest('#kitLayer .sqD[data-i]'))){ last='pads'; held.drum.set(e.pointerId,+x.dataset.i); } };
+  const up=e=>{ held.pad.delete(e.pointerId); held.drum.delete(e.pointerId); };
   addEventListener('pointerdown',down,true); addEventListener('pointerup',up,true); addEventListener('pointercancel',up,true);
-  setTimeout(()=>led(),400); })();
+  setTimeout(led,400); })();
 /* pad names shrink to fit */
 const _rpFit=renderPads; renderPads=function(){ _rpFit(); qa('#padArea .pad .l').forEach(l=>{ const n=l.textContent.length; l.style.setProperty('font-size',(n<=4?26:n<=6?22:n<=8?19:n<=11?16:14)+'px','important'); }); };
 /* messages pop up in the pad edit window, under the notes */
@@ -4464,9 +4468,9 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     KL.querySelectorAll('.sqD').forEach(d=>d.classList.toggle('sel',+d.dataset.i===kitSel)); requestAnimationFrame(keEnv); };
   window.__ked=keDraw;
   window.__kitOctOf=i=>kfx(bank(),i).pitch;
-  window.__kitOct=(i,d)=>{ const b=bank(), k=kitOf(b); const list=i==null?[...Array(16).keys()].filter(j=>k&&k.bufs&&k.bufs[j]):[i]; if(!list.length){ say('KIT','NO SOUNDS ON THIS BANK'); return; }
+  window.__kitOct=(i,d,quiet)=>{ const b=bank(), k=kitOf(b); const list=i==null?[...Array(16).keys()].filter(j=>k&&k.bufs&&k.bufs[j]):[i]; if(!list.length){ say('KIT','NO SOUNDS ON THIS BANK'); return false; }
     list.forEach(j=>{ const f=kfx(b,j); f.pitch=Math.max(-24,Math.min(24,f.pitch+12*d)); }); keep(); keDraw();
-    say(i==null?'ALL DRUM PADS':'PAD '+(i+1),(d>0?'UP':'DOWN')+' AN OCTAVE'+(i==null?'':' · '+(kfx(b,i).pitch>0?'+':'')+kfx(b,i).pitch+' ST')); };
+    if(!quiet) say(i==null?'ALL DRUM PADS':'PAD '+(i+1),(d>0?'UP':'DOWN')+' AN OCTAVE'); return true; };
   /* WEB 1.74: KIT EDIT steps aside while SETUP, DESIGN SOUND or the MIDI panel is open over that corner */
   { const su=q('#setup'); const chk=()=>document.body.classList.toggle('setupOn',!!(su&&su.style.display&&su.style.display!=='none'));
     if(su) new MutationObserver(chk).observe(su,{attributes:true,attributeFilter:['style']}); chk(); }
