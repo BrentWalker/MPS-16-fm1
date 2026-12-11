@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.95">
+<meta name="mps16-web-build" content="1.96">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -807,7 +807,7 @@ body.kitBank #kitEdit{display:flex}
 #appTitle{display:none!important}
 #pName{font-size:14px!important;letter-spacing:.06em}
 #lowIn div.pnRow:has(>#pName){min-height:28px!important}
-body.seqOn #bTab{display:none!important}
+body.seqOn #bTab{visibility:hidden!important}
 #tapBox small .tbName{color:#DC7B78;letter-spacing:.08em}#tapBox small #verTag{color:#ADCFDE;margin-left:6px}
 /* WEB 1.64: big tempo box (SEED, SEQ): MPS-16 large at the left, the build at the right, tops lined up */
 #tapBox.big small{display:flex!important;justify-content:space-between;align-items:flex-start;padding:0 4px 0 2px;line-height:1}
@@ -825,9 +825,8 @@ body.seqOn #bTab{display:none!important}
 #tapBox.big small{padding-top:5px!important}
 #tapBox.big small .tbName i{transform:scaleY(1.28);transform-origin:50% 0}
 #tapBox.big small .tbName{margin-bottom:6px}
-#stage>.bankGhost{position:absolute;z-index:6;border-radius:12px;background:#ADCFDE;pointer-events:none}
 /* WEB 1.68: KIT EDIT has no TAB or OCT in any mode */
-body.kitBank #bTab{display:none!important}
+body.kitBank #bTab{visibility:hidden!important}
 /* WEB 1.69: PLAYBACK FX faders in SEQ: the whole column is the grab area */
 #fxs.sqFx .fx1{touch-action:none;cursor:ns-resize}
 #fxs.sqFx .fx1 .tr .th{width:38px;left:-13px;height:22px}
@@ -928,6 +927,7 @@ body.kitBank #lowIn>*:not(.pnRow):not(#msg):not(#probeOut){visibility:hidden!imp
 /* WEB 1.95 */
 #kitEdit.keEmpty .keKnobs{visibility:hidden}#kitEdit.keEmpty #keEnv{cursor:default}
 #fxs .fx1.off .fl{opacity:0}#fxs .fx1.off{pointer-events:auto}
+#stage>.winMorph{position:absolute;z-index:35;background:#313043;border-radius:8px;pointer-events:none}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
 </head>
@@ -1029,7 +1029,7 @@ body.kitBank #lowIn>*:not(.pnRow):not(#msg):not(#probeOut){visibility:hidden!imp
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.95</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.96</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -4365,10 +4365,15 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     if(kbWas!==null&&kbWas!==kb){ if(!kb){ try{ refresh(); }catch(_){} } edSwap(kb); } kbWas=kb; nameEd(); };
   const nameEd=()=>{ const n=q('#pName'); if(n&&document.body.classList.contains('kitBank')&&n.textContent!=='KIT EDIT') n.textContent='KIT EDIT'; };
   { const n=q('#pName'); if(n) new MutationObserver(nameEd).observe(n,{childList:true,characterData:true,subtree:true}); }
-  const edSwap=kb=>{ const li=q('#lowIn'); if(!li||!li.animate) return; const rise=[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}], o={duration:420,easing:'cubic-bezier(.22,1.2,.36,1)',fill:'backwards'};
+  /* WEB 1.96: the dark window glides between MIDI EDIT's size and KIT EDIT's; the new window's insides fade in after */
+  let keWvR=null; const winMorph=kb=>{ const tc=q('#trimCv'), kw=q('#kitEdit .keWv'); if(!tc||!kw) return; const mr=R(tc), kr=kb?R(kw):keWvR; if(!mr.w||!kr||!kr.w) return;
+    const [a,b]=kb?[mr,kr]:[kr,mr], tgt=kb?kw:tc, ov=document.createElement('div'); ov.className='winMorph'; Object.assign(ov.style,{left:a.l+'px',top:a.t+'px',width:a.w+'px',height:a.h+'px'}); st.appendChild(ov);
+    tgt.style.opacity='0'; const an=ov.animate([{left:a.l+'px',top:a.t+'px',width:a.w+'px',height:a.h+'px'},{left:b.l+'px',top:b.t+'px',width:b.w+'px',height:b.h+'px'}],{duration:340,easing:'cubic-bezier(.2,.9,.3,1)',fill:'forwards'});
+    an.onfinish=()=>{ tgt.style.opacity=''; if(tgt.animate) tgt.animate([{opacity:0},{opacity:1}],{duration:160,easing:'ease-out'}); ov.remove(); }; };
+  const edSwap=kb=>{ const li=q('#lowIn'); if(!li||!li.animate) return; winMorph(kb); const rise=[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}], o={duration:420,easing:'cubic-bezier(.22,1.2,.36,1)',fill:'backwards'};
     const nm=q('#pName'); if(nm) nm.animate([{opacity:0},{opacity:1}],{duration:300,easing:'ease-out'});
-    if(kb){ const kE=q('#kitEdit'); if(kE){ kE.querySelectorAll('.keHead,.keWv,.keKnobs').forEach((el,i)=>el.animate(rise,{...o,delay:i*50})); } }
-    else { [...li.children].filter(el=>el.offsetParent&&!el.contains(nm)).forEach((el,i)=>el.animate(rise,{...o,delay:i*40})); } };
+    if(kb){ const kE=q('#kitEdit'); if(kE){ kE.querySelectorAll('.keKnobs').forEach((el,i)=>el.animate(rise,{...o,delay:120})); } }
+    else { [...li.children].filter(el=>el.offsetParent&&!el.contains(nm)&&el.id!=='trimCv').forEach((el,i)=>el.animate(rise,{...o,delay:i*40})); } };
   const flash=i=>{ const d=KL.querySelector(`.sqD[data-i="${i}"]`); if(!d) return; d.classList.add('hit'); setTimeout(()=>d.classList.remove('hit'),110); };
   const LENS=[[1,'1'],[2,'2'],[4,'4'],[8,'8']];
   const PLAY_IC='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>', PAUSE_IC='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor"/></svg>';
@@ -4506,7 +4511,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     KE.querySelectorAll('.keK').forEach(el=>{ const [key,,mn,mx,,fmt,bi]=KN.find(x=>x[0]===el.dataset.k), v=f[key], pp=(v-mn)/(mx-mn), A0=Math.PI-Math.asin(0.4), A1=2*Math.PI+Math.asin(0.4), av=A0+(A1-A0)*pp, c0=A0+(A1-A0)*(bi?0.5:0);
       el.querySelector('.kTrk').setAttribute('d',kArc(A0,A1)); el.querySelector('.kArc').setAttribute('d',Math.abs(av-c0)<0.01?'':kArc(Math.min(av,c0),Math.max(av,c0)));
       const pt=el.querySelector('.kPtr'); pt.setAttribute('x2',(24+13*Math.cos(av)).toFixed(2)); pt.setAttribute('y2',(24+13*Math.sin(av)).toFixed(2)); el.querySelector('small').textContent=fmt(v); });
-    KE.classList.toggle('keEmpty',!(k&&k.bufs&&k.bufs[kitSel]));
+    KE.classList.toggle('keEmpty',!(k&&k.bufs&&k.bufs[kitSel])); requestAnimationFrame(()=>{ const kw=KE.querySelector('.keWv'); if(kw&&kw.offsetWidth) keWvR=R(kw); });
     KL.querySelectorAll('.sqD').forEach(d=>d.classList.toggle('sel',+d.dataset.i===kitSel)); requestAnimationFrame(keEnv); };
   window.__ked=keDraw;
   window.__kitOctOf=i=>kfx(bank(),i).pitch;
@@ -4613,8 +4618,9 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     if(!S.modeBank||typeof S.modeBank!=='object') S.modeBank={};
     let mode=modeNow(); S.modeBank[mode]=bank();
     const slide=(from,to)=>{ const a=q(`#bankCol .bankB[data-b="${from}"]`), b=q(`#bankCol .bankB[data-b="${to}"]`); if(!a||!b) return; const ra=R(a), rb=R(b);
-      const g=document.createElement('div'); g.className='bankGhost'; Object.assign(g.style,{left:ra.l+'px',top:ra.t+'px',width:ra.w+'px',height:ra.h+'px'}); st.appendChild(g);
-      if(!g.animate){ g.remove(); return; } g.animate([{transform:'translateY(0)',opacity:.9},{transform:`translateY(${rb.t-ra.t}px)`,opacity:.9},{transform:`translateY(${rb.t-ra.t}px)`,opacity:0}],{duration:520,easing:'cubic-bezier(.22,1,.36,1)'}).onfinish=()=>g.remove(); };
+      /* WEB 1.96: the light passes from one bank button to the other (no shape travels over the gap between them) */
+      if(!a.animate) return; const lit=getComputedStyle(b).backgroundColor, dim=getComputedStyle(a).backgroundColor;
+      a.animate([{backgroundColor:lit},{backgroundColor:dim}],{duration:360,easing:'ease-out'}); b.animate([{backgroundColor:dim},{backgroundColor:lit}],{duration:360,easing:'ease-out'}); };
     const change=()=>{ const m=modeNow(); if(m===mode) return; S.modeBank[mode]=bank(); mode=m;
       let to=S.modeBank[m]; if(to==null||to<0||to>3){ to=m==='seq'?bank():[0,1,2,3].find(b=>!isKitBank(b)); if(to==null) to=bank(); }
       const from=bank(); if(to!==from&&window.mpsBanks&&window.mpsBanks.go){ const s0=say; say=function(){}; try{ window.mpsBanks.go(to); } finally{ say=s0; } slide(from,to); drawKit(); draw(); }
