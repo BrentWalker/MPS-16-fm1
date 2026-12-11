@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.79">
+<meta name="mps16-web-build" content="1.80">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46. Everything after 1.46 starts with the sample player. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -876,6 +876,25 @@ body.setupOn #kitEdit,body.sdOn #kitEdit,body.midiOn #kitEdit{display:none!impor
 #secKit .kbRn{display:flex;gap:8px}#secKit .kbRn input{flex:1;height:38px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:#424C60;color:#FFFFFF;font:700 13px 'Space Grotesk',sans-serif;padding:0 10px;text-transform:uppercase;user-select:text;-webkit-user-select:text}#secKit .kbRn button{flex:0 0 100px}
 #setup[data-scr="kit"] #setBody{height:calc(100% - 52px)}#setup[data-scr="kit"] #secKit{height:100%;box-sizing:border-box}
 #secKit .kbGrid{flex:1 1 auto;grid-template-rows:repeat(4,minmax(60px,1fr));max-height:440px}#secKit .kbP{height:auto!important;min-height:60px}
+/* WEB 1.80: the bank panel */
+#bankPop{flex-direction:column!important;gap:0!important;padding:12px!important;width:300px;box-sizing:border-box;background:#313043!important;border:1px solid #ADCFDE!important;border-radius:14px!important;box-shadow:0 14px 30px rgba(49,48,67,.65)}
+#bankPop .bpVp{position:relative;overflow:hidden}
+#bankPop .bpPage{display:flex;flex-direction:column;gap:10px}
+#bankPop .bpHead{display:flex;align-items:center;gap:8px;min-height:28px}#bankPop .bpHead b{font:700 12px 'JetBrains Mono',monospace;letter-spacing:.12em;color:#ADCFDE}
+#bankPop .bpBack{width:30px;height:28px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:8px}#bankPop .bpBack svg{width:14px;height:14px}
+#bankPop .bpTiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#bankPop button{border:1px solid rgba(255,255,255,.14)!important;border-radius:10px!important;background:#424C60!important;color:#FFFFFF!important;font:700 11px 'Space Grotesk',sans-serif!important;letter-spacing:.06em;cursor:pointer;box-shadow:0 3px 0 #313043}
+#bankPop button.on{background:#ADCFDE!important;color:#313043!important;border-color:#ADCFDE!important}
+#bankPop .bpBig{height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0}
+#bankPop .bpBig svg{width:40px;height:28px}#bankPop .bpBig span{font-size:12px}
+#bankPop .bpGrid{display:grid;gap:6px}#bankPop .bpGrid.g2{grid-template-columns:repeat(2,1fr)}#bankPop .bpGrid.g4{grid-template-columns:repeat(4,1fr)}
+#bankPop .bpT{height:40px;padding:0 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1}
+#bankPop .bpT small{font:700 8px 'JetBrains Mono',monospace;color:#ADCFDE;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#bankPop .bpT.on small{color:#313043}
+#bankPop .bpT.off{background:#313043!important}
+#bankPop .bpGrid.g4 .bpT{font:700 14px 'JetBrains Mono',monospace!important}
+#bankPop .bpRow{display:flex;gap:8px}#bankPop .bpWide{flex:1;height:40px;width:100%}#bankPop .bpWide:disabled{opacity:.4}
+#bankPop .bpNote{font:700 9px 'JetBrains Mono',monospace;letter-spacing:.08em;color:#ADCFDE;line-height:1.4}
+#bankPop{transition:top .26s cubic-bezier(.2,.9,.3,1)}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
 </head>
@@ -977,7 +996,7 @@ body.setupOn #kitEdit,body.sdOn #kitEdit,body.midiOn #kitEdit{display:none!impor
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.79</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.80</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -2947,13 +2966,16 @@ let midiCtx=null;
   const vName=v=>v>0?'CH '+v:(SOUNDS[-v-1]||SOUNDS[0]).n;
   const M=()=>{ if(!S.midiMap) S.midiMap={g:{},it:{}}; S.midiMap.g=S.midiMap.g||{}; S.midiMap.it=S.midiMap.it||{}; return S.midiMap; };
   const GROUPS=[['seedKb','SEED KEYBOARD'],['seedCh','SEED CHORDS'],['padKb','PAD KEYBOARD'],['prog','PAD ROWS 3 AND 4'],['chord','PAD ROWS 1 AND 2']];
-  const chOf=(g,k)=>{ const m=M(); if(k&&m.it[k]) return m.it[k]; return m.g[g]?m.g[g]:(DEF[g]||-1); };
+  const chOf=(g,k,b)=>{ const m=M(); if(k&&m.it[k]) return m.it[k];
+    /* WEB 1.80: a bank's own voice (hold the bank): SYNTH sound or MIDI OUT channel for all its pads */
+    if((g==='chord'||g==='prog')&&S.bankVoice){ const bb=b!=null?b:(window.mpsBanks&&window.mpsBanks.cur?window.mpsBanks.cur():0), bv=S.bankVoice[bb]; if(bv&&bv.t==='synth') return -(bv.s+1); if(bv&&bv.t==='midi') return bv.ch; }
+    return m.g[g]?m.g[g]:(DEF[g]||-1); };
   /* every note knows where it came from */
-  const _noM=noteOn; noteOn=function(note,vel,grp){ const c=midiCtx||{g:'seedCh'}; const v=chOf(c.g,c.k); const ch0=S.ch, mo=midiOut, sy=S.synth, cs=curSound;
+  const _noM=noteOn; noteOn=function(note,vel,grp){ const c=midiCtx||{g:'seedCh'}; const v=chOf(c.g,c.k,c.b); const ch0=S.ch, mo=midiOut, sy=S.synth, cs=curSound;
     try{ if(window.__sdForce!=null){ midiOut=null; S.synth=true; curSound=window.__sdForce; } else if(v>0){ S.ch=v; S.synth=false; } else { midiOut=null; S.synth=true; curSound=-v-1; } return _noM(note,vel,null); } finally{ S.ch=ch0; midiOut=mo; S.synth=sy; curSound=cs; } };
   const _lat=later; later=function(st,ms,fn){ const c=midiCtx; return _lat(st,ms,()=>{ const o=midiCtx; midiCtx=c; try{ fn(); } finally{ midiCtx=o; } }); };
   const _ra=runArp; runArp=function(notes,v,st){ const c=midiCtx, si=window.setInterval; window.setInterval=(f,t)=>si(()=>{ const o=midiCtx; midiCtx=c; try{ f(); } finally{ midiCtx=o; } },t); try{ return _ra.apply(this,arguments); } finally{ window.setInterval=si; } };
-  const _spM=startPad; startPad=function(i){ const o=midiCtx; midiCtx={g:i<8?'chord':'prog',k:'pad:'+i}; try{ return _spM.apply(this,arguments); } finally{ midiCtx=o; } };
+  const _spM=startPad; startPad=function(i){ const o=midiCtx; midiCtx={g:i<8?'chord':'prog',k:'pad:'+i,b:window.__padBank}; try{ return _spM.apply(this,arguments); } finally{ midiCtx=o; } };
   const _pvM=preview; preview=function(it){ const o=midiCtx; midiCtx={g:'seedCh'}; try{ return _pvM.apply(this,arguments); } finally{ midiCtx=o; } };
   q('#bwBody').addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#chHead .pno button'); if(!b) return; const pc=NN.indexOf(b.textContent); midiCtx={g:'seedKb',k:'seedKb:'+pc}; setTimeout(()=>{ if(midiCtx&&midiCtx.g==='seedKb') midiCtx=null; },0); },true);
 
@@ -4188,7 +4210,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   const padAt=(b,i,dur,vf=1)=>{ const swap=b!==bank(), keepP=pads, arr=banksNow()[b]; if(!arr||!arr[i]) return;
     const go=fn=>{ fromSeq=true; if(swap) pads=arr; try{ fn(); }catch(_){} finally{ if(swap) pads=keepP; fromSeq=false; } };
     /* VELOCITY: the pad plays at its own level scaled, just for this hit */
-    go(()=>{ const it=arr[i], l0=it.level; if(vf!==1) it.level=Math.round((l0==null?100:l0)*vf); try{ startPad(i); } finally{ if(vf!==1){ if(l0==null) delete it.level; else it.level=l0; } } }); setTimeout(()=>go(()=>releasePad(i)),Math.max(60,dur*1000)); };
+    window.__padBank=b; go(()=>{ const it=arr[i], l0=it.level; if(vf!==1) it.level=Math.round((l0==null?100:l0)*vf); try{ startPad(i); } finally{ window.__padBank=undefined; if(vf!==1){ if(l0==null) delete it.level; else it.level=l0; } } }); setTimeout(()=>go(()=>releasePad(i)),Math.max(60,dur*1000)); };
   /* a sequence pad launched from a sequence: ONCE, or HOLD for as long as it was held (LOOP plays as ONCE), starting right there */
   const launch=(j,dur,atB)=>{ const s=SQ.seqs[j]; if(!s||!s.len) return; const rj=run[j]; if(rj.st==='play'||rj.st==='dub'||rj.st==='rec') return; playSeq(j,'hold',atB); setTimeout(()=>{ if(run[j].st==='hold'){ stopSeq(j); draw(); } },Math.max(60,dur*1000)); draw(); };
   { const _sp=startPad, _rp=releasePad, held={};
@@ -4518,13 +4540,58 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     /* a bank you tap is the one this mode keeps */
     addEventListener('pointerdown',e=>{ if(e.target.closest&&e.target.closest('#bankCol .bankB')) setTimeout(()=>{ S.modeBank[modeNow()]=bank(); },40); },true); }
   addEventListener('pointerdown',e=>{ if(e.target.closest&&e.target.closest('#bankCol .bankB')) setTimeout(()=>{ drawKit(); draw(); },30); },true);
+  /* WEB 1.80: hold a bank: a panel slides out from it. SYNTH, KIT or MIDI OUT (the lit one is what the bank uses now).
+     A tile slides over to its choices: SYNTH the 10 sounds for the whole bank and DESIGN SOUND; KIT the built-in kit or KIT 1 to 5 and BUILD KIT, LOAD FILES;
+     MIDI OUT channels 1 to 16 (the bank goes quiet here and sends). A pick applies at once. */
   { let ht=null; const pop=document.createElement('div'); pop.id='bankPop'; st.appendChild(pop);
-    const close=()=>{ pop.classList.remove('on'); };
-    const open=b=>{ const x=q(`#bankCol .bankB[data-b="${b}"]`); if(!x) return; const r=R(x); const kitFull=!!(kits[b]&&kits[b].bufs&&kits[b].bufs.some(Boolean));
-      pop.innerHTML=`<b>BANK ${'ABCD'[b]}</b><button data-t="midi" class="${isKitBank(b)?'':'on'}">MIDI BANK</button><button data-t="kit" class="${isKitBank(b)?'on':''}">KIT BANK</button>${kitFull?'':'<button data-t="load">LOAD KIT</button>'}`;
-      Object.assign(pop.style,{left:(r.l+r.w+8)+'px',top:r.t+'px'}); pop.classList.add('on');
-      pop.querySelectorAll('button').forEach(bt=>bt.onpointerdown=e=>{ e.preventDefault(); e.stopPropagation(); const t=bt.dataset.t;
-        if(t==='load'){ close(); $('#sqFile').click(); return; } types()[b]=t; keep(); close(); drawKit(); draw(); try{ refresh(); }catch(_){} say('BANK '+'ABCD'[b],t==='kit'?'KIT BANK':'MIDI BANK'); }); };
+    if(!S.bankVoice||typeof S.bankVoice!=='object') S.bankVoice={}; if(!S.bankKit||typeof S.bankKit!=='object') S.bankKit={};
+    const ICON={synth:'<svg viewBox="0 0 40 28"><path d="M2 14 C 8 -2, 12 -2, 16 14 S 24 30, 28 14 S 36 -2, 38 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+      kit:'<svg viewBox="0 0 40 28"><rect x="9" y="1" width="22" height="22" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="12" r="4.5" fill="currentColor"/><rect x="9" y="25" width="22" height="2.5" rx="1.2" fill="currentColor"/></svg>',
+      midi:'<svg viewBox="0 0 40 28"><circle cx="20" cy="14" r="12" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="12.5" cy="14" r="2" fill="currentColor"/><circle cx="27.5" cy="14" r="2" fill="currentColor"/><circle cx="15" cy="8.5" r="2" fill="currentColor"/><circle cx="25" cy="8.5" r="2" fill="currentColor"/><circle cx="20" cy="6.5" r="2" fill="currentColor"/><rect x="17.5" y="21" width="5" height="3" rx="1" fill="currentColor"/></svg>'};
+    const voiceOf=b=>isKitBank(b)?'kit':(S.bankVoice[b]&&S.bankVoice[b].t==='midi'?'midi':'synth');
+    const L=b=>'ABCD'[b];
+    const flash=b=>{ const x=q(`#bankCol .bankB[data-b="${b}"]`); if(x&&x.animate) x.animate([{boxShadow:'0 0 0 0 #ADCFDE'},{boxShadow:'0 0 0 6px #ADCFDE',offset:.3},{boxShadow:'0 0 0 0 #ADCFDE'}],{duration:520,easing:'ease-out'}); };
+    const close=()=>{ if(!pop.classList.contains('on')) return; pop.classList.remove('on'); };
+    let cur=-1;
+    const page2=(b,kind)=>{ const sv=S.bankVoice[b]||{}; let body='';
+      if(kind==='synth'){ const now=sv.t==='synth'?sv.s:(()=>{ const v=window.__midiChOf?window.__midiChOf('chord'):-1; return v<=0?-v-1:-1; })();
+        body=`<div class="bpGrid g2">${SOUNDS.slice(0,10).map((s,i)=>`<button class="bpT${i===now&&voiceOf(b)==='synth'?' on':''}" data-s="${i}">${s.n}</button>`).join('')}</div><button class="bpWide" data-go="design">DESIGN SOUND</button>`; }
+      else if(kind==='kit'){ const nowK=S.bankKit[b]; const kitFull=!!(kits[b]&&kits[b].bufs&&kits[b].bufs.some(Boolean));
+        const curK=nowK!=null?nowK:(kits[b]?null:'built');
+        body=`<div class="bpGrid g2"><button class="bpT${curK==='built'&&voiceOf(b)==='kit'?' on':''}" data-k="built">BUILT-IN</button>${[0,1,2,3,4].map(n=>{ const sl=S.kitSlots&&S.kitSlots[n]; return `<button class="bpT${curK===n&&voiceOf(b)==='kit'?' on':''}${sl?'':' off'}" data-k="${n}">KIT ${n+1}<small>${sl&&sl.name?sl.name:'EMPTY'}</small></button>`; }).join('')}</div>
+          <div class="bpRow"><button class="bpWide" data-go="build">BUILD KIT</button><button class="bpWide" data-go="files"${kitFull&&kits[b]&&curK==null?' disabled':''}>LOAD FILES</button></div>`; }
+      else { const nowC=sv.t==='midi'?sv.ch:0; body=`<div class="bpGrid g4">${[...Array(16)].map((_,i)=>`<button class="bpT${i+1===nowC?' on':''}" data-c="${i+1}">${i+1}</button>`).join('')}</div><div class="bpNote">THIS BANK SENDS ON THE CHANNEL YOU PICK, AND MAKES NO SOUND HERE</div>`; }
+      return `<div class="bpHead"><button class="bpBack" data-go="back" aria-label="Back"><svg viewBox="0 0 16 16"><path d="M10 2 L4 8 L10 14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><b>BANK ${L(b)} · ${kind==='midi'?'MIDI OUT':kind.toUpperCase()}</b></div>`+body; };
+    const page1=b=>{ const v=voiceOf(b); return `<div class="bpHead"><b>BANK ${L(b)}</b></div><div class="bpTiles">${[['synth','SYNTH'],['kit','KIT'],['midi','MIDI OUT']].map(([k,l])=>`<button class="bpBig${v===k?' on':''}" data-p="${k}">${ICON[k]}<span>${l}</span></button>`).join('')}</div>`; };
+    const show=(b,kind,dir)=>{ const vp=pop.querySelector('.bpVp'); const nx=document.createElement('div'); nx.className='bpPage'; nx.innerHTML=kind?page2(b,kind):page1(b); nx.dataset.kind=kind||'';
+      const old=vp.querySelector('.bpPage'); vp.appendChild(nx);
+      if(old&&nx.animate){ const w=vp.clientWidth, d=dir==='back'?-1:1; old.style.position='absolute'; old.style.top='0'; old.style.left='0'; old.style.right='0';
+        const h0=old.offsetHeight, h1=nx.offsetHeight; vp.animate([{height:h0+'px'},{height:h1+'px'}],{duration:260,easing:'cubic-bezier(.2,.9,.3,1)'});
+        old.animate([{transform:'translateX(0)',opacity:1},{transform:`translateX(${-d*w}px)`,opacity:0}],{duration:260,easing:'cubic-bezier(.2,.9,.3,1)'}).onfinish=()=>old.remove();
+        nx.animate([{transform:`translateX(${d*w}px)`,opacity:0},{transform:'translateX(0)',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.9,.3,1)'}); }
+      else if(old) old.remove();
+      /* keep the whole panel on screen: it moves up when a page is taller */
+      requestAnimationFrame(()=>{ const H=st.offsetHeight||1024, h=nx.offsetHeight+28, t0=pop._t0!=null?pop._t0:parseFloat(pop.style.top)||0; pop.style.top=Math.max(10,Math.min(t0,H-h-12))+'px'; }); };
+    const open=b=>{ const x=q(`#bankCol .bankB[data-b="${b}"]`); if(!x) return; cur=b; const r=R(x);
+      pop.innerHTML='<div class="bpVp"></div>'; show(b,null);
+      const top=Math.max(10,Math.min(r.t-10,(st.clientHeight||1024)-pop.offsetHeight-20));
+      Object.assign(pop.style,{left:(r.l+r.w+10)+'px',top:top+'px'}); pop._t0=Math.max(10,r.t-10); pop.classList.add('on');
+      if(pop.animate) pop.animate([{opacity:0,transform:'translateX(-14px) scale(.97)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.9,.3,1)'}); };
+    const pickKit=async (b,k)=>{ if(k==='built'){ kits[b]=null; idbPut('bank'+b,null); }
+      else { const rec=await idbGet('slot'+k); if(!rec||!rec.files){ say('KIT '+(k+1),'NOTHING SAVED HERE YET · BUILD KIT MAKES ONE'); return false; }
+        const bufs=await Promise.all(rec.files.map(f=>f?decode(f):null)); kits[b]={name:rec.name||('KIT '+(k+1)),names:rec.names||[],bufs}; idbPut('bank'+b,rec); }
+      S.bankKit[b]=k; if(S.kitFx) S.kitFx[b]=[]; types()[b]='kit'; return true; };
+    pop.addEventListener('pointerdown',async e=>{ const t=e.target.closest('button'); if(!t||t.disabled) return; e.preventDefault(); e.stopPropagation(); const b=cur; const pg=t.closest('.bpPage'), kind=pg&&pg.dataset.kind;
+      const lit=()=>{ if(pg) pg.querySelectorAll('.bpT').forEach(x=>x.classList.toggle('on',x===t)); };
+      if(t.dataset.p){ show(b,t.dataset.p,'fwd'); return; }
+      const go=t.dataset.go;
+      if(go==='back'){ show(b,null,'back'); return; }
+      if(go==='design'){ close(); try{ panic(); }catch(_){} if(window.mpsSD) window.mpsSD.open(); return; }
+      if(go==='build'){ close(); if(typeof openSetup==='function') openSetup('kit'); return; }
+      if(go==='files'){ close(); $('#sqFile').click(); return; }
+      if(t.dataset.s!=null){ const s=+t.dataset.s; S.bankVoice[b]={t:'synth',s}; types()[b]='midi'; keep(); flash(b); drawKit(); draw(); try{ refresh(); }catch(_){} say('BANK '+L(b),'SYNTH · '+SOUNDS[s].n); lit(); return; }
+      if(t.dataset.c!=null){ const ch=+t.dataset.c; S.bankVoice[b]={t:'midi',ch}; types()[b]='midi'; keep(); flash(b); drawKit(); draw(); try{ refresh(); }catch(_){} say('BANK '+L(b),'MIDI OUT · CHANNEL '+ch); lit(); return; }
+      if(t.dataset.k!=null){ const k=t.dataset.k==='built'?'built':+t.dataset.k; if(await pickKit(b,k)){ keep(); flash(b); drawKit(); draw(); try{ refresh(); }catch(_){} say('BANK '+L(b),'KIT · '+(k==='built'?'BUILT-IN':(kits[b]&&kits[b].name)||'KIT '+(k+1))); lit(); } return; } });
     addEventListener('pointerdown',e=>{ const x=e.target.closest&&e.target.closest('#bankCol .bankB'); if(pop.classList.contains('on')&&!pop.contains(e.target)) close(); if(!x) return; const b=+x.dataset.b; clearTimeout(ht); ht=setTimeout(()=>{ ht=null; open(b); },450); },true);
     ['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>{ if(ht){ clearTimeout(ht); ht=null; } },true)); }
   /* filling the MIDI layer turns a KIT BANK back into a MIDI BANK, so you see what you filled */
