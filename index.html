@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.01">
+<meta name="mps16-web-build" content="2.02">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -1028,7 +1028,7 @@ body.kitBank #lowIn>*:not(.pnRow):not(#msg):not(#probeOut){visibility:hidden!imp
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.01</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.02</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -2860,7 +2860,9 @@ const _rBC10=renderBC; renderBC=function(){ _rBC10(); try{ const box=q('#kb'), w
   let o=q('#kbOct'); if(o) o.remove(); o=document.createElement('div'); o.id='kbOct'; o.style.width=rw+'px'; o.style.height=(H-4)+'px';
   /* WEB 1.81: OCT moves all the pads of this bank; hold a key and it moves the keyboard; hold a pad and it moves just that pad */
   o.innerHTML=`<div class="led"></div><div class="row"><button data-d="-1" aria-label="Octave down">−</button><button data-d="1" aria-label="Octave up">+</button></div>`;
-  o.querySelectorAll('button').forEach(b=>{ b.addEventListener('pointerdown',e=>{ if(probing()) return; e.preventDefault(); e.stopPropagation(); audio(); window.__octMove(+b.dataset.d); }); ['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,()=>{ if(window.__octUp) window.__octUp(); })); });
+  o.querySelectorAll('button').forEach(b=>{ b.addEventListener('pointerdown',e=>{ if(probing()) return; e.preventDefault(); e.stopPropagation(); audio(); if(e.pointerType!=='touch') window.__octMove(+b.dataset.d); });
+    /* WEB 2.02: on a touch screen − and + act on touchstart, which knows exactly which fingers are on the glass right now */
+    b.addEventListener('touchstart',e=>{ if(probing()) return; e.preventDefault(); e.stopPropagation(); window.__octMove(+b.dataset.d); },{passive:false}); ['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,()=>{ if(window.__octUp) window.__octUp(); })); });
   o.dataset.probe='OCTAVE: − and + move every pad of this bank. Hold a key while you tap: the keyboard moves. Hold a pad: just that pad moves.'; box.appendChild(o); if(window.__octLed) window.__octLed();
 }catch(e){ console.error(e); } };
 
@@ -2870,7 +2872,16 @@ const _rBC10=renderBC; renderBC=function(){ _rBC10(); try{ const box=q('#kb'), w
 (()=>{ const held={pad:new Map(),drum:new Map()}; const sg=v=>(v>0?'+':'')+v; let last='pads', showT=null, shown=null;
   const bk=()=>window.mpsBanks?window.mpsBanks.cur():0;
   if(!S.padsOct||typeof S.padsOct!=='object') S.padsOct={}; if(!S.kitOct||typeof S.kitOct!=='object') S.kitOct={};
-  const tgt=()=>{ if(held.pad.size) return {t:'pad',i:[...held.pad.values()].pop()}; if(held.drum.size) return {t:'drum',i:[...held.drum.values()].pop()};
+  /* WEB 2.02: on iPad a let-go could be missed, so one pad stayed "held" and OCT kept moving only that pad. With touch, a pad counts as
+     held only while its finger is in the screen's own list of touches right now */
+  const tHeld=new Map(); let touchy=false;
+  const live=e=>{ const ids=new Set([...e.touches].map(t=>t.identifier)); [...tHeld.keys()].forEach(k=>{ if(!ids.has(k)) tHeld.delete(k); }); };
+  addEventListener('touchstart',e=>{ touchy=true; [...e.changedTouches].forEach(t=>{ const el=t.target&&t.target.closest?t.target:null; let x;
+      if(el&&(x=el.closest('#pads .pad[data-i]'))) tHeld.set(t.identifier,{t:'pad',i:+x.dataset.i}); else if(el&&(x=el.closest('#kitLayer .sqD[data-i]'))) tHeld.set(t.identifier,{t:'drum',i:+x.dataset.i}); });
+    live(e); },{capture:true,passive:true});
+  ['touchend','touchcancel'].forEach(n=>addEventListener(n,live,{capture:true,passive:true}));
+  const tgt=()=>{ if(touchy){ const h=[...tHeld.values()]; const pd=h.filter(x=>x.t==='pad').pop(), dr=h.filter(x=>x.t==='drum').pop(); if(pd) return pd; if(dr) return dr; }
+    else { if(held.pad.size) return {t:'pad',i:[...held.pad.values()].pop()}; if(held.drum.size) return {t:'drum',i:[...held.drum.values()].pop()}; }
     if(last==='pads'&&document.body.classList.contains('kitBank')) return {t:'kit'}; return {t:last}; };
   const label=g=>{ if(g.t==='keys') return ['KEYS',sg(S.kbOct||0)]; if(g.t==='pad'){ const p=pads[g.i]; return ['PAD '+(g.i+1),sg(p?(p.oct||0):0)]; }
     if(g.t==='drum') return ['PAD '+(g.i+1),window.__kitOctOf?sg(Math.round(window.__kitOctOf(g.i)/12)):'0'];
