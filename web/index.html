@@ -10,8 +10,8 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="1.92">
-<!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46. Everything after 1.46 starts with the sample player. -->
+<meta name="mps16-web-build" content="1.93">
+<!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
 <title>MPS-16 ver WEB</title>
@@ -362,7 +362,7 @@ div.abs:has(>#knK1),#bHome,div.abs:has(>[data-exp="next"]),#expWho,#kbSide,#fxPa
 #fxStrip{width:420px!important;padding:10px 14px!important}
 .fxs{gap:14px!important;margin-top:10px!important}
 .fx1 b{font-size:11px!important;white-space:nowrap}
-.fx1.off{opacity:.35}
+.fx1.off .th{background:#57556F}.fx1.off b,.fx1.off small{color:#57556F!important}
 div.abs:has(>#bUndo){top:944px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
 .red{height:44px!important}
 #bShift{top:944px;height:44px;border-radius:8px;background:#313043;color:#FFFFFF;border:1px solid rgba(255,255,255,.18);font:700 13px 'Space Grotesk',sans-serif;letter-spacing:.06em;cursor:pointer}
@@ -469,7 +469,7 @@ html,body{overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
 #padArea .pad.held{outline:2px solid #ADCFDE;outline-offset:-2px}
 #padArea .pad.held::after{content:'LOCKED';position:absolute;right:6px;top:6px;font:700 8px 'JetBrains Mono',monospace;letter-spacing:.08em;background:#ADCFDE;color:#313043;padding:1px 4px;border-radius:3px}
 #padArea .pad{position:relative}
-.fx1.lk .tr{opacity:.4}
+.fx1.lk .tr .th{background:#57556F} /* WEB 1.93: a locked fader is dimmed in palette Purple, not see-through grey */
 #fxs .stk{flex:0 0 74px;display:flex;flex-direction:column;justify-content:center;gap:8px}
 #fxs .stk button{height:34px;border-radius:7px;border:1px solid rgba(255,255,255,.18);background:#313043;color:#FFFFFF;font:700 11px 'Space Grotesk',sans-serif;letter-spacing:.06em;cursor:pointer;white-space:nowrap;touch-action:manipulation}
 #fxs .stk button.on{background:#ADCFDE;color:#313043;border-color:#ADCFDE}
@@ -614,10 +614,6 @@ body.seed #jRing .pushIco,body.seed .dK .pushIco{display:block}
 .dK .pushIco{width:24px;height:24px}
 #pOct{display:inline-flex;align-items:center;gap:5px;position:absolute;top:10px;right:14px;z-index:4}
 #pName{display:inline-block;max-width:calc(100% - 228px);overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
-#pOct button{width:34px;height:32px;border-radius:7px;border:1px solid rgba(255,255,255,.18);background:#313043;color:#FFFFFF;font:700 18px 'Space Grotesk',sans-serif;padding:0;cursor:pointer;touch-action:none;box-shadow:0 3px 0 #313043}
-#pOct button:active{transform:translateY(2px);box-shadow:0 1px 0 #313043;background:#57556F}
-#pOct b{min-width:62px;height:30px;border-radius:6px;background:#313043;color:#ADCFDE;font:700 12px 'JetBrains Mono',monospace;letter-spacing:.06em;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 2px 5px rgba(49,48,67,.6)}
-#pOct.dis{opacity:.4;pointer-events:none}
 #oldSetRow{display:none!important}
 #peBar{position:absolute;left:14px;right:14px;bottom:12px;display:flex;gap:8px;z-index:4}
 #peBar button{flex:1;height:38px!important;width:auto!important;border-radius:8px!important;font:700 12px 'Space Grotesk',sans-serif!important;letter-spacing:.08em!important;padding:0!important;display:flex!important;align-items:center;justify-content:center;gap:6px;box-shadow:0 3px 0 #313043}
@@ -654,7 +650,7 @@ img,svg,canvas{-webkit-user-drag:none;-webkit-touch-callout:none!important}
 #midiPanel .mtr{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #midiPanel .mg.trg{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr} #midiPanel .mg.mgr{grid-template-columns:repeat(9,1fr);grid-template-rows:1fr} 
 #midiPanel .mlr{display:flex;align-items:center;gap:10px;min-height:22px} #midiPanel .mlr .mt{flex:0 0 auto} #midiPanel #tSus{flex:1;min-width:0;accent-color:#ADCFDE;height:22px;touch-action:none} #midiPanel .susv{flex:0 0 auto;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.06em;color:#ADCFDE;min-width:62px;text-align:right}
-#bStop.shAlt,#jPM button.shAlt{overflow:hidden} #pOct b.shAlt{font-size:10px!important;letter-spacing:.02em!important;white-space:nowrap} #bStop.shAlt .two,#jPM button.shAlt .two{display:block;white-space:nowrap;line-height:1.05;font:700 var(--twoF,12px)/1.05 'Space Grotesk',sans-serif;letter-spacing:.08em;text-align:center}
+#bStop.shAlt,#jPM button.shAlt{overflow:hidden} #bStop.shAlt .two,#jPM button.shAlt .two{display:block;white-space:nowrap;line-height:1.05;font:700 var(--twoF,12px)/1.05 'Space Grotesk',sans-serif;letter-spacing:.08em;text-align:center}
 #sdBox{position:absolute;z-index:40;display:none;flex-direction:column;padding:12px 12px 0;box-sizing:border-box}
 #sdBox.on{display:flex}
 #sdGlass{flex:1;height:auto;min-height:0;display:flex;flex-direction:column;gap:7px;padding:12px 14px 12px;background:#424C60;background-image:none;border-radius:8px}
@@ -764,9 +760,7 @@ body:not(.infoOn) #kbLegend{visibility:hidden!important}
 #bpmAsk b{font:700 12px 'JetBrains Mono',monospace;letter-spacing:.06em;color:#FFFFFF;white-space:nowrap}
 #bpmAsk span{display:flex;gap:10px}#bpmAsk button{border:0;border-radius:8px;background:#424C60;color:#FFFFFF;font:700 12px 'Space Grotesk',sans-serif;letter-spacing:.08em;padding:8px 14px;cursor:pointer}#bpmAsk button[data-v="file"]{background:#ADCFDE;color:#313043}
 #bankCol .bankB .bTy{display:block;font:700 9px 'JetBrains Mono',monospace;letter-spacing:.08em;color:#ADCFDE;margin-top:4px}#bankCol .bankB.on .bTy{color:#313043}
-#bankPop{position:absolute;z-index:80;display:none;flex-direction:column;gap:6px;background:#313043;border:2px solid #ADCFDE;border-radius:12px;padding:10px;box-shadow:0 8px 0 rgba(49,48,67,.6)}
-#bankPop.on{display:flex}#bankPop b{font:700 11px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#ADCFDE}
-#bankPop button{border:0;border-radius:8px;background:#424C60;color:#FFFFFF;font:700 12px 'Space Grotesk',sans-serif;letter-spacing:.08em;padding:9px 14px;cursor:pointer;white-space:nowrap}#bankPop button.on{background:#ADCFDE;color:#313043}
+#bankPop{position:absolute;z-index:80;display:none}#bankPop.on{display:flex}
 #midiPanel .mdone{border:0;border-radius:8px;background:#ADCFDE;color:#313043;font:700 12px 'Space Grotesk',sans-serif;letter-spacing:.1em;padding:7px 14px;cursor:pointer}
 #asgRow{display:none;flex-direction:column;gap:8px;padding:8px 14px 10px} #setup[data-scr="midi"] #asgRow{display:flex}
 #setup .scrOut,#setup .scrIn,#setup .scrNote{display:none} #setup[data-scr="out"] .scrOut,#setup[data-scr="in"] .scrIn,#setup[data-scr="out"] .scrNote,#setup[data-scr="in"] .scrNote{display:block}
@@ -797,7 +791,6 @@ body.seed #bPlayF{display:none!important}
 #jRot{position:absolute;inset:0}
 #kitEdit{position:absolute;z-index:34;display:none;flex-direction:column;gap:6px;box-sizing:border-box;color:#FFFFFF;font-family:'JetBrains Mono',monospace}
 body.kitBank #kitEdit{display:flex}
-#kitEdit .keHead{display:flex;justify-content:space-between;align-items:baseline;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.06em}#kitEdit .keHead b{color:#ADCFDE}#kitEdit .keHead span{font-size:9px;opacity:.75}
 #kitEdit .keWv{flex:1 1 auto;min-height:60px;background:#313043;border-radius:8px;overflow:hidden}
 #kitEdit #keEnv{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
 #kitEdit .keKnobs{display:flex;justify-content:space-around;flex:0 0 auto}
@@ -814,7 +807,7 @@ body.kitBank #kitEdit{display:flex}
 #appTitle{display:none!important}
 #pName{font-size:14px!important;letter-spacing:.06em}
 #lowIn div.pnRow:has(>#pName){min-height:28px!important}
-body.seqOn #bTab,body.seqOn #pOct{display:none!important}
+body.seqOn #bTab{display:none!important}
 #tapBox small .tbName{color:#DC7B78;letter-spacing:.08em}#tapBox small #verTag{color:#ADCFDE;margin-left:6px}
 /* WEB 1.64: big tempo box (SEED, SEQ): MPS-16 large at the left, the build at the right, tops lined up */
 #tapBox.big small{display:flex!important;justify-content:space-between;align-items:flex-start;padding:0 4px 0 2px;line-height:1}
@@ -823,7 +816,7 @@ body.seqOn #bTab,body.seqOn #pOct{display:none!important}
 #tapBox small>span{display:inline-block}
 /* WEB 1.64: the kit info on the MIDI EDIT line; bigger knobs with their names a little lower; diamond nodes */
 #kitEdit{pointer-events:none}#kitEdit .keWv,#kitEdit .keKnobs{pointer-events:auto}
-#kitEdit .keHead{align-items:center!important;justify-content:flex-end!important;gap:14px;box-sizing:border-box;flex:0 0 auto}
+#kitEdit .keHead{flex:0 0 auto} /* a spacer as tall as the KIT EDIT title line */
 #kitEdit .keK svg{width:var(--kn,74px)!important;height:var(--kn,74px)!important}
 #kitEdit .keK b{margin-top:-8px}
 #kitEdit{gap:5px!important}
@@ -834,7 +827,7 @@ body.seqOn #bTab,body.seqOn #pOct{display:none!important}
 #tapBox.big small .tbName{margin-bottom:6px}
 #stage>.bankGhost{position:absolute;z-index:6;border-radius:12px;background:#ADCFDE;pointer-events:none}
 /* WEB 1.68: KIT EDIT has no TAB or OCT in any mode */
-body.kitBank #bTab,body.kitBank #pOct{display:none!important}
+body.kitBank #bTab{display:none!important}
 /* WEB 1.69: PLAYBACK FX faders in SEQ: the whole column is the grab area */
 #fxs.sqFx .fx1{touch-action:none;cursor:ns-resize}
 #fxs.sqFx .fx1 .tr .th{width:38px;left:-13px;height:22px}
@@ -963,7 +956,7 @@ body.kitBank #lowIn>*:not(.pnRow):not(#msg):not(#probeOut){visibility:hidden!imp
 
   <!-- THE SMALL WINDOW: the pad played last -->
   <div class="abs bezel" style="left:44px;top:360px;width:640px;height:300px"><div class="glass dark" id="lowIn" style="padding:12px 14px">
-    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="padName" id="pName">MIDI EDIT</span><span style="display:flex;gap:10px;align-items:center"><span id="pOct" data-probe="PAD OCTAVE: − and + move this pad down or up an octave. Hold SHIFT to move every pad."><button data-d="-1" aria-label="Pad octave down">−</button><b>OCT 0</b><button data-d="1" aria-label="Pad octave up">+</button></span><span class="mono lbl" id="pInfo" style="text-align:right"></span><button class="hbtn" id="bEdit" style="font-weight:700;letter-spacing:.06em" data-probe="EDIT: trim the pad you played last. Drag the green and red flags, or nudge them. Tap another A pad to edit it instead.">EDIT</button></span></div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="padName" id="pName">MIDI EDIT</span><span style="display:flex;gap:10px;align-items:center"><span id="pOct"></span><span class="mono lbl" id="pInfo" style="text-align:right"></span><button class="hbtn" id="bEdit" style="font-weight:700;letter-spacing:.06em" data-probe="EDIT: trim the pad you played last. Drag the green and red flags, or nudge them. Tap another A pad to edit it instead.">EDIT</button></span></div>
     <canvas id="trimCv"></canvas>
     <div class="mono lbl smpOnly" style="margin-top:12px">THE NOTES</div>
     <div id="pNotes" class="smpOnly" style="display:flex;gap:10px;margin-top:6px;min-height:46px"></div>
@@ -1033,7 +1026,7 @@ body.kitBank #lowIn>*:not(.pnRow):not(#msg):not(#probeOut){visibility:hidden!imp
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.92</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 1.93</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -1247,18 +1240,8 @@ const SOUNDS=[
   {n:'PAD',w:['sawtooth','sawtooth'],m2:1,det:15,fc:700,fv:8,fe:500,a:0.7,s:0.9,dt:0.6,r:0.9},
   {n:'BRASS',w:['sawtooth','sawtooth'],m2:1,det:3,fc:450,fv:20,fe:2600,a:0.04,s:0.75,dt:0.25,r:0.1}];
 let curSound=0;
-function synthOn(note,vel){ const c=audio(), t=c.currentTime, f=440*Math.pow(2,(note-69)/12), P=SOUNDS[curSound]||SOUNDS[0], pk=0.14*(vel/127)*(P.fm||P.org?1.3:1);
-  const g=c.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(pk,t+P.a); g.gain.setTargetAtTime(pk*P.s,t+P.a,P.dt);
-  const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=1.2; const f0=P.fc+vel*P.fv; lp.frequency.setValueAtTime(f0+P.fe,t); lp.frequency.setTargetAtTime(f0,t+P.a,0.25);
-  const os=[];
-  if(P.fm){ const car=c.createOscillator(), mod=c.createOscillator(), mg=c.createGain(); car.type='sine'; mod.type='sine'; car.frequency.value=f; mod.frequency.value=f*P.ratio;
-    const ix=f*P.idx*(vel/127); mg.gain.setValueAtTime(ix,t); mg.gain.setTargetAtTime(ix*0.15,t,P.dt*0.6); mod.connect(mg); mg.connect(car.frequency); car.connect(lp); os.push(car,mod); }
-  else if(P.org){ [[1,0.55],[2,0.3],[3,0.2]].forEach(([h,l])=>{ const o=c.createOscillator(), og=c.createGain(); o.type='sine'; o.frequency.value=f*h; og.gain.value=l; o.connect(og); og.connect(lp); os.push(o); }); }
-  else { const o1=c.createOscillator(); o1.type=P.w[0]; o1.frequency.value=f; o1.detune.value=-P.det;
-    const o2=c.createOscillator(); o2.type=P.w[1]; o2.frequency.value=P.sub?f/2:f; o2.detune.value=P.det; const g2=c.createGain(); g2.gain.value=P.m2;
-    o1.connect(lp); o2.connect(g2); g2.connect(lp); os.push(o1,o2); }
-  lp.connect(g); g.connect(master); os.forEach(o=>o.start(t));
-  const id=++vid; voices.set(id,{g,o:os,r:P.r}); return id;}
+/* WEB 1.93: the synth itself is DESIGN SOUND's (it replaces this at load) */
+function synthOn(note,vel){ return 0; }
 function synthOff(id){ const v=voices.get(id); if(!v) return; voices.delete(id); const t=ctx.currentTime;
   v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value,t); v.g.gain.setTargetAtTime(0,t,v.r||0.07); v.o.forEach(o=>o.stop(t+(v.r||0.07)*7+0.1));}
 
@@ -2150,7 +2133,7 @@ setInterval(()=>{ const els=qa('#sfBlack .bk').slice(0,7); const now=new Set(), 
 /* UNDO */
 const undoStack=[]; function snap(){ undoStack.push(JSON.stringify(pads)); if(undoStack.length>40) undoStack.shift(); }
 q('#bUndo').onclick=()=>{ if(probing()) return; if(!undoStack.length){ say('NOTHING','TO UNDO'); return; } const a=JSON.parse(undoStack.pop()); pads.splice(0,16,...a);  save(); renderPads(); say('UNDO',''); refresh(); };
-const _rb=rebuildPad; rebuildPad=function(){ snap(); const it=pads[editPad], r=_rb(); if(r===false) undoStack.pop(); return r; };
+const _rb=rebuildPad; rebuildPad=function(){ snap(); const r=_rb(); if(r===false) undoStack.pop(); return r; };
 q('#pClear').addEventListener('pointerdown',()=>snap(),true);
 /* drag a pad onto another to swap them · SHIFT: copy it instead · drag it to the edge of the screen: delete it */
 (()=>{ let from=null,x0=0,y0=0,drag=false; const host=q('#padHost'), E=48;
@@ -2277,7 +2260,7 @@ const PAGES=[
  {n:'TRANSPOSE',help:[['JOG','TAP: MODE (MAJOR, MINOR, DORIAN...) · TURN: KEY'],['DIALS','TAP: STYLE · TURN: EXAMPLES'],['LIBRARY','DRAG ANY CHORD ONTO A PAD']],
   enter(){ armed=false; setSrc('lib'); }, leave(){ setSrc('file'); }, fast:1,
   jog:{t:()=>{ const o=jxCur(), r=NN[o.r]; return (r.length<2?r+'\u00a0':r)+' '+FIND_NAME[o.sc].toUpperCase(); }, s:(d,fine)=>jxTurn(d,fine), tap:()=>jxTap()},
-  dials:[{get n(){ const st=SEQ_STYLES[S.seqStyle||0]; return 'PROGRESSIONS · '+((S.seqSet||0)+1)+' OF '+seqSets(S.seqStyle||0).length; },t:()=>SEQ_STYLES[S.seqStyle||0].n,
+  dials:[{get n(){ return 'PROGRESSIONS · '+((S.seqSet||0)+1)+' OF '+seqSets(S.seqStyle||0).length; },t:()=>SEQ_STYLES[S.seqStyle||0].n,
     f:()=>{ const n=seqSets(S.seqStyle||0).length; return n>1?(S.seqSet||0)/(n-1):0; },
     tap:(d=1)=>{ const L=SEQ_STYLES.length, si=(((S.seqStyle||0)+d)%L+L)%L; applySeq(si,0); kitRebuild('PROGRESSION',SEQ_STYLES[si].n); },
     s:d=>{ const si=S.seqStyle||0, n=seqSets(si).length, k=clamp((S.seqSet||0)+d,0,n-1); if(k===(S.seqSet||0)) return; applySeq(si,k); kitRebuild('PROGRESSION',SEQ_STYLES[si].n+' '+(k+1)); }},
@@ -2482,7 +2465,7 @@ function applyScale(o){ if(!o) return; snap(); const minor=SCALES[o.sc][2]===3; 
 function trimOf(p){ if(p&&isBuild(p)) return winned(p)?{w:1,a:win(p)[0]/padLen(p),b:win(p)[1]/padLen(p)}:null; return p&&p.src&&p.src.len&&(p.a>1e-6||p.b<p.src.len-1e-6)?{a:p.a/p.src.len,b:p.b/p.src.len}:null; }
 function trimApply(i,t){ const p=pads[i]; if(!p||!t) return; if(t.w){ const L=padLen(p), sv=(+q('#snap').value)||0.25; p.pe=clamp(Math.round(t.b*L/sv)*sv,sv,L); p.ps=clamp(Math.round(t.a*L/sv)*sv,0,p.pe-sv); return; } ensureSrc(p); const L=p.src.len, sv=(+q('#snap').value)||0.25;
   let a=Math.round(t.a*L/sv)*sv, b=Math.round(t.b*L/sv)*sv; b=clamp(b,sv,L); a=clamp(a,0,b-sv); p.a=a; p.b=b;
-  const ep=editPad; editPad=i; noPlay=true; try{ const n=undoStack.length; const ok=rebuildPad(); if(undoStack.length>n) undoStack.pop(); }finally{ noPlay=false; editPad=ep; } }
+  const ep=editPad; editPad=i; noPlay=true; try{ const n=undoStack.length; rebuildPad(); if(undoStack.length>n) undoStack.pop(); }finally{ noPlay=false; editPad=ep; } }
 
 /* SEQUENCE styles: each holds example sets of 8 progressions (degrees: 0 = I, 3 = IV, 4 = V, 5 = vi …) */
 const SEQ_STYLES=[
@@ -2586,7 +2569,7 @@ function kitRebuild(what,val){ if(!kitOk()){ const n=window.mpsLoose?window.mpsL
 
 
 const _rB4=renderBig; renderBig=function(){ const inner=()=>{ const b=q('#bwBody .lib.blk'); return b&&b.parentElement&&b.parentElement.parentElement; }; const w0=inner(), sl=w0?w0.scrollLeft:0, wasLib=src==='lib'; _rB4(); if(wasLib&&src==='lib'&&sl){ const w1=inner(); if(w1){ w1.scrollLeft=sl; requestAnimationFrame(()=>{ w1.scrollLeft=sl; }); } } document.body.classList.toggle('seed',src==='lib'); qa('#chKeys button').forEach(b=>{ b.classList.toggle('kcur',b.textContent===keyPick); if(b.classList.contains('kcur')&&!b.dataset.kp){ b.dataset.kp=1; } }); };
-document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#chKeys button'); if(b) keyPick=b.textContent; if(e.target.closest&&e.target.closest('#chHead,#chKeys')) scI=-1; },true);
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#chKeys button'); if(b) keyPick=b.textContent; },true);
 
 q('#bUndo').addEventListener('click',()=>{ keyPick=''; setTimeout(jogShow,0); });
 /* PROGRESSIONS ONE AT A TIME: a progression cuts off the progression that's playing. Chords ring over anything */
@@ -2606,14 +2589,14 @@ const _sp4=startPad; startPad=function(i){ const p=pads[i]; if(!S.poly&&p&&p.typ
     if(bw.mode==='a') p.ps=clamp(t,0,bw.b0-min); else if(bw.mode==='b') p.pe=clamp(t,bw.a0+min,L);
     else { const w0=bw.b0-bw.a0; let na=clamp(bw.a0+(t-bw.t0),0,L-w0); p.ps=na; p.pe=na+w0; }
     drawTrim(); },true);
-  const bup=e=>{ if(!bw||e.pointerId!==bw.pid) return; e.stopImmediatePropagation(); const p=P(); const m=bw.mode, ch=p&&(win(p)[0]!==bw.a0||win(p)[1]!==bw.b0); bw=null; if(!ch) return;
+  const bup=e=>{ if(!bw||e.pointerId!==bw.pid) return; e.stopImmediatePropagation(); const p=P(); const ch=p&&(win(p)[0]!==bw.a0||win(p)[1]!==bw.b0); bw=null; if(!ch) return;
     const [a,b]=win(p); p.ps=Math.round(a*32)/32; p.pe=Math.round(b*32)/32; snap(); save(); renderPads(); refresh();
     /* WEB 1.10: no message while trimming, the screen itself shows the flags */ };
   c.addEventListener('pointerup',bup,true); c.addEventListener('pointercancel',bup,true);
   c.addEventListener('pointerdown',e=>{ const p=P(); if(!p||probing()||isBuild(p)) return; e.preventDefault(); if(p.hold){ heldStop(); return; } ensureSrc(p); const t=pos(e); edge=Math.abs(t-p.a)<=Math.abs(t-p.b)?'a':'b'; a0=p.a; b0=p.b; pid=e.pointerId; try{c.setPointerCapture(pid);}catch(_){} });
   c.addEventListener('pointermove',e=>{ if(!edge||e.pointerId!==pid) return; const p=P(); if(!p) return; const sv=(+q('#snap').value)||0, st=sv||0.0625; let t=pos(e); if(sv) t=Math.round(t/sv)*sv;
     if(edge==='a') p.a=clamp(t,0,p.b-st); else p.b=clamp(t,p.a+st,p.src.len); drawTrim(); jogShow(); });
-  const up=e=>{ if(!edge||e.pointerId!==pid) return; const p=P(); const ed=edge; edge=null; pid=null; if(!p||(p.a===a0&&p.b===b0)) return;
+  const up=e=>{ if(!edge||e.pointerId!==pid) return; const p=P(); edge=null; pid=null; if(!p||(p.a===a0&&p.b===b0)) return;
     editPad=lastPad; noPlay=true; let ok=true; try{ ok=rebuildPad(); }finally{ noPlay=false; } if(ok===false){ p.a=a0; p.b=b0; } editPad=-1;
     renderPads(); refresh(); /* WEB 1.28: no message after trimming */ };
   c.addEventListener('pointerup',up); c.addEventListener('pointercancel',up); })();
@@ -2935,12 +2918,6 @@ const _rpFit=renderPads; renderPads=function(){ _rpFit(); qa('#padArea .pad .l')
   add(q('#jRing')); qa('.dK').forEach(add); })();
 
 /* PAD OCTAVE in the pad edit header: − / + move the selected pad; with SHIFT, every pad */
-(()=>{ const box=q('#pOct'); if(!box) return; const sg=v=>(v>0?'+':'')+v;
-  const show=()=>{ const p=P(); box.classList.toggle('dis',!p); box.querySelector('b').textContent='OCT '+sg(p?(p.oct||0):0); };
-  box.querySelectorAll('button').forEach(b=>b.addEventListener('pointerdown',e=>{ if(probing()) return; e.preventDefault(); e.stopPropagation(); audio(); const d=+b.dataset.d;
-    if(shiftOn){ if(typeof useShift==='function') useShift(); snap(); let n=0; pads.forEach(p=>{ if(!p) return; p.oct=clamp((p.oct||0)+d,-3,3); n++; }); save(); renderPads(); refresh(); say('ALL PADS',(d>0?'UP':'DOWN')+' AN OCTAVE'); return; }
-    const p=P(); if(!p) return; snap(); p.oct=clamp((p.oct||0)+d,-3,3); save(); renderPads(); refresh(); say('PAD '+(lastPad+1),'OCTAVE '+sg(p.oct)); }));
-  const _rfO=refresh; refresh=function(){ _rfO.apply(this,arguments); try{ show(); }catch(e){} }; show(); })();
 
 /* a quick tap on a humanized pad still plays every note: the release waits for the late ones */
 const _spHd=startPad; startPad=function(i){ const r=_spHd.apply(this,arguments); const p=pads[i], st=active[i]; if(st&&p&&p.fx){ const h=p.fx.humanize||0; st.t0=performance.now(); st.hd=h?h*0.3+15:0; } return r; };
@@ -3185,7 +3162,7 @@ S.smpTrans=0; const _rBS=renderBig; renderBig=function(){ S.trans=0; if(S.view==
 /* SPW (the player window, SEED and SAMPLE): pinch to zoom the chips; the zoom sizes each chip, SAMPLE by slice length */
 (()=>{ const body=q('#bwBody'); const pts=new Map(); let d0=0,z0=1,mid=0,sl0=0;
   const zKey=()=>src==='file'?'spwZf':'spwZl'; const Z=()=>S[zKey()]||1;
-  const size=()=>{ const z=Z(), k=(q('#stage').getBoundingClientRect().width/q('#stage').offsetWidth)||1; const bw=body.clientWidth;
+  const size=()=>{ const z=Z();
     if(src==='file'&&omSlices.length){ window.smpLayout&&window.smpLayout(z); }
     else qa('#bwBody .lib.blk').forEach(b=>{ const w=Math.round(74*z); b.style.setProperty('flex',`0 0 ${w}px`,'important'); b.style.setProperty('min-width',w+'px','important'); }); };
   const _rBz=renderBig; renderBig=function(){ const r=_rBz.apply(this,arguments); try{ size(); }catch(e){} return r; };
@@ -3346,7 +3323,7 @@ function smpShape(ns,len){ const bm=S.smpBass||'bass', ty=S.smpType||'asis'; if(
   gs.forEach(g=>{ const c=segAt(sg,g.s); let bass=null, up=g.ns.slice();
     const lo=up[0]; if(up.length>=2||lo.p<=c.bp+2){ bass=lo; up=up.slice(1); }
     if(up.length>=2&&ty!=='asis'){ const di=scl.indexOf(c.root);
-      if(di>=0){ const n0=up[0], top=Math.max(...up.map(n=>n.p)); let rp=n0.p-PCx(n0.p-c.root); if(rp<n0.p-6) rp+=12; const v=Math.round(up.reduce((a,n)=>a+n.v,0)/up.length), d=Math.max(...up.map(n=>n.d));
+      if(di>=0){ const n0=up[0]; let rp=n0.p-PCx(n0.p-c.root); if(rp<n0.p-6) rp+=12; const v=Math.round(up.reduce((a,n)=>a+n.v,0)/up.length);
         const ons=up.map(n=>n.s).sort((a,b)=>a-b), end=Math.max(...up.map(n=>n.s+n.d));
         up=CTYPES[ty].map((k,j)=>{ const st=di+k, o=Math.floor(k/scl.length), s0=ons[Math.min(j,ons.length-1)]; return {p:rp+PCx(scl[st%scl.length]-c.root)+12*o,s:s0,d:Math.max(0.05,end-s0),v}; }); } }
     if(bm==='noroot'){ const q2=up.filter(n=>PCx(n.p)!==c.root); if(q2.length>=2) up=q2; }
@@ -3806,13 +3783,13 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
   new MutationObserver(()=>{ if(!busy) later(false); }).observe(document.body,{childList:true,subtree:true,characterData:true});
   addEventListener('resize',()=>setTimeout(()=>run(true),200)); setTimeout(()=>run(true),400); setTimeout(()=>run(true),1600); window.mpsFitText=()=>run(true); }
 /* WEB 1.30: holding SHIFT shows each button's second job: STOP → CLEAR / PADS, MIDI EDIT's OCT → ALL PADS (its − / + move every pad), SAMPLE's − / + under the jog → NUDGE / − and NUDGE / + */
-{ const sb=q('#bShift'); const stp=q('#bStop'), oc=q('#pOct'), jpm=q('#jPM'); const keep=new WeakMap();
+{ const sb=q('#bShift'); const stp=q('#bStop'), jpm=q('#jPM'); const keep=new WeakMap();
   const set=(el,html)=>{ if(!el) return; if(!keep.has(el)) keep.set(el,el.innerHTML); el.innerHTML=html; el.classList.add('shAlt'); };
   const back=el=>{ if(el&&keep.has(el)){ el.innerHTML=keep.get(el); keep.delete(el); el.classList.remove('shAlt'); } };
   const apply=()=>{ const on=sb&&sb.classList.contains('on');
-    if(on){ set(stp,'<span class="two">CLEAR<br>PADS</span>'); if(!document.body.classList.contains('probe')) set(q('#bAnalyze'),'ANALYZE'); if(oc){ const lb=oc.querySelector('b'); if(lb) set(lb,'ALL PADS'); }
+    if(on){ set(stp,'<span class="two">CLEAR<br>PADS</span>'); if(!document.body.classList.contains('probe')) set(q('#bAnalyze'),'ANALYZE');
       if(jpm&&src==='file') jpm.querySelectorAll('button').forEach((b,k)=>set(b,'<span class="two">NUDGE<br>'+(k===0?'−':'+')+'</span>')); }
-    else { back(stp); back(q('#bAnalyze')); if(window.__infoUpd) setTimeout(window.__infoUpd,0); if(oc) back(oc.querySelector('b')); if(jpm) jpm.querySelectorAll('button').forEach(back); }
+    else { back(stp); back(q('#bAnalyze')); if(window.__infoUpd) setTimeout(window.__infoUpd,0); if(jpm) jpm.querySelectorAll('button').forEach(back); }
     if(window.mpsFitText) setTimeout(window.mpsFitText,0); };
   if(sb) new MutationObserver(apply).observe(sb,{attributes:true,attributeFilter:['class']}); }
 /* WEB 1.33 / 1.36: the player window animates when SEED and SAMPLE swap. Taps are never blocked.
@@ -4207,7 +4184,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     const n=S.kitSlot, name=(KB.name||'').trim()||('KIT '+(n+1)), rec={name,names:KB.names.slice(),files:KB.files.slice()};
     await idbPut('slot'+n,rec); S.kitSlots[n]={name,count:cnt}; KB.name=name;
     const bk=bank(); let onBank=false; if(isKitBank(bk)){ kits[bk]={name,names:KB.names.slice(),bufs:KB.bufs.slice()}; await idbPut('bank'+bk,rec); if(S.kitFx) S.kitFx[bk]=[]; onBank=true; try{ drawKit(); draw(); }catch(_){} }
-    keep(); kbDraw(); say('SAVED TO KIT '+(n+1),onBank?'AND ON BANK '+'ABCD'[bk]:'HOLD A BANK AND PICK KIT BANK TO USE IT'); });
+    keep(); kbDraw(); say('SAVED TO KIT '+(n+1),onBank?'AND ON BANK '+'ABCD'[bk]:'HOLD THE BANK AND PICK KIT TO USE IT'); });
   window.__kbDraw=kbDraw; window.mpsKB=KB;
 
   /* ---------- sound ---------- */
@@ -4361,7 +4338,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
       <div id="sqMPanel"></div></div></div>
     <input type="file" id="sqFile" accept="audio/*,.wav,.mp3,.m4a,.aif,.aiff,.caf" multiple style="display:none">`;
   const $=s=>L.querySelector(s);
-  const place=()=>{ const big=q('#bigGlass'), kb=q('#kb'); if(!big||!kb) return; const a=R(big), k=R(kb);
+  const place=()=>{ const big=q('#bigGlass'), kb=q('#kb'); if(!big||!kb) return; const a=R(big);
     const bz=big.closest('.bezel'), A=bz?R(bz):a; Object.assign($('#sqView').style,{left:A.l+'px',top:A.t+'px',width:A.w+'px',height:A.h+'px'});
     /* WEB 1.58: one panel from the top of the jog to the bottom of the dials: sequence pads fill the top, the looper controls sit below */
     const ds=['#jogU','#dl0','#dl1','#dl2'].map(x=>q(x)).filter(Boolean); if(ds.length){ const rs=ds.map(R), l=Math.min(...rs.map(r=>r.l)), t=Math.min(...rs.map(r=>r.t)), rr=Math.max(...rs.map(r=>r.l+r.w)), bb=Math.max(...rs.map(r=>r.t+r.h)), dH=rs.length>1?(bb-rs[1].t):400;
@@ -4392,7 +4369,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   const flash=i=>{ const d=KL.querySelector(`.sqD[data-i="${i}"]`); if(!d) return; d.classList.add('hit'); setTimeout(()=>d.classList.remove('hit'),110); };
   const LENS=[[1,'1'],[2,'2'],[4,'4'],[8,'8']];
   const PLAY_IC='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>', PAUSE_IC='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor"/></svg>';
-  const draw=()=>{ if(!on()) return; const i=SQ.lit, s=SQ.seqs[i], r=run[i], b=bank(), k=kitOf(b); if(window.__sqStrip!==i){ try{ renderStrip(); }catch(_){} }
+  const draw=()=>{ if(!on()) return; const i=SQ.lit, s=SQ.seqs[i], r=run[i]; if(window.__sqStrip!==i){ try{ renderStrip(); }catch(_){} }
     $('#sqName').textContent='SEQ '+(i+1)+(r.st==='armed'?' · PLAY TO RECORD':r.st==='rec'?' · RECORDING':r.st==='dub'?' · OVERDUB':'');
     /* WEB 1.69: BARS lights the sequence's real length once it has one (a length not on the buttons shows as its own number) */
     const nb=s.len>0?Math.round(s.len/4*100)/100:(s.lenSet||0), onL=LENS.some(([v])=>v===nb);
@@ -4484,13 +4461,13 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   const KE=document.createElement('div'); KE.id='kitEdit'; st.appendChild(KE);
   const KN=[['pitch','PITCH',-24,24,1,v=>v===0?'0 ST':(v>0?'+':'')+v+' ST',1],['level','LEVEL',0,150,1,v=>v+'%'],['pan','PAN',-100,100,1,v=>v===0?'C':(v<0?'L ':'R ')+Math.abs(v),1]];
   const knobSvg='<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="#424C60"/><path class="kTrk" fill="none" stroke="#313043" stroke-width="4" stroke-linecap="round"/><path class="kArc" fill="none" stroke="#7EB3D2" stroke-width="4" stroke-linecap="round"/><line class="kPtr" x1="24" y1="24" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/></svg>';
-  KE.innerHTML=`<div class="keHead"><b id="keName">PAD 1</b><span id="keKit"></span></div><div class="keWv"><canvas id="keEnv"></canvas></div><div class="keKnobs"><div class="keInfo"><small id="kePad">PAD 1</small><b id="keSnd"></b></div>`+
+  KE.innerHTML=`<div class="keHead"></div><div class="keWv"><canvas id="keEnv"></canvas></div><div class="keKnobs"><div class="keInfo"><small id="kePad">PAD 1</small><b id="keSnd"></b></div>`+
     KN.map(([k,l])=>`<div class="keK" data-k="${k}" data-probe="${l}: for the highlighted drum pad. Drag up or down. Double tap to reset.">${knobSvg}<b>${l}</b><small></small></div>`).join('')+`</div>`;
   /* WEB 1.64: the pad and kit sit on the MIDI EDIT line, to the right of the title; the waveform starts right under it */
-  const kePlace=()=>{ const li=q('#lowIn'), nm=q('#pName'); if(!li||!nm) return; const row=nm.parentElement||nm, a=R(li), n=R(nm), w=R(row);
+  const kePlace=()=>{ const li=q('#lowIn'), nm=q('#pName'); if(!li||!nm) return; const row=nm.parentElement||nm, a=R(li), w=R(row);
     const top=w.t, bot=a.t+a.h-6; Object.assign(KE.style,{left:(a.l+12)+'px',width:(a.w-24)+'px',top:top+'px',height:Math.max(80,bot-top)+'px'});
     /* WEB 1.85: knobs size to the panel, so the waveform keeps its room on a short screen */ KE.style.setProperty('--kn',Math.round(Math.max(44,Math.min(74,(bot-top)*0.24)))+'px');
-    const hd=KE.querySelector('.keHead'); hd.style.height=w.h+'px'; hd.style.paddingLeft=(n.l+n.w-a.l-12+16)+'px'; };
+    const hd=KE.querySelector('.keHead'); hd.style.height=w.h+'px'; };
   /* the waveform, as peaks per pixel column, kept per buffer and width */
   const pkCache=new WeakMap();
   const peaks=(buf,n)=>{ let m=pkCache.get(buf); if(m&&m.n===n) return m.p; const d=buf.getChannelData(0), L=d.length, p=new Float32Array(n);
@@ -4521,7 +4498,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     ['A','D','S','R'].forEach(k=>{ const [x,y]=keN[k]; node(x,y,k==='S',keDrag===k?'#DC7B78':'#FFFFFF'); g.fillStyle='#313043'; g.fillText(k,x,y+0.5); }); };
   const kArc=(a0,a1)=>{ const P=a=>[24+16*Math.cos(a),24+16*Math.sin(a)], [x0,y0]=P(a0), [x1,y1]=P(a1); return `M${x0.toFixed(2)} ${y0.toFixed(2)}A16 16 0 ${Math.abs(a1-a0)>Math.PI?1:0} ${a1>a0?1:0} ${x1.toFixed(2)} ${y1.toFixed(2)}`; };
   const keDraw=()=>{ const kb=document.body.classList.contains('kitBank'); if(!kb) return; kePlace(); const b=bank(), k=kitOf(b), f=kfx(b,kitSel), nm=k&&k.names&&k.names[kitSel];
-    q('#keName').textContent=''; q('#keKit').textContent=''; /* WEB 1.89: pad number and sound name sit at the bottom left */ q('#kePad').textContent='PAD '+(kitSel+1); q('#keSnd').textContent=nm?String(nm).toUpperCase():'EMPTY';
+    /* WEB 1.89: pad number and sound name sit at the bottom left */ q('#kePad').textContent='PAD '+(kitSel+1); q('#keSnd').textContent=nm?String(nm).toUpperCase():'EMPTY';
     KE.querySelectorAll('.keK').forEach(el=>{ const [key,,mn,mx,,fmt,bi]=KN.find(x=>x[0]===el.dataset.k), v=f[key], pp=(v-mn)/(mx-mn), A0=Math.PI-Math.asin(0.4), A1=2*Math.PI+Math.asin(0.4), av=A0+(A1-A0)*pp, c0=A0+(A1-A0)*(bi?0.5:0);
       el.querySelector('.kTrk').setAttribute('d',kArc(A0,A1)); el.querySelector('.kArc').setAttribute('d',Math.abs(av-c0)<0.01?'':kArc(Math.min(av,c0),Math.max(av,c0)));
       const pt=el.querySelector('.kPtr'); pt.setAttribute('x2',(24+13*Math.cos(av)).toFixed(2)); pt.setAttribute('y2',(24+13*Math.sin(av)).toFixed(2)); el.querySelector('small').textContent=fmt(v); });
@@ -4615,7 +4592,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   /* LOAD KIT is off the player window for now (WEB 1.52); the loader stays for its new home */
   $('#sqFile').addEventListener('change',async e=>{ if(kits[bank()]){ e.target.value=''; say('BANK '+'ABCD'[bank()],'ITS KIT LAYER IS FULL'); return; } const fs=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).slice(0,16); e.target.value=''; if(!fs.length) return;
     const b=bank(), abs=await Promise.all(fs.map(f=>f.arrayBuffer())), bufs=await Promise.all(abs.map(decode)), names=fs.map(f=>f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').toUpperCase().slice(0,16));
-    const ok=bufs.filter(Boolean).length; if(!ok){ say('LOAD KIT','THOSE FILES COULD NOT BE READ'); return; }
+    const ok=bufs.filter(Boolean).length; if(!ok){ say('LOAD FILES','THOSE FILES COULD NOT BE READ'); return; }
     while(bufs.length<16){ bufs.push(null); names.push(''); abs.push(null); }
     kits[b]={name:'KIT · '+ok+' SOUNDS',names,bufs}; idbPut('bank'+b,{name:kits[b].name,names,files:abs}); types()[b]='kit'; keep(); drawKit(); draw(); say('BANK '+'ABCD'[b],ok+' SOUNDS LOADED'); });
 
@@ -4682,7 +4659,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
       else { const rec=await idbGet('slot'+k); if(!rec||!rec.files){ say('KIT '+(k+1),'NOTHING SAVED HERE YET · BUILD KIT MAKES ONE'); return false; }
         const bufs=await Promise.all(rec.files.map(f=>f?decode(f):null)); kits[b]={name:rec.name||('KIT '+(k+1)),names:rec.names||[],bufs}; idbPut('bank'+b,rec); }
       S.bankKit[b]=k; if(S.kitFx) S.kitFx[b]=[]; types()[b]='kit'; return true; };
-    pop.addEventListener('pointerdown',async e=>{ const t=e.target.closest('button'); if(!t||t.disabled) return; e.preventDefault(); e.stopPropagation(); const b=cur; const pg=t.closest('.bpPage'), kind=pg&&pg.dataset.kind;
+    pop.addEventListener('pointerdown',async e=>{ const t=e.target.closest('button'); if(!t||t.disabled) return; e.preventDefault(); e.stopPropagation(); const b=cur; const pg=t.closest('.bpPage');
       const lit=()=>{ if(pg) pg.querySelectorAll('.bpT').forEach(x=>x.classList.toggle('on',x===t)); };
       if(t.dataset.p){ show(b,t.dataset.p,'fwd'); return; }
       const go=t.dataset.go;
