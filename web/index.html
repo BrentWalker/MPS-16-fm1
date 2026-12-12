@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.05">
+<meta name="mps16-web-build" content="2.06">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -1036,7 +1036,7 @@ body.kitBank #bSnap,body.seqOn #bSnap{visibility:hidden!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.05</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.06</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -4249,7 +4249,8 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   const wrapT=(t,L)=>{ let x=((t%L)+L)%L; if(x>=L-1e-6) x=0; return x; };
   const effT=(s,h,ctr)=>{ const L=s.len; let t=h.t; if(!(L>0)) return t; const f=fxOf(s);
     if(f.spread) t=ctr+(t-ctr)*spK(f.spread);
-    if(f.q){ const gq=Math.round(t/Q)*Q; t+=(gq-t)*f.q/100; }
+    /* WEB 2.06: QUANTIZE never carries a hit across the loop's end onto beat 1 (that sounded like a note that wasn't played); it snaps to the last 1/16 instead */
+    if(f.q){ let gq=Math.round(t/Q)*Q; if(gq>=L-1e-6&&t<L) gq=L-Q; t+=(gq-t)*f.q/100; }
     if(f.shift) t+=f.shift; return wrapT(t,L); };
   /* an overdub lands where you heard it: undo the shift and the spread */
   const rawT=(s,t)=>{ const f=fxOf(s), L=s.len; t-=f.shift; if(f.spread){ const c=ctrOf(s); t=c+(t-c)/spK(f.spread); } return wrapT(t,L); };
@@ -4285,8 +4286,9 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   const estimate=D=>{ const cur=bpmNow(); let best=null; [1,2,4,8].forEach(n=>{ const b=n*4*60/D, out=b<70?70-b:b>160?b-160:0, sc=out*10+Math.abs(b-cur); if(!best||sc<best.sc) best={n,b,sc}; }); return best; };
   const roundUp=e=>{ for(const n of [1,2,4,8,16]) if(e<=n+1e-6) return n; return 16; };
   const close=(i,now)=>{ const r=run[i], s=SQ.seqs[i];
-    if(r.free){ const D=now-r.T0, est=estimate(D), bpm=Math.round(est.b); const scale=est.n*4/D; s.hits.forEach(h=>{ h.t=h.t*scale; });
-      setTempo(bpm); s.len=est.n*4; r.free=false; SQ.master=i; trStart(now,s.len); s.anchor=0; r.startB=0; r.untilB=s.len; r.st='play'; keep(); say('SEQ '+(i+1),est.n+(est.n===1?' BAR':' BARS')+' · '+bpm+' BPM'); return; }
+    /* WEB 2.06: the first loop keeps your tempo and its length is where you tapped, to the nearest beat. It no longer guesses bars or a new tempo */
+    if(r.free){ const D=now-r.T0, bl=B(), beats=Math.max(1,Math.round(D/bl)); s.hits.forEach(h=>{ h.t=h.t/bl; if(h.t>=beats) h.t-=beats; if(h.t<0) h.t=0; });
+      const bpm=Math.round(bpmNow()), est={n:beats/4}; s.len=beats; r.free=false; SQ.master=i; trStart(now,s.len); s.anchor=0; r.startB=0; r.untilB=s.len; r.st='play'; keep(); say('SEQ '+(i+1),est.n+(est.n===1?' BAR':' BARS')+' · '+bpm+' BPM'); return; }
     const el=(trB(now)-r.startB)/4, n=s.lenSet&&el>=s.lenSet-1e-6?s.lenSet:roundUp(Math.max(el,0.01)); r.endB=r.startB+Math.min(n,s.lenSet||16)*4; };
   /* WEB 2.05: a BARS pick (1, 2, 4, 8) is for the next recording only. It clears once that recording closes, on CLEAR, and after a resize,
      so a later recording closes when you tap unless you pick BARS again */
@@ -4348,7 +4350,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
       while(from<toB){ const rel=from-r.startB, k=Math.floor(rel/s.len+1e-9), cs=r.startB+k*s.len, ce=Math.min(cs+s.len,toB); if(r.st==='once'&&k>0){ stopSeq(i); draw(); break; }
         if(ce<=from){ from=cs+s.len; continue; }
         const ctr=ctrOf(s), lf=lenF(s), vf=velF(s);
-        s.hits.forEach(h=>{ const hb=cs+effT(s,h,ctr); if(!(hb>=from-1e-6&&hb<ce)) return; const ht=tAt(TR.c,hb);
+        s.hits.forEach(h=>{ const hb=cs+effT(s,h,ctr); if(!(hb>=from-1e-6&&hb<ce)) return;  const ht=tAt(TR.c,hb);
           if(!h.k) hitAt(h.b,h.p,(h.v||110)*vf,ht,lf);
           else { const ms=Math.max(0,(ht-ctx.currentTime)*1000), d=(h.d||0.25)*lf; if(h.k==='pad') setTimeout(()=>padAt(h.b,h.p,d,vf),ms); else if(h.k==='key') setTimeout(()=>keyAt(h,lf,vf),ms); else if(h.k==='seq'&&h.s!==i) setTimeout(()=>launch(h.s,d,hb),ms); } });
         from=ce; }
@@ -4587,23 +4589,28 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     ['q','QUANTIZE',0,100,1,'#DC7B78',v=>v?v+'%':'OFF'],
     ['vel','VELOCITY',0,150,1,'#7C5D48',v=>v+'%']];
   const SFXP={shift:'SHIFT: slides this sequence up to an eighth of a beat earlier or later (the whole fader is a sixteenth of a bar).',spread:'SPREAD: from the first note, which stays put: pulls the hits up to 18.75% closer, or spreads them up to 18.75% further apart.',len:'LENGTH: notes and samples shorter or longer.',q:'QUANTIZE: 0 is off, 100 snaps every hit to 1/16, 50 moves it halfway.',vel:'VELOCITY: every hit softer or harder, keeping your dynamics.'};
-  const seqStrip=()=>{ const box=q('#fxs'); if(!box) return; box.innerHTML=''; box.classList.add('sqFx'); const i=SQ.lit, s=SQ.seqs[i], f=fxOf(s); window.__sqStrip=i;
+  /* WEB 2.06: the faders are built once per sequence. A redraw (it came at every loop pass) only moves them to their values, so they no
+     longer jump to the top or bottom and a drag in progress keeps going. They always read the sequence's current settings */
+  const seqStrip=()=>{ const box=q('#fxs'); if(!box) return; const i=SQ.lit, s=SQ.seqs[i];
+    if(box.classList.contains('sqFx')&&box._sqI===i&&box.querySelectorAll('.fx1').length===SFX.length){ window.__sqStrip=i; const emp=!(s.len>0&&s.hits.length);
+      box.querySelectorAll('.fx1').forEach(x=>{ x.classList.toggle('off',emp); if(x._show) x._show(); }); return; }
+    box.innerHTML=''; box.classList.add('sqFx'); box._sqI=i; const F=()=>fxOf(SQ.seqs[i]); window.__sqStrip=i;
     const w=q('#fxWho'); if(w) w.textContent='· SEQ '+(i+1);
     SFX.forEach(([key,lab,mn,mx,stp,col,fmt,bi])=>{ const d=document.createElement('div'); d.className='fx1'; d.dataset.probe=SFXP[key]+' Double tap to reset.';
       d.innerHTML=`<b>${lab}</b><div class="tr"><div class="fl" style="background:${col}"></div><div class="th"></div></div><small class="mono" style="color:#FFFFFF;opacity:.8"></small>`;
       const tr=d.querySelector('.tr'), fl=d.querySelector('.fl'), th=d.querySelector('.th'), sm=d.querySelector('small');
-      const show=()=>{ const v=f[key], pp=(v-mn)/(mx-mn), TH=(tr.clientHeight||122), U=TH-6; th.style.top=((TH-22)*(1-pp))+'px';
+      const show=()=>{ if(!tr.clientHeight){ requestAnimationFrame(()=>{ if(tr.clientHeight) show(); }); } const v=F()[key], pp=(v-mn)/(mx-mn), TH=(tr.clientHeight||122), U=TH-6; th.style.top=((TH-22)*(1-pp))+'px';
         if(bi){ const c0=(0-mn)/(mx-mn); fl.style.bottom=(3+Math.min(pp,c0)*U)+'px'; fl.style.height=(Math.abs(pp-c0)*U)+'px'; } else { fl.style.bottom='3px'; fl.style.height=(pp*U)+'px'; }
         sm.textContent=fmt(v); };
-      const setV=v=>{ f[key]=Math.max(mn,Math.min(mx,Math.round(v/stp)*stp)); if(key==='shift') f[key]=Math.round(f[key]*10000)/10000; keep(); show(); try{ draw(); }catch(_){} };
+      const setV=v=>{ F()[key]=Math.max(mn,Math.min(mx,Math.round(v/stp)*stp)); if(key==='shift') F()[key]=Math.round(F()[key]*10000)/10000; keep(); show(); try{ draw(); }catch(_){} };
       const from=e=>{ const r=tr.getBoundingClientRect(); setV(mn+(mx-mn)*Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height))); };
       let down=false, lastT=0;
       /* WEB 1.69: the whole fader column takes the touch, and a grab moves the fader from where it is (no jump) */
       let y0=0, v0=0;
       d.addEventListener('pointerdown',e=>{ if(typeof probing==='function'&&probing()) return; e.preventDefault(); if(d.classList.contains('off')) return; const t=performance.now(); if(t-lastT<320){ setV(FXD[key]); lastT=0; return; } lastT=t; down=true; try{ d.setPointerCapture(e.pointerId); }catch(_){}
-        const r=tr.getBoundingClientRect(), thY=th.getBoundingClientRect(); y0=e.clientY; v0=f[key];
+        const r=tr.getBoundingClientRect(), thY=th.getBoundingClientRect(); y0=e.clientY; v0=F()[key];
         /* a touch on the track away from the thumb moves it there; a touch on or near the thumb just grabs it */
-        if(e.clientY>=r.top&&e.clientY<=r.bottom&&Math.abs(e.clientY-(thY.top+thY.height/2))>24){ from(e); v0=f[key]; } });
+        if(e.clientY>=r.top&&e.clientY<=r.bottom&&Math.abs(e.clientY-(thY.top+thY.height/2))>24){ from(e); v0=F()[key]; } });
       d.addEventListener('pointermove',e=>{ if(!down) return; const r=tr.getBoundingClientRect(); setV(v0+(y0-e.clientY)/r.height*(mx-mn)); });
       ['pointerup','pointercancel'].forEach(x=>d.addEventListener(x,()=>{ down=false; }));
       d._show=show; box.appendChild(d); requestAnimationFrame(show); show(); }); { const emp=!(s.len>0&&s.hits.length); box.querySelectorAll('.fx1').forEach(x=>x.classList.toggle('off',emp)); } };
