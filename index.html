@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.06">
+<meta name="mps16-web-build" content="2.07">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -1036,7 +1036,7 @@ body.kitBank #bSnap,body.seqOn #bSnap{visibility:hidden!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.06</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.07</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -1538,7 +1538,12 @@ $('#demo').onclick=()=>{ audio(); demoSong(); };
 /* ---------- pad edit mode ---------- */
 let editMode=false, editPad=-1, pdrag=null, pph=null;
 const pmode=it=>it.mode&&it.mode!=='global'?it.mode:S.phraseMode;
-function buildItem(src,a,b,tag){ const ns=src.notes.filter(n=>n.s>=a-1e-6&&n.s<b-1e-6).map(n=>({p:n.p,s:n.s-a,d:Math.min(n.d,b-n.s),v:n.v}));
+/* WEB 2.07: a played MIDI file is a little early or late. A note that starts just before a slice's end (up to a 1/32) belongs to the
+   next slice, and one just before its start belongs to this one, starting on its downbeat. That stops a stray note of the next chord
+   playing at the end of a pad (and every pass when it loops) */
+const slTol=(a,b)=>Math.min(0.125,(b-a)*0.08);
+const inSlice=(n,a,b)=>{ const t=slTol(a,b); return n.s>=a-t-1e-6&&n.s<b-t-1e-6; };
+function buildItem(src,a,b,tag){ const ns=src.notes.filter(n=>inSlice(n,a,b)).map(n=>{ const s0=Math.max(a,n.s); return {p:n.p,s:s0-a,d:Math.max(0.05,Math.min(n.d-(s0-n.s),b-s0)),v:n.v}; });
   if(!ns.length) return null; const len=b-a, ps=[...new Set(ns.map(n=>n.p))].sort((x,y)=>x-y);
   const base={tag,len,notes:ns,src,a,b};
   if(ps.length>=2&&ns.every(n=>n.s-ns[0].s<0.1)) return Object.assign(base,{type:'chord',name:tag+' '+chordName(ps),pitches:ps,vel:Math.round(avg(ns.map(n=>n.v)))});
@@ -2301,7 +2306,7 @@ function drawTrim(){ const c=q('#trimCv'); if(!c) return; const dpr=window.devic
   const len=s.len||1, a=p.src?p.a:0, b=p.src?p.b:len, ns=s.notes||[]; if(!ns.length) return;
   const lo=Math.min(...ns.map(n=>n.p)), hi=Math.max(...ns.map(n=>n.p))+1, sp=Math.max(12,hi-lo), X=t=>t/len*W, Y=pp=>H-8-(pp-lo)/sp*(H-16);
   g.fillStyle='#313043'; g.fillRect(X(a),0,X(b)-X(a),H);
-  const cols=['#7EB3D2','#DC7B78','#ADCFDE']; ns.forEach(n=>{ const inn=n.s>=a-1e-6&&n.s<b-1e-6; g.fillStyle=inn?cols[((n.p%12)+12)%3]:'#57556F'; g.fillRect(X(n.s),Y(n.p)-2,Math.max(3,X(n.s+n.d)-X(n.s)-1),4); }); g.fillStyle='rgba(87,85,111,.35)'; g.fillRect(0,0,X(a),H); g.fillRect(X(b),0,W-X(b),H);
+  const cols=['#7EB3D2','#DC7B78','#ADCFDE']; ns.forEach(n=>{ const inn=inSlice(n,a,b); g.fillStyle=inn?cols[((n.p%12)+12)%3]:'#57556F'; g.fillRect(X(n.s),Y(n.p)-2,Math.max(3,X(n.s+n.d)-X(n.s)-1),4); }); g.fillStyle='rgba(87,85,111,.35)'; g.fillRect(0,0,X(a),H); g.fillRect(X(b),0,W-X(b),H);
   const xa=Math.max(0,X(a)-1), xb=Math.min(W-4,X(b)-2); g.fillStyle='#ADCFDE'; g.fillRect(xa,0,4,H); g.fillRect(xa,0,18,24); g.fillStyle='#DC7B78'; g.fillRect(xb,0,4,H); g.fillRect(xb-14,H-24,18,24); }
 
 /* the track lane: the file's parts. Tap: on / off. Hold: solo (hold again: all on) */
