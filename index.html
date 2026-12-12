@@ -10,8 +10,8 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.08">
-<!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93, WEB 2.07 is the branch web-2.07. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel; everything after 2.07 starts the WHAT, HOW, WHERE pad model. -->
+<meta name="mps16-web-build" content="2.09">
+<!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93, WEB 2.07 is the branch web-2.07. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel; 2.08 tried the WHAT, HOW, WHERE pad model; 2.09 is 2.07 again. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
 <title>MPS-16 ver WEB</title>
@@ -935,12 +935,6 @@ body.kitBank #lowIn>*:not(.pnRow):not(#msg):not(#probeOut){visibility:hidden!imp
 #lowIn div.pnRow:has(>#pName) #bSnap{position:absolute;right:58px;top:0}
 #pInfo{padding-right:58px;box-sizing:border-box}
 body.kitBank #bSnap,body.seqOn #bSnap{visibility:hidden!important}
-#fxs.pb8:has(.stk){grid-template-columns:62px 52px repeat(5,minmax(0,1fr))!important}
-#fxs.pb8 .stk{gap:4px!important;justify-content:space-between}
-#fxs.pb8 .stk button{height:auto!important;flex:1 1 0;min-height:22px;max-height:34px}
-#fxs.pb8 .stk.trg button{background:#424C60}
-#fxs.pb8 .fx1 b{font-size:9px!important;white-space:nowrap;letter-spacing:.02em}
-#fxs.pb8 .stk.trg button.on{background:#7EB3D2;color:#313043;border-color:#7EB3D2}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
 </head>
@@ -1042,7 +1036,7 @@ body.kitBank #bSnap,body.seqOn #bSnap{visibility:hidden!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.08</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.09</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -2623,7 +2617,7 @@ const _sp4=startPad; startPad=function(i){ const p=pads[i]; if(!S.poly&&p&&p.typ
   c.addEventListener('pointerup',up); c.addEventListener('pointercancel',up); })();
 
 /* ===== BUILD MODE faders (library and chord-builder pads): STRUM, HUMANIZE, LENGTH, INVERSION, for the picked pad. LOCK ===== */
-const isBuild=p=>!!p; /* WEB 2.08: every pad plays the same way in SEED and SAMPLE */
+const isBuild=p=>!!p&&(p._sl==null||src==='file');
 const INV_N=['ROOT','1ST','2ND','3RD'];
 function invPs(ps,k){ let a=[...ps].sort((x,y)=>x-y); for(let j=0;j<k&&a.length>1;j++){ a=a.slice(1).concat(a[0]+12).sort((x,y)=>x-y); } return a; }
 function groupsOf(ns){ const g=[]; [...ns].sort((a,b)=>a.s-b.s||a.p-b.p).forEach(n=>{ const last=g[g.length-1]; if(last&&Math.abs(n.s-last.s)<0.03) last.ns.push(n); else g.push({s:n.s,ns:[n]}); }); return g; }
@@ -2644,7 +2638,7 @@ const BF={
  humanize:{label:'HUMANIZE',c:'#DC7B78',min:0,max:100,step:5,get:p=>fxg(p,'humanize',0),set:(p,v)=>p.fx.humanize=v,fmt:v=>v?v+'%':'OFF'},
  lenC:{label:'LENGTH',c:'#ADCFDE',list:CHL,names:CHN,get:p=>fxg(p,'clen',0),set:(p,v)=>p.fx.clen=v},
  lenP:{label:'LENGTH',c:'#ADCFDE',min:10,max:200,step:10,get:p=>Math.round(fxg(p,'length',S.gate)*100),set:(p,v)=>p.fx.length=v/100,fmt:v=>v+'%'},
- inv:{label:'INVERT',c:'#7C5D48',list:[0,1,2,3],names:INV_N,get:p=>fxg(p,'inv',0),set:(p,v)=>{ p.fx.inv=v; applyInv(p); }},
+ inv:{label:'INVERSION',c:'#7C5D48',list:[0,1,2,3],names:INV_N,get:p=>fxg(p,'inv',0),set:(p,v)=>{ p.fx.inv=v; applyInv(p); }},
  vel:{label:'VELOCITY',c:'#ADCFDE',min:0,max:150,step:5,get:p=>p.level==null?100:p.level,set:(p,v)=>{ p.level=v; },fmt:v=>v+'%'}};
 /* LINKED PADS: SHIFT + tap pads to link them; the stack and the faders change all of them */
 let linked=new Set(); window.__lnk=()=>linked;
@@ -2715,7 +2709,7 @@ function perform(p,ns){ const f=p.fx||{}, bm=beatMs(), out=[]; const gs=groupsOf
 const _pp=playPhrase; playPhrase=function(item,st,i){ if(!item||!isBuild(item)) return _pp(item,st,i); const f=item.fx||{};
   let ns=(f.strum||(f.arp&&f.arp!=='off'))?perform(item,item.notes):item.notes; let len=item.len;
   if(winned(item)){ const [a,b]=win(item); ns=windowNotes(ns,a,b); len=b-a; }
-  const tp=PROG_BPM()/(S.bpm||80); /* WEB 2.08: no SPEED; every pad follows the tempo */ if(Math.abs(tp-1)>1e-6){ ns=ns.map(n=>({...n,s:n.s/tp,d:n.d/tp})); len=len/tp; }
+  const tp=(f.bpm||PROG_BPM())/(S.bpm||80); if(Math.abs(tp-1)>1e-6){ ns=ns.map(n=>({...n,s:n.s/tp,d:n.d/tp})); len=len/tp; }
   if(ns===item.notes&&len===item.len) return _pp(item,st,i); return _pp({...item,notes:ns,len},st,i); };
 const _sp5=startPad; startPad=function(i){ const r=_sp5(i); const p=pads[i]; if(p&&isBuild(p)&&p.type==='chord'&&active[i]){ const st=active[i]; const [a,b]=win(p);
   const ring=(p.fx&&p.fx.clen)?Math.min(p.fx.clen,winned(p)?b-a:1e9):(winned(p)?b-a:0); if(ring) st.timers.push(setTimeout(()=>{ if(active[i]===st) stopPad(i); },ring*beatMs())); } return r; };
@@ -3038,23 +3032,20 @@ const _rlHd=releasePad; releasePad=function(i){ const st=active[i]; if(st&&st.hd
    A value: 1-16 a MIDI channel; -1 .. -10 one of the 10 sounds */
 let midiCtx=null;
 (()=>{ const col=ch=>ch>0?'#ADCFDE':'#DC7B78';
-  const DEF={chord:-2,prog:-2,pad:-2,padKb:-6,seedKb:-1,seedCh:-2};   /* KEYS, STRINGS, BASS, WARM, KEYS */
+  const DEF={chord:-2,prog:-4,padKb:-6,seedKb:-1,seedCh:-2};   /* KEYS, STRINGS, BASS, WARM, KEYS */
   const vName=v=>v>0?'CH '+v:(SOUNDS[-v-1]||SOUNDS[0]).n;
   const M=()=>{ if(!S.midiMap) S.midiMap={g:{},it:{}}; S.midiMap.g=S.midiMap.g||{}; S.midiMap.it=S.midiMap.it||{}; return S.midiMap; };
-  const GROUPS=[['seedKb','SEED KEYBOARD'],['seedCh','SEED CHORDS'],['padKb','PAD KEYBOARD'],['pad','PADS']];
-  /* WEB 2.08: WHERE. A pad plays its own sound or channel if it has one (p.voice), else its bank's voice, else KEYS. No more pad rows */
-  const bankV=b=>{ const bb=b!=null?b:(window.mpsBanks&&window.mpsBanks.cur?window.mpsBanks.cur():0), bv=S.bankVoice&&S.bankVoice[bb]; if(bv&&bv.t==='synth') return -(bv.s+1); if(bv&&bv.t==='midi') return bv.ch; return null; };
-  const chOf=(g,k,b,pv)=>{ const m=M(); if(g==='chord'||g==='prog') g='pad';
-    if(g==='pad'){ if(pv!=null) return pv; const bv=bankV(b); return bv!=null?bv:DEF.pad; }
-    if(k&&m.it[k]) return m.it[k];
-    if(false&&S.bankVoice){ const bb=b!=null?b:(window.mpsBanks&&window.mpsBanks.cur?window.mpsBanks.cur():0), bv=S.bankVoice[bb]; if(bv&&bv.t==='synth') return -(bv.s+1); if(bv&&bv.t==='midi') return bv.ch; }
+  const GROUPS=[['seedKb','SEED KEYBOARD'],['seedCh','SEED CHORDS'],['padKb','PAD KEYBOARD'],['prog','PAD ROWS 3 AND 4'],['chord','PAD ROWS 1 AND 2']];
+  const chOf=(g,k,b)=>{ const m=M(); if(k&&m.it[k]) return m.it[k];
+    /* WEB 1.80: a bank's own voice (hold the bank): SYNTH sound or MIDI OUT channel for all its pads */
+    if((g==='chord'||g==='prog')&&S.bankVoice){ const bb=b!=null?b:(window.mpsBanks&&window.mpsBanks.cur?window.mpsBanks.cur():0), bv=S.bankVoice[bb]; if(bv&&bv.t==='synth') return -(bv.s+1); if(bv&&bv.t==='midi') return bv.ch; }
     return m.g[g]?m.g[g]:(DEF[g]||-1); };
   /* every note knows where it came from */
-  const _noM=noteOn; noteOn=function(note,vel,grp){ const c=midiCtx||{g:'seedCh'}; const v=chOf(c.g,c.k,c.b,c.v); const ch0=S.ch, mo=midiOut, sy=S.synth, cs=curSound;
+  const _noM=noteOn; noteOn=function(note,vel,grp){ const c=midiCtx||{g:'seedCh'}; const v=chOf(c.g,c.k,c.b); const ch0=S.ch, mo=midiOut, sy=S.synth, cs=curSound;
     try{ if(window.__sdForce!=null){ midiOut=null; S.synth=true; curSound=window.__sdForce; } else if(v>0){ S.ch=v; S.synth=false; } else { midiOut=null; S.synth=true; curSound=-v-1; } return _noM(note,vel,null); } finally{ S.ch=ch0; midiOut=mo; S.synth=sy; curSound=cs; } };
   const _lat=later; later=function(st,ms,fn){ const c=midiCtx; return _lat(st,ms,()=>{ const o=midiCtx; midiCtx=c; try{ fn(); } finally{ midiCtx=o; } }); };
   const _ra=runArp; runArp=function(notes,v,st){ const c=midiCtx, si=window.setInterval; window.setInterval=(f,t)=>si(()=>{ const o=midiCtx; midiCtx=c; try{ f(); } finally{ midiCtx=o; } },t); try{ return _ra.apply(this,arguments); } finally{ window.setInterval=si; } };
-  const _spM=startPad; startPad=function(i){ const o=midiCtx; midiCtx={g:'pad',k:'pad:'+i,b:window.__padBank,v:pads[i]&&pads[i].voice!=null?pads[i].voice:null}; try{ return _spM.apply(this,arguments); } finally{ midiCtx=o; } };
+  const _spM=startPad; startPad=function(i){ const o=midiCtx; midiCtx={g:i<8?'chord':'prog',k:'pad:'+i,b:window.__padBank}; try{ return _spM.apply(this,arguments); } finally{ midiCtx=o; } };
   const _pvM=preview; preview=function(it){ const o=midiCtx; midiCtx={g:'seedCh'}; try{ return _pvM.apply(this,arguments); } finally{ midiCtx=o; } };
   q('#bwBody').addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#chHead .pno button'); if(!b) return; const pc=NN.indexOf(b.textContent); midiCtx={g:'seedKb',k:'seedKb:'+pc}; setTimeout(()=>{ if(midiCtx&&midiCtx.g==='seedKb') midiCtx=null; },0); },true);
 
@@ -3066,24 +3057,31 @@ let midiCtx=null;
   /* WEB 1.24: TRIGGER (THROUGH, LOOP, HOLD, REVERSE) and MUTE GROUP (1 to 8, OFF) for the pads, on one screen */
   const TRN={through:'THROUGH',loop:'LOOP',hold:'HOLD',reverse:'REVERSE'};
   const TM=()=>{ if(!S.trigMap) S.trigMap={g:{},it:{},mg:{},mit:{}}; ['g','it','mg','mit','sg','sit'].forEach(k=>S.trigMap[k]=S.trigMap[k]||{}); return S.trigMap; };
-  /* WEB 2.08: a pad's trigger (HOW), mute group and sustain live on the pad itself */
-  const trigOf=i=>{ const p=pads[i]; return p&&p.trig||null; };
-  const mgOf=i=>{ const p=pads[i]; return p&&p.mg||0; };
-  const susOf=i=>{ const p=pads[i]; return p&&p.trig==='hold'?(p.sus||0):0; }; /* WEB 1.25: SUSTAIN for HOLD pads, in 16ths of a bar */
+  const trigOf=i=>{ const m=TM(), k='pad:'+i; return m.it[k]||m.g[i<8?'chord':'prog']||null; };
+  const mgOf=i=>{ const m=TM(), k='pad:'+i; return m.mit[k]!=null?m.mit[k]:(m.mg[i<8?'chord':'prog']||0); };
+  const susOf=i=>{ const m=TM(), k='pad:'+i; return m.it[k]?(m.sit[k]||0):(m.sg[i<8?'chord':'prog']||0); }; /* WEB 1.25: SUSTAIN for HOLD pads, in 16ths of a bar */
   const susTxt=v=>{ if(!v) return 'OFF'; if(v>=16) return '1 BAR'; const gcd=(a,b)=>b?gcd(b,a%b):a, g=gcd(v,16); return (v/g)+'/'+(16/g)+' BAR'; };
   window.__trig={trigOf,mgOf,susOf};
   let tsus=S.tsus==null?0:S.tsus;
   let tsel={t:'trig',v:'loop'};
   const trLabel=i=>{ const t=trigOf(i), g=mgOf(i); return (t?TRN[t]:'AS IS')+(t==='hold'&&susOf(i)?' · '+susTxt(susOf(i)):'')+(g?' · MG '+g:''); };
-  /* WEB 2.08: this screen is MUTE GROUPS only, one pad at a time. Triggers moved to PLAYBACK */
-  const drawTrigPanel=()=>{ if(tsel.t!=='mg') tsel={t:'mg',v:1};
-    panel.innerHTML=`<div class="mtr"><div class="mt">MUTE GROUPS · ${'ABCD'[window.mpsBanks&&window.mpsBanks.cur?window.mpsBanks.cur():0]} BANK</div><button class="mdone" data-done="1">BACK</button></div><div class="ms">LIGHT A GROUP, THEN TAP PADS. PADS IN THE SAME GROUP CUT EACH OTHER OFF. OFF: NO GROUP</div>
-      <div class="mg mgr">${Array.from({length:8},(_,k)=>`<button data-tm="${k+1}" style="--mc:#DC7B78" class="${tsel.v===k+1?'on':''}">${k+1}</button>`).join('')}<button data-tm="0" style="--mc:#DC7B78" class="${tsel.v===0?'on':''}">OFF</button></div>`;
+  const drawTrigPanel=()=>{ const ea=mode===2?'PADS':'PAD ROWS';
+    panel.innerHTML=`<div class="mtr"><div class="mt">ASSIGN TRIGGER · ${mode===2?'EACH PAD':'PAD ROWS'}</div><button class="mdone" data-done="1">BACK</button></div><div class="ms">LIGHT A TRIGGER OR A MUTE GROUP, THEN TAP ${ea}. PADS IN A MUTE GROUP CUT EACH OTHER OFF</div>
+      <div class="mg trg">${Object.keys(TRN).map(k=>`<button data-tt="${k}" style="--mc:#ADCFDE" class="${tsel.t==='trig'&&tsel.v===k?'on':''}">${TRN[k]}</button>`).join('')}</div>
+      <div class="mlr"><div class="mt">MUTE GROUP</div>${tsel.t==='trig'&&tsel.v==='hold'?`<input type="range" id="tSus" min="0" max="16" step="1" value="${tsus}" aria-label="Sustain"><span class="susv">${susTxt(tsus)}</span>`:''}</div><div class="mg mgr">${Array.from({length:8},(_,k)=>`<button data-tm="${k+1}" style="--mc:#DC7B78" class="${tsel.t==='mg'&&tsel.v===k+1?'on':''}">${k+1}</button>`).join('')}<button data-tm="0" style="--mc:#DC7B78" class="${tsel.t==='mg'&&tsel.v===0?'on':''}">OFF</button></div>`;
+    panel.querySelectorAll('button[data-tt]').forEach(b=>b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); tsel={t:'trig',v:b.dataset.tt}; drawTrigPanel(); }));
     panel.querySelectorAll('button[data-tm]').forEach(b=>b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); tsel={t:'mg',v:+b.dataset.tm}; drawTrigPanel(); }));
+    const sl=panel.querySelector('#tSus'); if(sl){ ['pointerdown','touchstart'].forEach(ev=>sl.addEventListener(ev,e=>e.stopPropagation(),{passive:true})); sl.addEventListener('input',()=>{ tsus=+sl.value; S.tsus=tsus; const v=panel.querySelector('.susv'); if(v) v.textContent=susTxt(tsus); }); sl.addEventListener('change',()=>{ save(); say('SUSTAIN',susTxt(tsus)+' · PAINT HOLD ONTO PADS'); }); }
     const dn=panel.querySelector('[data-done]'); if(dn) dn.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); close(); }); };
-  const zoneT=(r,text,label,cls,onTap)=>{ if(!r) return null; const z=document.createElement('div'); z.className='mz'+(cls?' '+cls:''); z.style.cssText=`left:${r.l-3}px;top:${r.t-3}px;width:${r.w+6}px;height:${r.h+6}px;--mc:#DC7B78`; z.innerHTML=text+(label?`<small>${label}</small>`:'');
+  const zoneT=(r,text,label,cls,onTap)=>{ if(!r) return null; const z=document.createElement('div'); z.className='mz'+(cls?' '+cls:''); z.style.cssText=`left:${r.l-3}px;top:${r.t-3}px;width:${r.w+6}px;height:${r.h+6}px;--mc:${tsel.t==='mg'?'#DC7B78':'#ADCFDE'}`; z.innerHTML=text+(label?`<small>${label}</small>`:'');
     z.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); onTap(); z.classList.add('flash'); setTimeout(()=>z.classList.remove('flash'),180); }); layer.appendChild(z); return z; };
-  const drawTrig=()=>{ for(let i=0;i<16;i++){ const el=q(`#pads .pad[data-i="${i}"]`), p=pads[i]; zoneT(rectIn([el]),p&&p.mg?'MG '+p.mg:'-',String(i+1),'it',()=>{ if(!pads[i]) return; if(tsel.v) pads[i].mg=tsel.v; else delete pads[i].mg; save(); draw(); }); } };
+  const drawTrig=()=>{ const m=TM();
+    [['chord','PAD ROWS 1 AND 2',[0,1,2,3,4,5,6,7]],['prog','PAD ROWS 3 AND 4',[8,9,10,11,12,13,14,15]]].forEach(([g,label,idx])=>{
+      if(mode===1){ const gt=m.g[g], gm=m.mg[g]||0; zoneT(rectIn(groupEls[g]()),(gt?TRN[gt]:'AS IS')+(gt==='hold'&&m.sg[g]?' · '+susTxt(m.sg[g]):'')+(gm?' · MG '+gm:''),label,'zg low',()=>{
+          if(tsel.t==='trig'){ m.g[g]=tsel.v; m.sg[g]=tsel.v==='hold'?tsus:0; idx.forEach(i=>{ delete m.it['pad:'+i]; delete m.sit['pad:'+i]; }); } else { m.mg[g]=tsel.v; idx.forEach(i=>delete m.mit['pad:'+i]); }
+          save(); draw(); say(label,tsel.t==='trig'?'TRIGGER: '+TRN[tsel.v]+(tsel.v==='hold'?' · SUSTAIN '+susTxt(tsus):''):(tsel.v?'MUTE GROUP '+tsel.v:'NO MUTE GROUP')); });
+        idx.forEach(i=>{ const k='pad:'+i; if(m.it[k]==null&&m.mit[k]==null) return; const el=q(`#pads .pad[data-i="${i}"]`), r=rectIn([el]); if(!r) return; const d=document.createElement('div'); d.className='mk'; d.style.cssText=`left:${r.l+r.w-16}px;top:${r.t+2}px;--mc:#ADCFDE`; d.textContent='•'; layer.appendChild(d); }); }
+      else idx.forEach(i=>{ const el=q(`#pads .pad[data-i="${i}"]`); zoneT(rectIn([el]),trLabel(i),String(i+1),'it',()=>{ const k='pad:'+i; if(tsel.t==='trig'){ m.it[k]=tsel.v; m.sit[k]=tsel.v==='hold'?tsus:0; } else m.mit[k]=tsel.v; save(); draw(); }); }); }); };
   const drawPanel=()=>{ if(kind==='trig'){ drawTrigPanel(); return; } const ea=mode===2?'KEYS AND PADS':'SECTIONS';
     panel.innerHTML=kind==='midi'
       ?`<div class="mtr"><div class="mt">ASSIGN MIDI · ${mode===2?'EACH KEY AND PAD':'EACH SECTION'}</div><button class="mdone" data-done="1">BACK</button></div><div class="ms">LIGHT A CHANNEL, THEN TAP ${ea}. A SECTION ON MIDI PLAYS ONLY MIDI, NO SOUND HERE. OFF: BACK TO ITS SOUND</div>
@@ -3103,24 +3101,18 @@ let midiCtx=null;
   const rectIn=els=>{ const sr=stage.getBoundingClientRect(), k=sr.width/stage.offsetWidth||1; let L=1e9,T=1e9,R=-1e9,B=-1e9; els.forEach(e=>{ if(!e) return; const r=e.getBoundingClientRect(); if(!r.width) return; L=Math.min(L,r.left); T=Math.min(T,r.top); R=Math.max(R,r.right); B=Math.max(B,r.bottom); }); if(L>R) return null; return {l:(L-sr.left)/k,t:(T-sr.top)/k,w:(R-L)/k,h:(B-T)/k}; };
   const zone=(r,ch,label,cls,onTap)=>{ if(!r) return null; const z=document.createElement('div'); z.className='mz'+(cls?' '+cls:''); z.style.cssText=`left:${r.l-3}px;top:${r.t-3}px;width:${r.w+6}px;height:${r.h+6}px;--mc:${col(ch)}`; z.innerHTML=(cls==='it'?(ch>0?String(ch):(window.mpsAbbr?window.mpsAbbr(vName(ch),4):vName(ch).slice(0,4))):vName(ch))+(label?`<small>${label}</small>`:'');
     z.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); onTap(); z.classList.add('flash'); setTimeout(()=>z.classList.remove('flash'),180); }); layer.appendChild(z); return z; };
-  const groupEls={ seedKb:()=>qa('#chHead .pno button'), seedCh:()=>{ const st=q('#bwBody .strip.short'); return st?[st]:[]; }, padKb:()=>qa('#kb [data-pc]'), pad:()=>Array.from({length:16},(_,i)=>q(`#pads .pad[data-i="${i}"]`)) };
-  const itemsOf=g=>g==='seedKb'?qa('#chHead .pno button').map(b=>[b,'seedKb:'+NN.indexOf(b.textContent),b.textContent]):g==='padKb'?(()=>{ const ws=qa('#kb .wk'); return qa('#kb [data-pc]').map(d=>{ const up=d.classList.contains('wk')&&ws.indexOf(d)===ws.length-1&&ws.length>7; return [d,'padKb:'+d.dataset.pc+(up?'u':''),d.textContent]; }); })():g==='pad'?groupEls[g]().filter(Boolean).map(d=>[d,'pad:'+d.dataset.i,String(+d.dataset.i+1)]):[];
+  const groupEls={ seedKb:()=>qa('#chHead .pno button'), seedCh:()=>{ const st=q('#bwBody .strip.short'); return st?[st]:[]; }, padKb:()=>qa('#kb [data-pc]'), prog:()=>[8,9,10,11,12,13,14,15].map(i=>q(`#pads .pad[data-i="${i}"]`)), chord:()=>[0,1,2,3,4,5,6,7].map(i=>q(`#pads .pad[data-i="${i}"]`)) };
+  const itemsOf=g=>g==='seedKb'?qa('#chHead .pno button').map(b=>[b,'seedKb:'+NN.indexOf(b.textContent),b.textContent]):g==='padKb'?(()=>{ const ws=qa('#kb .wk'); return qa('#kb [data-pc]').map(d=>{ const up=d.classList.contains('wk')&&ws.indexOf(d)===ws.length-1&&ws.length>7; return [d,'padKb:'+d.dataset.pc+(up?'u':''),d.textContent]; }); })():g==='prog'||g==='chord'?groupEls[g]().filter(Boolean).map(d=>[d,'pad:'+d.dataset.i,String(+d.dataset.i+1)]):[];
   const draw=()=>{ layer.innerHTML=''; if(!mode) return; if(kind==='trig'){ drawTrig(); return; } const m=M();
     GROUPS.forEach(([g,label])=>{ const its=itemsOf(g);
-      /* WEB 2.08: PADS. Tap: the bank's voice for all 16 pads. Hold the button (each pad): one pad's own sound or channel */
-      if(g==='pad'){ const cb=window.mpsBanks&&window.mpsBanks.cur?window.mpsBanks.cur():0, pv=i=>pads[i]&&pads[i].voice!=null?pads[i].voice:null;
-        if(mode===1){ zone(rectIn(groupEls.pad()),chOf('pad'),'PADS · BANK '+'ABCD'[cb],'zg low',()=>{ S.bankVoice=S.bankVoice||{}; if(sel==='off') delete S.bankVoice[cb]; else S.bankVoice[cb]=sel<0?{t:'synth',s:-sel-1}:{t:'midi',ch:sel}; save(); draw(); say('BANK '+'ABCD'[cb],sel==='off'?'BACK TO KEYS':sel>0?'MIDI CHANNEL '+sel+', NO SOUND HERE':'SOUND: '+vName(sel)); });
-          its.forEach(([el,k])=>{ const i=+k.split(':')[1], v=pv(i); if(v==null) return; const r=rectIn([el]); if(!r) return; const d=document.createElement('div'); d.className='mk'; d.style.cssText=`left:${r.l+r.w-16}px;top:${r.t+2}px;--mc:${col(v)}`; d.textContent=v>0?v:vName(v).slice(0,1); layer.appendChild(d); }); }
-        else its.forEach(([el,k])=>{ const i=+k.split(':')[1]; zone(rectIn([el]),pv(i)!=null?pv(i):chOf('pad'),'','it',()=>{ const p=pads[i]; if(!p) return; if(sel==='off') delete p.voice; else p.voice=sel; save(); draw(); }); });
-        return; }
       if(mode===1||g==='seedCh'){ zone(rectIn(groupEls[g]()),chOf(g),label,(g==='prog'||g==='chord')?'zg low':'zg side',()=>{ const v=valFor(g); m.g[g]=v; Object.keys(m.it).forEach(k=>{ if(k.split(':')[0]===(g==='prog'||g==='chord'?'pad':g)&&(g!=='prog'&&g!=='chord'||itemsOf(g).some(x=>x[1]===k))) delete m.it[k]; }); save(); draw(); say(label,v>0?'MIDI CHANNEL '+v+', NO SOUND HERE':'SOUND: '+vName(v)); });
         if(mode===1) its.forEach(([el,k])=>{ if(m.it[k]==null) return; const r=rectIn([el]); if(!r) return; const d=document.createElement('div'); d.className='mk'; d.style.cssText=`left:${r.l+r.w-16}px;top:${r.t+2}px;--mc:${col(m.it[k])}`; d.textContent=m.it[k]>0?m.it[k]:vName(m.it[k]).slice(0,1); layer.appendChild(d); }); }
       else its.forEach(([el,k,t])=>{ const z=zone(rectIn([el]),chOf(g,k),'','it',()=>{ const v=valFor(g,k); if(v==null) delete m.it[k]; else m.it[k]=v; save(); draw(); }); if(z&&el.classList.contains('wk')&&g==='seedKb'){ z.style.justifyContent='flex-end'; z.style.paddingBottom='3px'; z.style.zIndex='0'; } else if(z&&el.classList.contains('bk')) z.style.zIndex='1'; }); }); };
-  const open=(md,kd)=>{ kind=kd; mode=md; sel=kd==='midi'?1:-1; if(kd==='trig'){ tsel={t:'mg',v:1}; md=2; mode=2; } document.body.classList.add('midiOn'); panel.classList.add('on'); layer.style.display='block'; try{ panic(); }catch(e){} try{ const sc=q('#setClose'); if(q('#setup')&&getComputedStyle(q('#setup')).display!=='none'&&sc) sc.click(); }catch(e){} drawPanel(); draw(); };
+  const open=(md,kd)=>{ kind=kd; mode=md; sel=kd==='midi'?1:-1; if(kd==='trig') tsel={t:'trig',v:'loop'}; document.body.classList.add('midiOn'); panel.classList.add('on'); layer.style.display='block'; try{ panic(); }catch(e){} try{ const sc=q('#setClose'); if(q('#setup')&&getComputedStyle(q('#setup')).display!=='none'&&sc) sc.click(); }catch(e){} drawPanel(); draw(); };
   const close=(back=true)=>{ const kd=kind; mode=0; document.body.classList.remove('midiOn'); panel.classList.remove('on'); layer.style.display='none'; layer.innerHTML=''; say(kd==='midi'?'ASSIGN MIDI':kd==='trig'?'ASSIGN TRIGGER':'ASSIGN SOUND','SAVED'); if(back) try{ if(typeof openSetup==='function') openSetup('midi'); }catch(e){} };
   window.__asgClose=()=>close(); window.__asgCloseAll=()=>{ if(mode) close(false); };
   { const row=document.createElement('div'); row.id='asgRow';
-    row.innerHTML='<button class="hbtn" id="bAsgSnd" data-probe="ASSIGN SOUND: tap to give each section one of the sounds, hold to give each key and pad its own.">ASSIGN SOUND</button><button class="hbtn" id="bSndDes" data-probe="DESIGN SOUND: shape the 10 sounds. While it is open every pad and key plays the sound you are editing.">DESIGN SOUND</button><button class="hbtn" id="bBuildKit" data-probe="BUILD KIT: make a kit from your own samples, 16 pads.">BUILD KIT</button><button class="hbtn" id="bAsgMidi" data-probe="ASSIGN MIDI: tap to give each section a MIDI channel, hold to give each key and pad its own. A section on MIDI plays only MIDI.">ASSIGN MIDI</button><button class="hbtn" id="bAsgTrg" data-probe="MUTE GROUPS: pads in the same group cut each other off. Light a group, then tap pads. How a pad plays (TAP, HOLD, LOOP, REVERSE) is in PLAYBACK.">MUTE GROUPS</button><button class="hbtn" id="bMOut" data-probe="MIDI OUT: connect MIDI and pick the output port. Needs Chrome or Edge on a computer.">MIDI OUT</button><button class="hbtn" id="bMIn" data-probe="MIDI IN: pick the input port. Needs Chrome or Edge on a computer.">MIDI IN</button>';
+    row.innerHTML='<button class="hbtn" id="bAsgSnd" data-probe="ASSIGN SOUND: tap to give each section one of the sounds, hold to give each key and pad its own.">ASSIGN SOUND</button><button class="hbtn" id="bSndDes" data-probe="DESIGN SOUND: shape the 10 sounds. While it is open every pad and key plays the sound you are editing.">DESIGN SOUND</button><button class="hbtn" id="bBuildKit" data-probe="BUILD KIT: make a kit from your own samples, 16 pads.">BUILD KIT</button><button class="hbtn" id="bAsgMidi" data-probe="ASSIGN MIDI: tap to give each section a MIDI channel, hold to give each key and pad its own. A section on MIDI plays only MIDI.">ASSIGN MIDI</button><button class="hbtn" id="bAsgTrg" data-probe="ASSIGN TRIGGER: how pads play (THROUGH, LOOP, HOLD, REVERSE) and MUTE GROUPS. Tap: pad rows. Hold: each pad.">ASSIGN TRIGGER</button><button class="hbtn" id="bMOut" data-probe="MIDI OUT: connect MIDI and pick the output port. Needs Chrome or Edge on a computer.">MIDI OUT</button><button class="hbtn" id="bMIn" data-probe="MIDI IN: pick the input port. Needs Chrome or Edge on a computer.">MIDI IN</button>';
     const sh=q('#setup .sh'); if(sh) sh.after(row);
     const sub=t=>{ if(probing()) return; if(typeof openSetup==='function') openSetup(t); };
     row.querySelector('#bSndDes').addEventListener('click',()=>{ if(probing()) return; try{ const sc=q('#setClose'); if(q('#setup')&&getComputedStyle(q('#setup')).display!=='none'&&sc) sc.click(); }catch(e){} try{ panic(); }catch(e){} if(window.mpsSD) window.mpsSD.open(); });
@@ -4079,89 +4071,15 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     setTimeout(upd,0); };
   const _sayI=say; say=function(){ if(!S.info){ const m=q('#msg'); if(m) m.style.display='none'; return; } return _sayI.apply(this,arguments); };
   new MutationObserver(upd).observe(document.body,{attributes:true,attributeFilter:['class']}); upd(); window.__infoUpd=upd; }
-/* WEB 2.08: THE PAD MODEL. WHAT: SEED makes the notes from the library, SAMPLE from the file; after that every pad is the same.
-   HOW: one PLAYBACK panel for the lit pad in both modes: STYLE (AS IS, CHORD, STRUM, ARP, RHYTHM), TRIGGER (TAP, HOLD, LOOP, REV),
-   then the style's own fader (SWING, SPEED, RATE or PATTERN), HUMANIZE, LENGTH, INVERSION, VELOCITY. SHIFT: all pads in the bank.
-   A style never rewrites the pad's notes; it shapes them as they play. WHERE: the bank's voice, or a pad's own (ASSIGN, each pad). */
-{ const PATN={stabs:'STABS',offbeat:'OFFBEAT','332':'3-3-2',sync:'SYNC'}, PATK=Object.keys(PATN);
-  const STY=[['asis','AS IS'],['chord','CHORD'],['strum','STRUM'],['arp','ARP'],['rhythm','RHYTHM']];
-  const TRG=[['through','TAP'],['hold','HOLD'],['loop','LOOP'],['reverse','REV']];
-  const styOf=p=>(p&&p.fx&&p.fx.style)||'asis';
-  const setStyle=(p,st)=>{ const f=p.fx=p.fx||{}; f.style=st; f.play=st==='strum'?'strum':st==='arp'?'arp':'chord'; f.block=st==='chord'?1:0; f.rh=st==='rhythm'?1:0; if(st==='rhythm'&&!f.pat) f.pat='stabs'; syncFx(p); };
-  /* the pads as they were: rows, the old PLAY rewrite and SPEED move onto each pad, once */
-  if(!S.pm208){ try{ const bk=window.mpsBanks?window.mpsBanks.snap():[pads], mm=S.midiMap||{g:{},it:{}}, tm=S.trigMap||{};
-      const gv=g=>mm.g&&mm.g[g]!=null?mm.g[g]:null, cV=gv('chord'), pV=gv('prog');
-      S.bankVoice=S.bankVoice||{};
-      bk.forEach((arr,b)=>{ if(!S.bankVoice[b]&&cV!=null&&cV===pV) S.bankVoice[b]=cV<0?{t:'synth',s:-cV-1}:{t:'midi',ch:cV};
-        arr.forEach((p,i)=>{ if(!p) return; const k='pad:'+i, g=i<8?'chord':'prog';
-          if(p.voice==null){ const v=mm.it&&mm.it[k]!=null?mm.it[k]:(!S.bankVoice[b]&&gv(g)!=null&&cV!==pV?gv(g):null); if(v!=null) p.voice=v; }
-          const t=tm.it&&tm.it[k]||tm.g&&tm.g[g]; if(t&&!p.trig){ p.trig=t; const su=tm.it&&tm.it[k]?(tm.sit&&tm.sit[k]):(tm.sg&&tm.sg[g]); if(su) p.sus=su; }
-          const mg=tm.mit&&tm.mit[k]!=null?tm.mit[k]:(tm.mg&&tm.mg[g]); if(mg&&!p.mg) p.mg=mg;
-          if(p.pb&&p.pb!=='asis'){ const was=p.pb; try{ if(p._o) applyPB(p,'asis'); }catch(_){} delete p.pb; setStyle(p,PATS[was]?'rhythm':was); if(PATS[was]) p.fx.pat=was; }
-          else if(p.fx&&!p.fx.style&&p.fx.play) setStyle(p,p.fx.play==='chord'?'asis':p.fx.play);
-          if(p.fx) delete p.fx.bpm; }); });
-      if(mm.g){ delete mm.g.chord; delete mm.g.prog; } if(mm.it) Object.keys(mm.it).forEach(k=>{ if(/^pad:/.test(k)) delete mm.it[k]; });
-      S.trigMap={g:{},it:{},mg:{},mit:{},sg:{},sit:{}}; OM.play='asis'; S.pm208=1; save(); }catch(e){ console.error(e); } }
-  /* a fill keeps the notes as they are (the old PLAY rewrite is now a STYLE) */
-  { const _of8=omFill; omFill=function(){ OM.play='asis'; return _of8.apply(this,arguments); }; }
-  { const sp=q('#sfPlay'); const lb=sp&&sp.closest('label'); if(lb) lb.style.display='none'; }
-  /* the segments a style works on: a progression's chords, or the whole pad */
-  const segsOf=(item,len)=>item._ch&&item._ch.length?item._ch.map(c=>({s:c.s,e:Math.min(c.e,len)})).filter(c=>c.e>c.s):[{s:0,e:len}];
-  const pcsIn=(ns,a,b)=>{ const sel=ns.filter(n=>n.s>=a-1e-6&&n.s<b-1e-6), ps=[]; sel.forEach(n=>{ if(!ps.includes(n.p)) ps.push(n.p); }); ps.sort((x,y)=>x-y); return {ps:ps.slice(0,8),v:sel.length?Math.round(sel.reduce((t,n)=>t+(n.v||100),0)/sel.length):100}; };
-  const shape=(item,ns,len)=>{ const f=item.fx||{}; if(!f.block&&!f.rh) return null; const out=[];
-    segsOf(item,len).forEach(sg=>{ const {ps,v}=pcsIn(ns,sg.s,sg.e); if(!ps.length) return;
-      if(f.block){ ps.forEach(p=>out.push({p,s:sg.s,d:sg.e-sg.s,v})); return; }
-      const pat=PATS[f.pat]||PATS.stabs; for(let t=sg.s;t<sg.e-1e-6;t+=0.25){ const st=Math.round(t/0.25)%16; if(pat>>st&1) ps.forEach(p=>out.push({p,s:t,d:0.15,v})); } });
-    return out.length?out:null; };
-  { const _pp8=playPhrase; playPhrase=function(item,st,i){ const f=item&&item.fx; if(item&&f&&(f.block||f.rh)&&item.notes){ const ns=shape(item,item.notes,item.len); if(ns) return _pp8({...item,fx:{...f,block:0,rh:0,strum:0,arp:'off'},notes:ns},st,i); } return _pp8(item,st,i); }; }
-  /* a chord pad in RHYTHM plays its chord in the pattern while it sounds */
-  { const _sp8=startPad; startPad=function(i){ const p=pads[i]; if(p&&p.type==='chord'&&p.fx&&p.fx.rh&&(p.pitches||[]).length){ const pat=PATS[p.fx.pat]||PATS.stabs, ns=[];
-        for(let k=0;k<16;k++) if(pat>>k&1) p.pitches.forEach(x=>ns.push({p:x,s:k*0.25,d:0.15,v:p.vel||100}));
-        const tmp={...p,type:'phrase',notes:ns,len:4,mode:p.mode&&p.mode!=='global'?p.mode:'hold',fx:{...p.fx,rh:0,block:0,strum:0,arp:'off'}}; delete tmp.pitches;
-        pads[i]=tmp; try{ return _sp8.apply(this,arguments); } finally{ pads[i]=p; } }
-      return _sp8.apply(this,arguments); }; }
-  /* the panel */
-  const effTrig=p=>p.trig||(p.type==='chord'?'hold':(pmode(p)==='loop'?'loop':pmode(p)==='oneshot'?'through':'hold'));
-  const PF={
-    swing:FD.swing,
-    speed:{label:'SPEED',c:'#7EB3D2',min:5,max:200,step:5,get:p=>fxg(p,'sms',40),set:(p,v)=>{ p.fx.sms=v; syncFx(p); },fmt:v=>v+' MS'},
-    rate:{label:'RATE',c:'#7EB3D2',list:[1,0.5,0.25,0.125],names:['1/4','1/8','1/16','1/32'],get:p=>fxg(p,'rate',0.25),set:(p,v)=>{ p.fx.rate=v; syncFx(p); }},
-    pattern:{label:'PATTERN',c:'#7EB3D2',list:PATK,names:PATK.map(k=>PATN[k]),get:p=>fxg(p,'pat','stabs'),set:(p,v)=>{ p.fx.pat=v; }},
-    humanize:BF.humanize, lenC:BF.lenC, lenP:BF.lenP, inv:BF.inv, vel:BF.vel };
-  const firstF={asis:'swing',chord:'swing',strum:'speed',arp:'rate',rhythm:'pattern'};
-  const targets=p=>{ if(shiftOn){ const T=pads.filter(Boolean); return T.length?T:[p]; } return groupTargets(p); };
-  const _rs8=renderStrip; renderStrip=function(){ const box=q('#fxs'); if(!box) return _rs8.apply(this,arguments);
-    box.innerHTML=''; box.classList.add('pb8'); const p=P(); let T=p?targets(p):[]; const fresh=()=>{ T=p?targets(p):[]; return T; };
-    q('#fxWho').textContent=p?(T.length>1?'· '+T.length+' PADS':'· PAD '+(lastPad+1)+(p.hold?' · LOCKED':'')):'· PLAY A PAD';
-    const lk=!!(p&&p.hold&&T.length<2), locked=()=>say('PAD '+(lastPad+1)+' IS LOCKED','HOLD LOCK AND TAP IT TO UNLOCK');
-    const after=()=>{ if(shiftOn&&typeof useShift==='function') useShift(); save(); renderPads(); renderStrip(); };
-    const stack=(cls,items,isOn,onTap,probe)=>{ const st=document.createElement('div'); st.className='stk '+cls;
-      items.forEach(([k,l])=>{ const b=document.createElement('button'); const on=p&&isOn(k); b.className=on?'on':''; b.textContent=l; b.dataset.probe=probe(k);
-        if(on&&k==='arp') b.innerHTML=l+'<span class="ad">'+ADIR[fxg(p,'adir','up')]+'</span>'; if(on&&k==='strum') b.innerHTML=l+'<span class="ad">'+SDIR[fxg(p,'sdir','up')]+'</span>';
-        b.onclick=()=>{ if(probing()) return; if(!p){ needPad(); return; } fresh(); if(lk&&T.length<2) return locked(); snap(); onTap(k,on); after(); }; st.appendChild(b); }); box.appendChild(st); };
-    const sty=p?styOf(p):'asis';
-    stack('sty',STY,k=>styOf(p)===k,(k,on)=>{ T.forEach(t=>{ if(on&&k==='arp'){ const L=['up','down','updown']; t.fx=t.fx||{}; t.fx.adir=L[(L.indexOf(fxg(p,'adir','up'))+1)%3]; syncFx(t); }
-        else if(on&&k==='strum'){ const L=['up','down','alt']; t.fx=t.fx||{}; t.fx.sdir=L[(L.indexOf(fxg(p,'sdir','up'))+1)%3]; syncFx(t); } else setStyle(t,k); }); },
-      k=>({asis:'AS IS: the notes as they were made.',chord:'CHORD: each chord as one block (a progression: each of its chords).',strum:'STRUM: the notes roll in. Tap it again: up, down, alternating.',arp:'ARP: one note at a time. Tap it again: up, down, up and down.',rhythm:'RHYTHM: the chord played in a pattern. PATTERN picks it.'})[k]);
-    stack('trg',TRG,k=>effTrig(p)===k,k=>{ T.forEach(t=>{ t.trig=k; if(k!=='hold') delete t.sus; }); },
-      k=>({through:'TAP: a tap plays the whole pad.',hold:'HOLD: plays while you hold the pad.',loop:'LOOP: a tap starts it looping, a tap stops it.',reverse:'REV: plays the pad backwards.'})[k]);
-    const keys=[firstF[sty],'humanize',p&&p.type==='chord'?'lenC':'lenP','inv','vel'];
-    keys.forEach(key=>{ const f=PF[key]; const d=document.createElement('div'); d.className='fx1'+(p?'':' off');
-      d.dataset.probe=f.label+': shapes how the lit pad plays. SHIFT: every pad in the bank.';
-      d.innerHTML=`<b>${f.label}</b><div class="tr"><div class="fl" style="background:${f.c}"></div><div class="th"></div></div><small class="mono" style="color:#FFFFFF;opacity:.8"></small>`;
-      const tr=d.querySelector('.tr'), fl=d.querySelector('.fl'), th=d.querySelector('.th'), sm=d.querySelector('small');
-      const n=f.list?f.list.length-1:Math.round((f.max-f.min)/f.step);
-      const pos=v=>f.list?Math.max(0,f.list.indexOf(v))/n:(v-f.min)/(f.max-f.min);
-      const fmt=v=>f.list?f.names[Math.max(0,f.list.indexOf(v))]:f.fmt(v);
-      const show=()=>{ const v=p?f.get(p):(f.list?f.list[0]:f.min), pp=clamp(pos(v),0,1), TH=(tr.clientHeight||122); th.style.top=((TH-18)*(1-pp))+'px'; fl.style.height=(pp*(TH-6))+'px'; sm.textContent=p?fmt(v):'-'; };
-      const setK=k=>{ if(!p) return; if(lk&&T.length<2) return locked(); const kk=clamp(k,0,n), v=f.list?f.list[kk]:Math.round((f.min+kk*f.step)*100)/100; T.forEach(t=>{ t.fx=t.fx||{}; f.set(t,v); }); save(); show(); };
-      const setFrom=e=>{ const r=tr.getBoundingClientRect(); setK(Math.round(clamp(1-(e.clientY-r.top)/r.height,0,1)*n)); };
-      let down=false; tr.addEventListener('pointerdown',e=>{ if(probing()) return; e.preventDefault(); if(!p){ needPad(); return; } fresh(); down=true; try{tr.setPointerCapture(e.pointerId);}catch(_){} setFrom(e); });
-      tr.addEventListener('pointermove',e=>{ if(down) setFrom(e); }); tr.addEventListener('pointerup',()=>{ down=false; if(shiftOn&&typeof useShift==='function') useShift(); });
-      d._show=show; box.appendChild(d); show(); requestAnimationFrame(show); }); };
-  /* the pads say their STYLE under the name when it is not AS IS */
-  { const _rp8=renderPads; renderPads=function(){ _rp8.apply(this,arguments); qa('#pads .pad').forEach(d=>{ const p=pads[+d.dataset.i], t=d.querySelector('.t'); if(t) t.textContent=p&&styOf(p)!=='asis'?STY.find(x=>x[0]===styOf(p))[1]:''; }); }; }
-  try{ renderPads(); renderStrip(); }catch(_){} }
+/* WEB 2.09: back to 2.07. 2.08 moved row sounds, triggers, mute groups and the old PLAY onto each pad; put them back where 2.07 reads them */
+{ if(S.pm208){ try{ const bk=window.mpsBanks?window.mpsBanks.snap():[pads], cb=window.mpsBanks&&window.mpsBanks.cur?window.mpsBanks.cur():0;
+    const mm=S.midiMap=S.midiMap||{g:{},it:{}}; mm.g=mm.g||{}; mm.it=mm.it||{}; const tm=S.trigMap=S.trigMap||{}; ['g','it','mg','mit','sg','sit'].forEach(k=>tm[k]=tm[k]||{});
+    bk.forEach((arr,b)=>arr.forEach((p,i)=>{ if(!p) return; const k='pad:'+i;
+      if(b===cb){ if(p.voice!=null&&mm.it[k]==null) mm.it[k]=p.voice; if(p.trig&&!tm.it[k]){ tm.it[k]=p.trig; if(p.sus) tm.sit[k]=p.sus; } if(p.mg&&tm.mit[k]==null) tm.mit[k]=p.mg; }
+      const f=p.fx; if(f&&f.style){ const st=f.style, pat=f.pat; delete f.style; delete f.block; delete f.rh; delete f.pat;
+        if(st==='rhythm'&&PATS[pat]){ try{ applyPB(p,pat); }catch(_){} } else if(st==='asis') f.play='chord'; }
+      delete p.voice; delete p.trig; delete p.sus; delete p.mg; }));
+    delete S.pm208; save(); }catch(e){ console.error(e); } } }
 /* WEB 1.47 / 1.49 / 1.51: SEQ. A third mode under SAMPLE.
    The 16 pads play the drum kit of the bank you are on (bank A starts with a built-in kit; LOAD KIT in the player window
    loads up to 16 audio files onto the bank, kept in the browser). The pad keyboard becomes 8 SEQUENCE pads, a live looper:
@@ -4785,7 +4703,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     const close=()=>{ if(!pop.classList.contains('on')) return; pop.classList.remove('on'); };
     let cur=-1;
     const page2=(b,kind)=>{ const sv=S.bankVoice[b]||{}; let body='';
-      if(kind==='synth'){ const now=sv.t==='synth'?sv.s:(()=>{ const v=window.__midiChOf?window.__midiChOf('pad'):-1; return v<=0?-v-1:-1; })();
+      if(kind==='synth'){ const now=sv.t==='synth'?sv.s:(()=>{ const v=window.__midiChOf?window.__midiChOf('chord'):-1; return v<=0?-v-1:-1; })();
         body=`<div class="bpGrid g2">${SOUNDS.slice(0,10).map((s,i)=>`<button class="bpT${i===now&&voiceOf(b)==='synth'?' on':''}" data-s="${i}">${s.n}</button>`).join('')}</div><button class="bpWide" data-go="design">DESIGN SOUND</button>`; }
       else if(kind==='kit'){ const nowK=S.bankKit[b]; const kitFull=!!(kits[b]&&kits[b].bufs&&kits[b].bufs.some(Boolean));
         const curK=nowK!=null?nowK:(kits[b]?null:'built');
