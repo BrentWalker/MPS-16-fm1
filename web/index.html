@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.04">
+<meta name="mps16-web-build" content="2.05">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -1036,7 +1036,7 @@ body.kitBank #bSnap,body.seqOn #bSnap{visibility:hidden!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.04</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.05</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -4079,7 +4079,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   const R=el=>{ const r=el.getBoundingClientRect(), s=st.getBoundingClientRect(), k=K(); return {l:(r.left-s.left)/k,t:(r.top-s.top)/k,w:r.width/k,h:r.height/k}; };
   const bank=()=>window.mpsBanks?window.mpsBanks.cur():0;
   const SQ=S.seq=Object.assign({lit:0,metro:false,seqs:[]},S.seq||{});
-  for(let i=0;i<NS;i++) SQ.seqs[i]=Object.assign({hits:[],len:0,mode:'loop',lenSet:0},SQ.seqs[i]||{});
+  for(let i=0;i<NS;i++){ SQ.seqs[i]=Object.assign({hits:[],len:0,mode:'loop',lenSet:0},SQ.seqs[i]||{}); SQ.seqs[i].lenSet=0; } /* WEB 2.05: a BARS pick never carries over from an earlier session */
   let keepT=0; const keep=()=>{ clearTimeout(keepT); keepT=setTimeout(save,300); };
 
   /* ---------- kits: 16 sounds per bank ---------- */
@@ -4288,13 +4288,17 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     if(r.free){ const D=now-r.T0, est=estimate(D), bpm=Math.round(est.b); const scale=est.n*4/D; s.hits.forEach(h=>{ h.t=h.t*scale; });
       setTempo(bpm); s.len=est.n*4; r.free=false; SQ.master=i; trStart(now,s.len); s.anchor=0; r.startB=0; r.untilB=s.len; r.st='play'; keep(); say('SEQ '+(i+1),est.n+(est.n===1?' BAR':' BARS')+' · '+bpm+' BPM'); return; }
     const el=(trB(now)-r.startB)/4, n=s.lenSet&&el>=s.lenSet-1e-6?s.lenSet:roundUp(Math.max(el,0.01)); r.endB=r.startB+Math.min(n,s.lenSet||16)*4; };
-  const finish=(i)=>{ const r=run[i], s=SQ.seqs[i]; r.noMore=false; s.len=r.endB-r.startB; s.anchor=r.startB; r.endB=0; r.untilB=r.startB+s.len; r.st='play'; if(SQ.master<0) SQ.master=i; keep(); draw(); };
+  /* WEB 2.05: a BARS pick (1, 2, 4, 8) is for the next recording only. It clears once that recording closes, on CLEAR, and after a resize,
+     so a later recording closes when you tap unless you pick BARS again */
+  const finish=(i)=>{ const r=run[i], s=SQ.seqs[i]; r.noMore=false; s.lenSet=0; s.len=r.endB-r.startB; s.anchor=r.startB; r.endB=0; r.untilB=r.startB+s.len; r.st='play'; if(SQ.master<0) SQ.master=i; keep(); draw(); };
   /* start recording into the armed sequence */
   const begin=(k,now,atB)=>{ const r=run[k], s=SQ.seqs[k]; pushUndo(); r.st='rec'; r.noMore=false; s.hits=[]; s.len=0; r.endB=0; r.snapPass=0; s.fx=null; window.__sqStrip=-1; /* WEB 1.69: a new recording starts with its PLAYBACK FX at their starting points */
-    if(locked()){ const idle=!run.some((x,j)=>j!==k&&playing(x)); r.free=false;
+    /* WEB 2.05: a picked BARS length also records on the beat at the tempo you have, even with nothing else going */
+    if(locked()||s.lenSet){ const idle=!run.some((x,j)=>j!==k&&playing(x)); r.free=false;
       /* WEB 1.60: nothing playing, so the first hit is the downbeat, in line with the top of the master loop */
       if(atB==null&&(idle||!TR.on)){ const M=mAnc(); trStart(now,M); r.startB=M; } else r.startB=atB!=null?atB:Math.floor(trB(now)/4+1e-6)*4; const ml=SQ.master>=0&&SQ.seqs[SQ.master]?SQ.seqs[SQ.master].len:0;
-      if(!SQ.metro&&ml) r.endB=r.startB+ml; else if(s.lenSet) r.endB=r.startB+s.lenSet*4; }
+      /* WEB 2.05: a recording closes when you tap, rounded up to whole bars, unless you picked BARS. It no longer copies the first loop's length on its own */
+      void ml; if(s.lenSet) r.endB=r.startB+s.lenSet*4; }
     else { r.free=true; r.T0=now; } };
   /* record an event into the sequence that is armed or recording: a kit hit {p,v,b}, a pad {k:'pad',p,b,d}, a sequence launch {k:'seq',s,d} */
   const rec=(ev,skip)=>{ const c=audio(), now=c.currentTime; const k=recIdx(); if(k<0||k===skip) return null; const r=run[k], s=SQ.seqs[k];
@@ -4425,11 +4429,11 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     /* bars: pick 1, 2, 4 or 8 to close the next recording at that length (tap the lit one again for tap-to-close). On a recorded
        sequence it also sets its length (cuts or adds silence). × doubles the sequence (repeats it), ÷ halves it (keeps the first half) */
     L.querySelectorAll('[data-l]').forEach(x=>x.onpointerdown=e=>{ e.preventDefault(); e.stopPropagation(); const sq=SQ.seqs[SQ.lit], v=+x.dataset.l; sq.lenSet=(sq.lenSet===v)?0:v;
-      if(sq.lenSet&&sq.hits.length&&run[SQ.lit].st!=='rec'){ sq.len=sq.lenSet*4; sq.hits=sq.hits.filter(h=>h.t<sq.len); } keep(); draw(); });
+      if(sq.lenSet&&sq.hits.length&&run[SQ.lit].st!=='rec'){ sq.len=sq.lenSet*4; sq.hits=sq.hits.filter(h=>h.t<sq.len); sq.lenSet=0; } keep(); draw(); });
     L.querySelectorAll('[data-x]').forEach(x=>x.onpointerdown=e=>{ e.preventDefault(); e.stopPropagation(); const sq=SQ.seqs[SQ.lit]; if(!sq.len||run[SQ.lit].st==='rec') return; const f=+x.dataset.x;
       if(f===2){ if(sq.len*2>64) return; sq.hits=sq.hits.concat(sq.hits.map(h=>Object.assign({},h,{t:h.t+sq.len}))); sq.len*=2; }
       else { if(sq.len/2<0.25) return; sq.len/=2; sq.hits=sq.hits.filter(h=>h.t<sq.len); }
-      sq.lenSet=[1,2,4,8].includes(sq.len/4)?sq.len/4:0; keep(); draw(); });
+      sq.lenSet=0; keep(); draw(); });
     drawTrack(); };
   const drawTrack=()=>{ const c=$('#sqCanvas'); const W=c.clientWidth, H=c.clientHeight; if(!W||!H) return; const dpr=(window.devicePixelRatio||1)*K(); c.width=Math.round(W*dpr); c.height=Math.round(H*dpr); const g=c.getContext('2d'); g.setTransform(c.width/W,0,0,c.height/H,0,0); g.clearRect(0,0,W,H);
     const s=SQ.seqs[SQ.lit], r=run[SQ.lit], rec=r.st==='rec', el=rec?recEl(r):0, len=s.len||(rec?(r.endB?r.endB-r.startB:Math.max(4,Math.ceil(el/4)*4)):4), rh=H/16, tb=h=>rec&&r.free?h.t/B():h.t;
@@ -4631,7 +4635,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
       draw(); }); }
   $('#sqUndo').addEventListener('pointerdown',e=>{ e.preventDefault(); if(!undoS.length) return; redoS.push(snap()); restore(undoS.pop()); say('UNDO','LAST RECORDING TAKEN BACK'); });
   $('#sqRedo').addEventListener('pointerdown',e=>{ e.preventDefault(); if(!redoS.length) return; undoS.push(snap()); restore(redoS.pop()); say('REDO','PUT BACK'); });
-  $('#sqClear').addEventListener('pointerdown',e=>{ e.preventDefault(); const i=SQ.lit; pushUndo(); SQ.seqs[i].hits=[]; SQ.seqs[i].len=0; SQ.seqs[i].fx=null; window.__sqStrip=-1; run[i].st='idle'; if(SQ.master===i) SQ.master=SQ.seqs.findIndex(s=>s.hits.length&&s.len); keep(); draw(); });
+  $('#sqClear').addEventListener('pointerdown',e=>{ e.preventDefault(); const i=SQ.lit; pushUndo(); SQ.seqs[i].hits=[]; SQ.seqs[i].len=0; SQ.seqs[i].lenSet=0; SQ.seqs[i].fx=null; window.__sqStrip=-1; run[i].st='idle'; if(SQ.master===i) SQ.master=SQ.seqs.findIndex(s=>s.hits.length&&s.len); keep(); draw(); });
   /* LOAD KIT is off the player window for now (WEB 1.52); the loader stays for its new home */
   $('#sqFile').addEventListener('change',async e=>{ if(kits[bank()]){ e.target.value=''; say('BANK '+'ABCD'[bank()],'ITS KIT LAYER IS FULL'); return; } const fs=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).slice(0,16); e.target.value=''; if(!fs.length) return;
     const b=bank(), abs=await Promise.all(fs.map(f=>f.arrayBuffer())), bufs=await Promise.all(abs.map(decode)), names=fs.map(f=>f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').toUpperCase().slice(0,16));
