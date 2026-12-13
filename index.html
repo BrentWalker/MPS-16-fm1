@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.10">
+<meta name="mps16-web-build" content="2.11">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93, WEB 2.07 is the branch web-2.07. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel; 2.08 tried the WHAT, HOW, WHERE pad model; 2.09 is 2.07 again (branch web-2.09); 2.10 goes back to basics. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -953,7 +953,7 @@ body.seed #modeCol #bLoad,body.seqOn #modeCol #bLoad{opacity:1!important;pointer
 #bSel{flex:0 0 auto;height:32px;padding:0 10px;border-radius:7px;border:1px solid rgba(255,255,255,.18);background:#313043;color:rgba(255,255,255,.85);font:700 11px 'JetBrains Mono',monospace;letter-spacing:.08em;cursor:pointer}
 #bSel.on{background:#7EB3D2;color:#313043;border-color:#7EB3D2}
 body.seqOn #bSel,body.kitBank #bSel{visibility:hidden!important}
-#fxs.b210:has(.stk){grid-template-columns:72px repeat(4,minmax(0,1fr))!important}
+#fxs.b210:has(.stk){grid-template-columns:66px repeat(5,minmax(0,1fr))!important}
 #fxs.b210 .stk{gap:6px!important}
 #fxs.b210 .stk button{flex:1 1 0;height:auto!important;min-height:30px}
 #fxs.b210 .stk button.spd{flex:0 0 auto;min-height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px!important}
@@ -1063,7 +1063,7 @@ body.seqOn #bSel,body.kitBank #bSel{visibility:hidden!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.10</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.11</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -4128,11 +4128,11 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     btn('CHORD',p&&sty==='chord','CHORD: the notes play as they were made.',()=>T().forEach(t=>{ t.fx=t.fx||{}; t.fx.play='chord'; syncFx(t); }));
     btn('STRUM'+(p&&sty==='strum'?'<span class="ad">'+SDIR[fxg(p,'sdir','up')]+'</span>':''),p&&sty==='strum','STRUM: the notes roll in one after another. Tap it again: up, down or alternating.',()=>{ const L=['up','down','alt'], cur=fxg(p,'sdir','up');
       T().forEach(t=>{ t.fx=t.fx||{}; if(sty==='strum') t.fx.sdir=L[(L.indexOf(cur)+1)%3]; else t.fx.play='strum'; syncFx(t); }); });
-    const sms=p?fxg(p,'sms',40):40, sb=btn('SPEED<small>'+(p&&sty==='strum'?sms+' MS':'-')+'</small>',false,'STRUM SPEED: how fast the notes roll in. Tap for the next speed.',()=>{ const k=(SP.indexOf(sms)+1)%SP.length; T().forEach(t=>{ t.fx=t.fx||{}; t.fx.sms=SP[k<0?2:k]; syncFx(t); }); });
-    sb.classList.add('spd'); if(!(p&&sty==='strum')) sb.classList.add('dim');
     box.appendChild(st);
-    const keys=[FD.swing?'swing':null,'humanize',p&&p.type==='chord'?'lenC':'lenP','vel'].filter(Boolean);
-    keys.forEach(key=>{ const f=key==='swing'?FD.swing:BF[key]; if(!f) return; const d=document.createElement('div'); d.className='fx1'+(p?'':' off');
+    /* WEB 2.11: SPEED became the STRUM fader: how far apart the notes roll in. Moving it on a CHORD pad turns STRUM on */
+    const STF={label:'STRUM',c:'#7EB3D2',min:5,max:200,step:5,get:p=>fxg(p,'sms',40),set:(t,v)=>{ t.fx.sms=v; if(fxg(t,'play','chord')!=='strum') t.fx.play='strum'; syncFx(t); },fmt:v=>v+' MS'};
+    const keys=['strum',FD.swing?'swing':null,'humanize',p&&p.type==='chord'?'lenC':'lenP','vel'].filter(Boolean);
+    keys.forEach(key=>{ const f=key==='strum'?STF:key==='swing'?FD.swing:BF[key]; if(!f) return; const d=document.createElement('div'); d.className='fx1'+(p?'':' off');
       d.dataset.probe=f.label+': shapes how the lit pad plays (with SELECT: every picked pad).';
       d.innerHTML=`<b>${f.label}</b><div class="tr"><div class="fl" style="background:${f.c}"></div><div class="th"></div></div><small class="mono" style="color:#FFFFFF;opacity:.8"></small>`;
       const tr=d.querySelector('.tr'), fl=d.querySelector('.fl'), th=d.querySelector('.th'), sm=d.querySelector('small');
@@ -4140,7 +4140,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
       const pos=v=>f.list?Math.max(0,f.list.indexOf(v))/N:(v-f.min)/(f.max-f.min);
       const fmt=v=>f.list?(f.names?f.names[Math.max(0,f.list.indexOf(v))]:String(v)):(f.fmt?f.fmt(v):String(v));
       const show=()=>{ const v=p?f.get(p):(f.list?f.list[0]:f.min), pp=clamp(pos(v),0,1), TH=(tr.clientHeight||122); th.style.top=((TH-18)*(1-pp))+'px'; fl.style.height=(pp*(TH-6))+'px'; sm.textContent=p?fmt(v):'-'; };
-      const setK=k=>{ if(!p) return; const kk=clamp(k,0,N), v=f.list?f.list[kk]:Math.round((f.min+kk*f.step)*100)/100; T().forEach(t=>{ t.fx=t.fx||{}; f.set(t,v); }); save(); show(); };
+      const setK=k=>{ if(!p) return; const kk=clamp(k,0,N), v=f.list?f.list[kk]:Math.round((f.min+kk*f.step)*100)/100; const was=fxg(p,'play','chord'); T().forEach(t=>{ t.fx=t.fx||{}; f.set(t,v); }); save(); show(); if(key==='strum'&&was!=='strum'){ const bs=box.querySelectorAll('.stk button'); if(bs[0]) bs[0].classList.remove('on'); if(bs[1]) bs[1].classList.add('on'); } };
       const setFrom=e=>{ const r=tr.getBoundingClientRect(); setK(Math.round(clamp(1-(e.clientY-r.top)/r.height,0,1)*N)); };
       let down=false; tr.addEventListener('pointerdown',e=>{ if(probing()) return; e.preventDefault(); if(!p){ needPad(); return; } snap(); down=true; try{tr.setPointerCapture(e.pointerId);}catch(_){} setFrom(e); });
       tr.addEventListener('pointermove',e=>{ if(down) setFrom(e); }); tr.addEventListener('pointerup',()=>{ down=false; });
