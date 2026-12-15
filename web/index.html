@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.11">
+<meta name="mps16-web-build" content="2.12">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93, WEB 2.07 is the branch web-2.07. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel; 2.08 tried the WHAT, HOW, WHERE pad model; 2.09 is 2.07 again (branch web-2.09); 2.10 goes back to basics. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -944,7 +944,7 @@ body.seed #stage #jPM,body.seed #stage #jFill{display:none!important}
 #stage #jPM button{font:700 12px 'Space Grotesk',sans-serif!important;letter-spacing:.1em}
 #stage #bLock,#stage #bLatch,#stage #bTab,#stage #bSave{display:none!important}
 #stage #bShift{width:203px!important}
-#stage div.abs:has(>#bUndo){left:231px!important;width:209px!important}
+#stage div.abs:has(>#bUndo){left:381px!important;width:209px!important}
 #stage #bAsgSnd,#stage #bAsgMidi,#stage #bAsgTrg,#stage #bSndDes,#stage #bBuildKit{display:none!important}
 #bankPop .bpBig[data-p="kit"],#bankPop [data-go="design"]{display:none!important}
 #bankPop .bpTiles{grid-template-columns:repeat(2,1fr)!important}
@@ -962,6 +962,26 @@ body.seqOn #bSel,body.kitBank #bSel{visibility:hidden!important}
 #bwBody .psPick{display:inline-flex;flex-direction:column;gap:6px;margin:0 6px;vertical-align:middle;align-self:center}
 #bwBody .psPick button{min-width:84px;height:30px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:#57556F;color:#FFFFFF;font:700 11px 'Space Grotesk',sans-serif;letter-spacing:.06em;cursor:pointer;padding:0 8px;white-space:nowrap}
 #bwBody .psPick button[data-ps="set"]{background:#313043;font:700 10px 'JetBrains Mono',monospace}
+/* WEB 2.12: the strip on the left is one big glowing touch strip; PLAYBACK is buttons */
+#stage #jLedW,#stage #jPM,#stage #jFill{display:none!important}
+#tStrip{position:absolute;left:10px;right:10px;top:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
+#tStrip .tsLab{font:700 12px 'Space Grotesk',sans-serif;letter-spacing:.14em;color:#ADCFDE;text-align:center}
+#tStrip .tsVal{font:700 20px 'JetBrains Mono',monospace;color:#FFFFFF;text-align:center;text-shadow:0 0 10px #7EB3D2;white-space:nowrap;overflow:hidden}
+#tStrip .tsTr{position:relative;flex:1;border-radius:16px;background:#313043;box-shadow:inset 0 0 0 2px #57556F;overflow:hidden;touch-action:none;cursor:ns-resize}
+#tStrip .tsTr::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(to top,rgba(173,207,222,.08) 0 10px,transparent 10px 16px)}
+#tStrip .tsFl{position:absolute;left:0;right:0;bottom:0;background:repeating-linear-gradient(to top,#7EB3D2 0 10px,rgba(126,179,210,.35) 10px 16px);box-shadow:0 0 22px #7EB3D2,inset 0 0 12px rgba(255,255,255,.35);border-radius:0 0 16px 16px}
+#tStrip.off{opacity:.45}
+body.seqOn #tStrip{display:none}
+body:not(.seqOn) #fxs.b212{display:grid!important;grid-template-columns:1fr 1fr!important;grid-auto-rows:minmax(0,1fr)!important;gap:8px!important;height:calc(100% - 34px)!important;align-items:stretch}
+#fxs.b212 button{border-radius:10px;border:2px solid #57556F;background:#313043;color:#FFFFFF;font:700 12px 'Space Grotesk',sans-serif;letter-spacing:.1em;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:0;padding:2px}
+#fxs.b212 button.sty.on{background:#ADCFDE;color:#313043;border-color:#ADCFDE}
+#fxs.b212 button.fn small{font:700 11px 'JetBrains Mono',monospace;color:#ADCFDE;letter-spacing:.04em}
+#fxs.b212 button.fn.on{border-color:#7EB3D2;box-shadow:0 0 0 2px #7EB3D2,0 0 14px rgba(126,179,210,.6)}
+#fxs.b212 button.fn.on small{color:#FFFFFF}
+#fxs.b212 .ad{font-size:12px}
+#seqLayer #sqSeqs{grid-template-columns:1fr!important;grid-template-rows:repeat(8,1fr)!important;gap:6px!important}
+#seqLayer .sqP{flex-direction:row!important;gap:10px!important}
+#seqLayer .sqP b{font-size:20px!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
 </head>
@@ -1063,7 +1083,7 @@ body.seqOn #bSel,body.kitBank #bSel{visibility:hidden!important}
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.11</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.12</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -4118,33 +4138,43 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
    STRUM again for up, down or alternating), and four faders that never change: SWING, HUMANIZE, LENGTH, VELOCITY.
    SELECT (where TAB was): tap it, tap pads, and every change goes to all of them; tap SELECT again to finish */
 { const SP=[10,20,40,80,160];
+  /* WEB 2.12: PLAYBACK is buttons. CHORD or STRUM, then STRUM, SWING, HUMANIZE, LENGTH and VELOCITY, each with its value; the lit one
+     is what the big touch strip on the left moves. With SELECT, it moves every picked pad */
+  const STF={label:'STRUM',min:5,max:200,step:5,get:p=>fxg(p,'sms',40),set:(t,v)=>{ t.fx.sms=v; if(fxg(t,'play','chord')!=='strum') t.fx.play='strum'; syncFx(t); },fmt:v=>v+' MS'};
+  const FN=[['strum','STRUM'],['swing','SWING'],['humanize','HUMANIZE'],['len','LENGTH'],['vel','VELOCITY']];
+  const fnDef=(k,p)=>k==='strum'?STF:k==='swing'?FD.swing:k==='len'?(p&&p.type==='chord'?BF.lenC:BF.lenP):BF[k];
+  const steps=f=>f.list?f.list.length-1:Math.round((f.max-f.min)/f.step);
+  const posOf=(f,v)=>f.list?Math.max(0,f.list.indexOf(v))/steps(f):(v-f.min)/(f.max-f.min);
+  const fmtOf=(f,v)=>f.list?(f.names?f.names[Math.max(0,f.list.indexOf(v))]:String(v)):(f.fmt?f.fmt(v):String(v));
+  const valAt=(f,pp)=>{ const k=Math.round(clamp(pp,0,1)*steps(f)); return f.list?f.list[k]:Math.round((f.min+k*f.step)*100)/100; };
+  let fnK='strum';
+  const T=()=>{ const p=P(); return p?groupTargets(p):[]; };
   const _rs10=renderStrip; renderStrip=function(){ const box=q('#fxs'); if(!box) return _rs10.apply(this,arguments);
-    box.innerHTML=''; box.classList.add('b210'); const p=P(); const T=()=>p?groupTargets(p):[];
-    const n=T().length; q('#fxWho').textContent=p?(n>1?'· '+n+' PADS':'· PAD '+(lastPad+1)+(p.hold?' · LOCKED':'')):'· PLAY A PAD';
+    box.innerHTML=''; box.className='b212'; const p=P(); const n=T().length;
+    q('#fxWho').textContent=p?(n>1?'· '+n+' PADS':'· PAD '+(lastPad+1)+(p.hold?' · LOCKED':'')):'· PLAY A PAD';
     const play=p?fxg(p,'play','chord'):'chord', sty=play==='strum'?'strum':'chord';
-    const after=()=>{ save(); renderPads(); renderStrip(); };
-    const st=document.createElement('div'); st.className='stk';
-    const btn=(l,on,probe,fn)=>{ const b=document.createElement('button'); b.className=on?'on':''; b.innerHTML=l; b.dataset.probe=probe; b.onclick=()=>{ if(probing()) return; if(!p){ needPad(); return; } snap(); fn(); after(); }; st.appendChild(b); return b; };
-    btn('CHORD',p&&sty==='chord','CHORD: the notes play as they were made.',()=>T().forEach(t=>{ t.fx=t.fx||{}; t.fx.play='chord'; syncFx(t); }));
-    btn('STRUM'+(p&&sty==='strum'?'<span class="ad">'+SDIR[fxg(p,'sdir','up')]+'</span>':''),p&&sty==='strum','STRUM: the notes roll in one after another. Tap it again: up, down or alternating.',()=>{ const L=['up','down','alt'], cur=fxg(p,'sdir','up');
-      T().forEach(t=>{ t.fx=t.fx||{}; if(sty==='strum') t.fx.sdir=L[(L.indexOf(cur)+1)%3]; else t.fx.play='strum'; syncFx(t); }); });
-    box.appendChild(st);
-    /* WEB 2.11: SPEED became the STRUM fader: how far apart the notes roll in. Moving it on a CHORD pad turns STRUM on */
-    const STF={label:'STRUM',c:'#7EB3D2',min:5,max:200,step:5,get:p=>fxg(p,'sms',40),set:(t,v)=>{ t.fx.sms=v; if(fxg(t,'play','chord')!=='strum') t.fx.play='strum'; syncFx(t); },fmt:v=>v+' MS'};
-    const keys=['strum',FD.swing?'swing':null,'humanize',p&&p.type==='chord'?'lenC':'lenP','vel'].filter(Boolean);
-    keys.forEach(key=>{ const f=key==='strum'?STF:key==='swing'?FD.swing:BF[key]; if(!f) return; const d=document.createElement('div'); d.className='fx1'+(p?'':' off');
-      d.dataset.probe=f.label+': shapes how the lit pad plays (with SELECT: every picked pad).';
-      d.innerHTML=`<b>${f.label}</b><div class="tr"><div class="fl" style="background:${f.c}"></div><div class="th"></div></div><small class="mono" style="color:#FFFFFF;opacity:.8"></small>`;
-      const tr=d.querySelector('.tr'), fl=d.querySelector('.fl'), th=d.querySelector('.th'), sm=d.querySelector('small');
-      const N=f.list?f.list.length-1:Math.round((f.max-f.min)/f.step);
-      const pos=v=>f.list?Math.max(0,f.list.indexOf(v))/N:(v-f.min)/(f.max-f.min);
-      const fmt=v=>f.list?(f.names?f.names[Math.max(0,f.list.indexOf(v))]:String(v)):(f.fmt?f.fmt(v):String(v));
-      const show=()=>{ const v=p?f.get(p):(f.list?f.list[0]:f.min), pp=clamp(pos(v),0,1), TH=(tr.clientHeight||122); th.style.top=((TH-18)*(1-pp))+'px'; fl.style.height=(pp*(TH-6))+'px'; sm.textContent=p?fmt(v):'-'; };
-      const setK=k=>{ if(!p) return; const kk=clamp(k,0,N), v=f.list?f.list[kk]:Math.round((f.min+kk*f.step)*100)/100; const was=fxg(p,'play','chord'); T().forEach(t=>{ t.fx=t.fx||{}; f.set(t,v); }); save(); show(); if(key==='strum'&&was!=='strum'){ const bs=box.querySelectorAll('.stk button'); if(bs[0]) bs[0].classList.remove('on'); if(bs[1]) bs[1].classList.add('on'); } };
-      const setFrom=e=>{ const r=tr.getBoundingClientRect(); setK(Math.round(clamp(1-(e.clientY-r.top)/r.height,0,1)*N)); };
-      let down=false; tr.addEventListener('pointerdown',e=>{ if(probing()) return; e.preventDefault(); if(!p){ needPad(); return; } snap(); down=true; try{tr.setPointerCapture(e.pointerId);}catch(_){} setFrom(e); });
-      tr.addEventListener('pointermove',e=>{ if(down) setFrom(e); }); tr.addEventListener('pointerup',()=>{ down=false; });
-      d._show=show; box.appendChild(d); show(); requestAnimationFrame(show); }); };
+    const mk=(html,cls,probe,fn)=>{ const b=document.createElement('button'); b.className=cls; b.innerHTML=html; b.dataset.probe=probe; b.onclick=()=>{ if(probing()) return; fn(); }; box.appendChild(b); return b; };
+    const needP=f=>()=>{ if(!P()){ needPad(); return; } snap(); f(); save(); renderPads(); renderStrip(); };
+    mk('CHORD','sty'+(p&&sty==='chord'?' on':''),'CHORD: the notes play as they were made.',needP(()=>T().forEach(t=>{ t.fx=t.fx||{}; t.fx.play='chord'; syncFx(t); })));
+    mk('STRUM'+(p&&sty==='strum'?' <span class="ad">'+SDIR[fxg(p,'sdir','up')]+'</span>':''),'sty'+(p&&sty==='strum'?' on':''),'STRUM: the notes roll in. Tap it again: up, down or alternating.',needP(()=>{ const L=['up','down','alt'], cur=fxg(P(),'sdir','up');
+      T().forEach(t=>{ t.fx=t.fx||{}; if(sty==='strum') t.fx.sdir=L[(L.indexOf(cur)+1)%3]; else t.fx.play='strum'; syncFx(t); }); }));
+    FN.forEach(([k,l])=>{ const f=fnDef(k,p); const v=p&&f?fmtOf(f,f.get(p)):'-';
+      mk(`<b>${l}</b><small>${v}</small>`,'fn'+(fnK===k?' on':''),l+': light it, then slide the big strip on the left.',()=>{ fnK=k; renderStrip(); }); });
+    tsShow(); };
+  { const h=q('#fxStrip')&&q('#fxStrip').firstElementChild&&q('#fxStrip').firstElementChild.firstElementChild; if(h&&h.firstChild&&!document.body.classList.contains('seqOn')) h.firstChild.textContent='PLAYBACK '; }
+  /* the touch strip */
+  const jg=q('#jogU'); let ts=null;
+  if(jg){ ts=document.createElement('div'); ts.id='tStrip'; ts.innerHTML='<div class="tsLab"></div><div class="tsVal"></div><div class="tsTr"><div class="tsFl"></div></div>'; jg.appendChild(ts); }
+  const tsShow=()=>{ if(!ts) return; const p=P(), f=fnDef(fnK,p), l=FN.find(x=>x[0]===fnK)[1];
+    ts.querySelector('.tsLab').textContent=l; ts.classList.toggle('off',!p);
+    const v=p?f.get(p):null; ts.querySelector('.tsVal').textContent=p?fmtOf(f,v):'-'; ts.querySelector('.tsFl').style.height=(p?clamp(posOf(f,v),0,1)*100:0)+'%'; };
+  if(ts){ const tr=ts.querySelector('.tsTr'); let down=false, lastTap=0;
+    const setFrom=e=>{ const p=P(); if(!p) return; const f=fnDef(fnK,p), r=tr.getBoundingClientRect(), v=valAt(f,1-(e.clientY-r.top)/r.height); T().forEach(t=>{ t.fx=t.fx||{}; f.set(t,v); }); save(); tsShow(); };
+    tr.addEventListener('pointerdown',e=>{ if(probing()) return; e.preventDefault(); const p=P(); if(!p){ needPad(); return; } snap();
+      const now=performance.now(); if(now-lastTap<320){ const f=fnDef(fnK,p), dv=f.get({type:p.type,fx:{}}); T().forEach(t=>{ t.fx=t.fx||{}; f.set(t,dv); }); save(); tsShow(); renderStrip(); lastTap=0; return; } lastTap=now;
+      down=true; try{tr.setPointerCapture(e.pointerId);}catch(_){} setFrom(e); });
+    tr.addEventListener('pointermove',e=>{ if(down) setFrom(e); });
+    const up=()=>{ if(!down) return; down=false; renderStrip(); }; tr.addEventListener('pointerup',up); tr.addEventListener('pointercancel',up); }
   /* SELECT */
   window.__selOn=false;
   const tab=q('#bTab'); if(tab&&tab.parentNode){ const sb=document.createElement('button'); sb.id='bSel'; sb.textContent='SELECT'; sb.dataset.probe='SELECT: tap it, then tap pads. Every fader and style change goes to all of them. Tap SELECT again to finish.';
@@ -4668,7 +4698,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   addEventListener('resize',()=>setTimeout(keDraw,60));
 
   /* WEB 1.62: PLAYBACK in SEQ: five faders for the lit sequence. SHIFT, SPREAD and LENGTH start at center (0). Double tap a fader: back to its start */
-  const SFX=[['shift','SHIFT',-0.125,0.125,0.0025,'#7EB3D2',v=>Math.abs(v)<0.00125?'0':(v<0?'EARLY ':'LATE ')+Math.abs(v).toFixed(3),1],
+  const SFX=[/* WEB 2.12: SHIFT parked */
     ['q','QUANTIZE',0,100,1,'#DC7B78',v=>v?v+'%':'OFF']]; /* WEB 2.10: SPREAD, LENGTH and VELOCITY parked */
   const SFXP={shift:'SHIFT: slides this sequence up to an eighth of a beat earlier or later (the whole fader is a sixteenth of a bar).',spread:'SPREAD: from the first note, which stays put: pulls the hits up to 18.75% closer, or spreads them up to 18.75% further apart.',len:'LENGTH: notes and samples shorter or longer.',q:'QUANTIZE: 0 is off, 100 snaps every hit to 1/16, 50 moves it halfway.',vel:'VELOCITY: every hit softer or harder, keeping your dynamics.'};
   /* WEB 2.06: the faders are built once per sequence. A redraw (it came at every loop pass) only moves them to their values, so they no
@@ -4850,14 +4880,15 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
 const fitCss=document.createElement('style'); fitCss.id='fitCss'; document.head.appendChild(fitCss);
 const sap=document.createElement('div'); sap.style.cssText='position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none'; document.body.appendChild(sap);
 function layoutFor(H){ const m=20, bot=H-20, r=Math.round; /* WEB 1.1: outer margin, inner margin and every gap are 10 */
-  const W=200, JH=326, rx=1346-W, R=rx-10, dz=m+JH+10, slot=(bot-dz+10)/3, dh=r(slot-10), ks=Math.max(56,Math.min(90,dh-76)); /* WEB 1.2: right column 200 wide, nothing scaled so text keeps its size */
+  /* WEB 2.12: the right column moved to the left edge as a 140 wide strip; everything else starts L to the right and runs to 1336 */
+  const W=140, L=W+10, JH=326, rx=m, R=1336, dz=m+JH+10, slot=(bot-dz+10)/3, dh=r(slot-10), ks=Math.max(56,Math.min(90,dh-76)); /* WEB 1.2: right column 200 wide, nothing scaled so text keeps its size */
   const oldTop=r(clamp(300-(1024-H)*0.45,210,300)), topH=r(clamp(250-(1024-H)*0.35,200,250)), gain=Math.max(0,oldTop-topH), kbH=86+gain, y0=m+topH+10, avail=bot-y0;
   const pnH=r(clamp((topH-119)*0.5,40,74)), stH=topH-119-pnH; /* WEB 1.5: SEED fills the space the tabs left, shared between the piano and the chord strip */
-  const fh=r(clamp((avail-58)*0.5,170,330)), eh=avail-58-fh, /* WEB 1.85: PLAYBACK FX gets the room the shorter bottom row and the gone OCT left: longer faders */ pw=R-450, ph=bot-y0-kbH-16;
-  const krw=Math.round(Math.min(78,Math.max(58,kbH*0.62))), kw=(pw-krw-12)/8, bkL=r(450+3), bkW=r(kw-6), pL=bkL+bkW+10, pW=R-pL; /* WEB 1.7: BANK A to D under the first white key */
+  const fh=r(clamp((avail-58)*0.5,170,330)), eh=avail-58-fh, /* WEB 1.85: PLAYBACK FX gets the room the shorter bottom row and the gone OCT left: longer faders */ pw=R-450-L, ph=bot-y0-kbH-16;
+  const krw=Math.round(Math.min(78,Math.max(58,kbH*0.62))), kw=(pw-krw-12)/8, bkL=r(450+L+3), bkW=r(kw-6), pL=bkL+bkW+10, pW=R-pL; /* WEB 1.7: BANK A to D under the first white key */
   fitCss.textContent=`
 .unit{left:10px!important;top:10px!important;width:1346px!important;height:${H-20}px!important}
-#trkLane{left:20px!important;top:${m}px!important}
+#trkLane{left:${20+L}px!important;top:${m}px!important}
 #jogU{left:${rx}px!important;top:${m}px!important;width:${W}px!important;height:${JH}px!important;transform:none!important;border-radius:20px!important}
 #jLedW{left:10px!important;right:10px!important;top:10px!important;height:48px!important;border-radius:9px!important}
 #jLed,#jLed.two{left:0!important;right:0!important;top:0!important;height:48px!important;padding:0!important;display:block!important;border-radius:9px!important;background:#313043!important}
@@ -4873,7 +4904,7 @@ function layoutFor(H){ const m=20, bot=H-20, r=Math.round; /* WEB 1.1: outer mar
 .dialU .dLed{left:10px!important;right:10px!important;width:auto!important;top:10px!important;height:48px!important}
 .dialU .dLed b{font-size:17px!important}
 .dialU .dK{right:auto!important;left:${r((W-ks)/2)}px!important;width:${ks}px!important;height:${ks}px!important;top:${r(58+(dh-58-ks)/2)}px!important}
-#modeCol{left:210px;top:${m}px;width:80px;height:${topH}px;display:flex;flex-direction:column;gap:10px}
+#modeCol{left:${210+L}px;top:${m}px;width:80px;height:${topH}px;display:flex;flex-direction:column;gap:10px}
 #modeCol .tab,#modeCol #bLoad{flex:1 1 0;min-height:0;margin:0;border:0;border-radius:10px;background:linear-gradient(160deg,#424C60,#313043);box-shadow:0 4px 0 #313043;color:#FFFFFF;font:700 13px 'Space Grotesk',sans-serif;letter-spacing:.12em;padding:0;cursor:pointer;touch-action:manipulation}
 #modeCol .tab.on{background:#ADCFDE;color:#313043;font-weight:700}
 #modeCol [data-src="file"]{border-radius:10px 10px 0 0!important;box-shadow:none!important}
@@ -4889,7 +4920,7 @@ body.seed #modeCol #bLoad{opacity:.35;pointer-events:none}
 #bankCol .bankB:active{transform:translateY(2px)}
 #dl0{top:${r(dz)}px!important}#dl1{top:${r(dz+slot)}px!important}#dl2{top:${r(dz+2*slot)}px!important}
 #trkLane{height:${topH}px!important}
-.bezel:has(#bigGlass){left:300px!important;top:${m}px!important;width:${R-300}px!important;height:${topH}px!important}
+.bezel:has(#bigGlass){left:${300+L}px!important;top:${m}px!important;width:${R-300-L}px!important;height:${topH}px!important}
 #bwBody{height:${topH-88}px!important}
 .strip{height:${topH-94}px!important}
 .blk canvas{height:${Math.max(40,topH-204)}px!important}
@@ -4905,27 +4936,27 @@ body.seed #chKeys{padding-right:90px!important;box-sizing:border-box}
 #chHead .pno button.bk{height:${r(pnH*0.6)}px!important}
 #lowIn #trimCv{height:${Math.max(70,Math.min(140,eh-140))}px!important}
 #lowIn #msg.inPad{bottom:74px!important}
-.bezel:has(#lowIn){left:20px!important;top:${y0}px!important;height:${eh-48}px!important}
-#stage>#peBar{position:absolute!important;left:20px!important;right:auto!important;bottom:auto!important;width:420px!important;top:${y0+eh-38}px!important;height:38px}
+.bezel:has(#lowIn){left:${20+L}px!important;top:${y0}px!important;height:${eh-48}px!important}
+#stage>#peBar{position:absolute!important;left:${20+L}px!important;right:auto!important;bottom:auto!important;width:420px!important;top:${y0+eh-38}px!important;height:38px}
 ${eh<330?'#pageHelp{display:none}':''}
-#fxStrip{left:20px!important;top:${y0+eh+10}px!important;height:${fh}px!important}
+#fxStrip{left:${20+L}px!important;top:${y0+eh+10}px!important;height:${fh}px!important}
 .fx1 .tr{height:${fh-106}px!important}
 #bShift,div.abs:has(>#bUndo),#bLock,#bLatch{top:${bot-38}px!important;height:38px!important}
-#bShift{left:20px!important;width:99px!important}
-div.abs:has(>#bUndo){left:127px!important;width:99px!important;gap:0!important}
-#bLock{left:234px!important;width:99px!important}
-#bLatch{left:341px!important;width:99px!important}
+#bShift{left:${20+L}px!important;width:99px!important}
+div.abs:has(>#bUndo){left:${127+L}px!important;width:99px!important;gap:0!important}
+#bLock{left:${234+L}px!important;width:99px!important}
+#bLatch{left:${341+L}px!important;width:99px!important}
 
-#tapBox{left:30px!important;top:${m+8}px!important;height:64px!important}
+#tapBox{left:${30+L}px!important;top:${m+8}px!important;height:64px!important}
 #tapBox.big{height:${topH-18}px!important}
 #tapBox.big b{font-size:${Math.max(54,Math.min(104,topH-112))}px!important}
-#trkGrid{left:30px!important;top:${m+80}px!important;height:${topH-80-12}px!important}
-#setup{left:20px!important;top:${y0}px!important;height:${avail}px!important}
-#kb{left:450px!important;top:${y0}px!important;width:${pw}px!important;height:${kbH}px!important}
+#trkGrid{left:${30+L}px!important;top:${m+80}px!important;height:${topH-80-12}px!important}
+#setup{left:${20+L}px!important;top:${y0}px!important;height:${avail}px!important}
+#kb{left:${450+L}px!important;top:${y0}px!important;width:${pw}px!important;height:${kbH}px!important}
 #kb .bk2{top:0!important;height:${r(kbH*0.46)}px!important}
 #kb .wk{top:${r(kbH*0.52)}px!important;height:${r(kbH*0.46)}px!important}
 #kb b{font-size:${r(clamp(kbH/6.5,12,17))}px!important}
-#kbLegend{left:450px!important;top:${y0+kbH+1}px!important;width:${pw}px!important}
+#kbLegend{left:${450+L}px!important;top:${y0+kbH+1}px!important;width:${pw}px!important}
 #padArea{left:${pL}px!important;top:${y0+kbH+16}px!important;width:${pW}px!important;height:${ph}px!important}
 #bankCol{left:${bkL}px;top:${y0+kbH+16}px;width:${bkW}px;height:${ph}px}
 #padArea .pads,#bcPads{width:${pW}px!important;height:${ph}px!important}`; }
