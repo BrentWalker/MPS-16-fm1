@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.13">
+<meta name="mps16-web-build" content="2.14">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93, WEB 2.07 is the branch web-2.07. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel; 2.08 tried the WHAT, HOW, WHERE pad model; 2.09 is 2.07 again (branch web-2.09); 2.10 goes back to basics. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -982,6 +982,12 @@ body:not(.seqOn) #fxs.b212{display:grid!important;grid-template-columns:1fr 1fr!
 #seqLayer #sqSeqs{grid-template-columns:1fr!important;grid-template-rows:repeat(8,1fr)!important;gap:6px!important}
 #seqLayer .sqP{flex-direction:row!important;gap:10px!important}
 #seqLayer .sqP b{font-size:20px!important}
+#stage #bSel{position:absolute;border-radius:10px;border:2px solid #57556F;background:#313043;color:#FFFFFF;font:700 13px 'Space Grotesk',sans-serif;letter-spacing:.12em;cursor:pointer;padding:0}
+#stage #bSel.on{background:#7EB3D2;border-color:#7EB3D2;color:#313043}
+body.seqOn #stage #bSel{visibility:visible!important;opacity:.35;pointer-events:none}
+#kbKeyBox{position:absolute;display:flex;flex-direction:column;gap:6px;z-index:6}
+#kbKeyBox #bwKey{flex:1;display:flex;align-items:center;justify-content:center;margin:0!important;border-radius:8px;background:#7C5D48;color:#FFFFFF;font:700 12px 'JetBrains Mono',monospace;white-space:nowrap;overflow:hidden;padding:0 6px}
+#kbKeyBox #bAcc{flex:1;margin:0!important;border-radius:8px;height:auto!important;width:auto!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
 </head>
@@ -1083,7 +1089,7 @@ body:not(.seqOn) #fxs.b212{display:grid!important;grid-template-columns:1fr 1fr!
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.13</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.14</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -2205,25 +2211,25 @@ q('#bUndo').onclick=()=>{ if(probing()) return; if(!undoStack.length){ say('NOTH
 const _rb=rebuildPad; rebuildPad=function(){ snap(); const r=_rb(); if(r===false) undoStack.pop(); return r; };
 q('#pClear').addEventListener('pointerdown',()=>snap(),true);
 /* drag a pad onto another to swap them · SHIFT: copy it instead · drag it to the edge of the screen: delete it */
-(()=>{ let from=null,x0=0,y0=0,drag=false; const host=q('#padHost'), E=48;
+(()=>{ let from=null,x0=0,y0=0,drag=false,pid=null; const host=q('#padHost'), E=48; /* WEB 2.14: only the finger that touched the pad drags it */
   const nearEdge=e=>e.clientX<E||e.clientY<E||e.clientX>innerWidth-E||e.clientY>innerHeight-E;
   const shiftNow=()=>typeof shiftOn!=='undefined'&&shiftOn;
-  host.addEventListener('pointerdown',e=>{ const p=e.target.closest('#pads .pad'); if(!p||probing()||editMode) return; from=+p.dataset.i; x0=e.clientX; y0=e.clientY; drag=false; },true);
-  addEventListener('pointermove',e=>{ if(from==null) return; const g=q('#ghost');
+  host.addEventListener('pointerdown',e=>{ const p=e.target.closest('#pads .pad'); if(!p||probing()||editMode) return; from=+p.dataset.i; pid=e.pointerId; x0=e.clientX; y0=e.clientY; drag=false; },true);
+  addEventListener('pointermove',e=>{ if(from==null||e.pointerId!==pid) return; const g=q('#ghost');
     if(!drag&&Math.hypot(e.clientX-x0,e.clientY-y0)>18&&pads[from]){ drag=true; g.style.display='block'; }
     if(!drag) return; const del=nearEdge(e);
     g.textContent=del?((typeof linked!=='undefined'&&linked.has(from)&&linked.size>1)?'DELETE '+linked.size+' LINKED PADS':'DELETE PAD '+(from+1)):(shiftNow()?'COPY PAD '+(from+1):'PAD '+(from+1)); g.style.background=del?'#DC7B78':''; g.style.color=del?'#313043':'';
     g.style.left=(e.clientX-30)+'px'; g.style.top=(e.clientY-20)+'px'; qa('#pads .pad').forEach(x=>x.classList.remove('drop'));
     const gl=q('#bigGlass'); if(!del){ const t=document.elementFromPoint(e.clientX,e.clientY), p=t&&t.closest('#pads .pad'); if(p&&+p.dataset.i!==from) p.classList.add('drop'); const onG=!!(t&&t.closest('#bigGlass')); if(gl){ gl.classList.toggle('dropping',onG); gl.classList.toggle('padDrop',onG); } if(onG) g.textContent='PAD '+(from+1)+' INTO THE PLAYER'; } else if(gl) gl.classList.remove('dropping','padDrop'); },true);
   const clear=()=>{ const g=q('#ghost'); g.style.display='none'; g.style.background=''; g.style.color=''; qa('#pads .pad').forEach(x=>x.classList.remove('drop')); const gl=q('#bigGlass'); if(gl) gl.classList.remove('dropping','padDrop'); };
-  const end=e=>{ if(from==null) return; const f=from; from=null; if(!drag) return; drag=false; clear();
+  const end=e=>{ if(from==null||e.pointerId!==pid) return; const f=from; from=null; if(!drag) return; drag=false; clear();
     if(nearEdge(e)){ snap(); const grp=(typeof linked!=='undefined'&&linked.has(f)&&linked.size>1)?[...linked]:[f]; grp.forEach(k=>{ try{ stopPad(k); }catch(_){} pads[k]=null; if(lastPad===k) lastPad=null; }); if(grp.length>1) linked.clear(); save(); setTimeout(()=>{ renderPads(); refresh(); },0); say('DELETED',(grp.length>1?grp.length+' LINKED PADS':'PAD '+(f+1))+' · UNDO BRINGS IT BACK'); return; }
     const t=document.elementFromPoint(e.clientX,e.clientY); if(t&&t.closest('#bigGlass')){ if(window.mpsPadToPlayer) window.mpsPadToPlayer(f); return; } const p=t&&t.closest('#pads .pad'); if(!p) return; const to=+p.dataset.i; if(to===f) return;
     snap();
     if(shiftNow()&&pads[to]&&pads[to].hold){ say('PAD '+(to+1)+' IS LOCKED','HOLD LOCK AND TAP IT TO UNLOCK'); return; }
     if(shiftNow()){ pads[to]=JSON.parse(JSON.stringify(pads[f])); pads[to].lock=true; if(typeof useShift==='function') useShift(); lastPad=to; save(); setTimeout(()=>{ renderPads(); refresh(); },0); say('COPIED','PAD '+(f+1)+' TO PAD '+(to+1)); return; }
     const a=pads[f]; pads[f]=pads[to]; pads[to]=a; [f,to].forEach(i=>{ if(pads[i]) pads[i].lock=true; }); lastPad=to; save(); setTimeout(()=>{ renderPads(); refresh(); },0); say('SWAPPED','PAD '+(f+1)+' AND PAD '+(to+1)); };
-  addEventListener('pointerup',end,true); addEventListener('pointercancel',()=>{ from=null; drag=false; clear(); },true); })();
+  addEventListener('pointerup',end,true); addEventListener('pointercancel',e=>{ if(e.pointerId!==pid) return; from=null; drag=false; clear(); },true); })();
 /* the playhead: the slice you play scrolls into view and shows where it is */
 function playhead(i){ const it=pads[i]; if(!it||it._sl==null||src!=='file') return; const blk=qa('#bwBody .blk')[it._sl]; if(!blk) return;
   const body=q('#bwBody'), r=blk.offsetLeft; if(r<body.scrollLeft||r+blk.offsetWidth>body.scrollLeft+body.clientWidth) body.scrollTo({left:r-body.clientWidth/2,behavior:'smooth'});
@@ -4115,12 +4121,13 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   const su=q('#setup'); if(su&&getComputedStyle(su).display!=='none'&&!t.closest('#setup,#bSetup')){ closeSetup(); try{ refresh(); }catch(_){} } },true);
 /* WEB 1.45: SHIFT + tap a bank: go to it and link every filled pad in it (the PLAYBACK faders then change them all). Again: unlink */
 { let lastB=null;
-  addEventListener('pointerdown',e=>{ const b=e.target&&e.target.closest&&e.target.closest('#bankCol .bankB'); if(!b||!shiftOn||true) return; /* WEB 2.10: SHIFT no longer links a bank */ try{ if(probing()) return; }catch(_){} const n=+b.dataset.b, was=window.mpsBanks?window.mpsBanks.cur():null;
+  addEventListener('pointerdown',e=>{ const b=e.target&&e.target.closest&&e.target.closest('#bankCol .bankB'); if(!b||!shiftOn) return; /* WEB 2.14: SHIFT + tap a bank selects every pad in it (SELECT lights) */ try{ if(probing()) return; }catch(_){} const n=+b.dataset.b, was=window.mpsBanks?window.mpsBanks.cur():null;
     setTimeout(()=>{ const L=window.__lnk&&window.__lnk(); if(!L) return; const all=pads.map((p,i)=>p?i:-1).filter(i=>i>=0);
       const same=was===n&&lastB===n&&L.size===all.length&&all.every(i=>L.has(i));
       L.clear(); if(!same&&all.length>1){ all.forEach(i=>L.add(i)); lastPad=all[0]; lastB=n; } else lastB=null;
+      window.__selOn=L.size>1; const sb=q('#bSel'); if(sb) sb.classList.toggle('on',window.__selOn); document.body.classList.toggle('selOn',window.__selOn);
       try{ useShift(); }catch(_){} renderPads(); refresh(); const BN='ABCD'[n];
-      say(L.size?'BANK '+BN+' LINKED':'BANK '+BN,L.size?L.size+' PADS · THE FADERS CHANGE THEM ALL':(all.length>1?'UNLINKED':'NOTHING TO LINK')); },0); },true); }
+      say(L.size?'BANK '+BN+' SELECTED':'BANK '+BN,L.size?L.size+' PADS · THE STRIP CHANGES THEM ALL':(all.length>1?'SELECT OFF':'NOTHING TO SELECT')); },0); },true); }
 /* WEB 1.46: INFO (was HELP) turns every pop-up message on or off (off to start; the choice is saved). Holding SHIFT shows ANALYZE on it:
    SHIFT + tap turns ANALYZE on, a tap turns it off. ANALYZE's own text still shows when INFO is off */
 { const ib=q('#bAnalyze'); const upd=()=>{ document.body.classList.toggle('infoOn',!!S.info); if(!ib) return; const pr=document.body.classList.contains('probe'); if(!ib.classList.contains('shAlt')) ib.textContent=pr?'ANALYZE':'INFO'; ib.classList.toggle('on',pr||!!S.info); };
@@ -4982,6 +4989,16 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refit();
   const ld=q('#modeCol #bLoad'); if(ld){ ld.textContent='LOAD/SAVE'; ld.dataset.probe='LOAD/SAVE: open a MIDI file, a saved pad set or a session, or save yours.'; ld.addEventListener('click',e=>{ const sv=q('#bSave'); if(!sv) return; e.stopImmediatePropagation(); e.preventDefault(); sv.click(); },true); }
   const jm=q('#jMinus'), jp=q('#jPlus'); if(jm) jm.textContent='FEWER'; if(jp) jp.textContent='MORE';
   const sh=q('#bShift'); if(sh) sh.dataset.probe='SHIFT: tap it, then STOP clears the pads, dragging a pad copies it, INFO turns on ANALYZE.'; }
+
+/* WEB 2.14: SELECT sits between SHIFT and UNDO; the scale and SHARPS OR FLATS sit left of OCT */
+{ const sb=q('#bSel'), st=q('#stage'), sh=q('#bShift'); if(sb&&st&&sh){ sb.className='abs'; st.appendChild(sb); }
+  const kbx=document.createElement('div'); kbx.id='kbKeyBox'; st.appendChild(kbx); const ky=q('#bwKey'), ac=q('#bAcc'); if(ky) kbx.appendChild(ky); if(ac) kbx.appendChild(ac);
+  const Rs=el=>{ const r=el.getBoundingClientRect(), s0=st.getBoundingClientRect(), k=s0.width/1366||1; return {l:(r.left-s0.left)/k,t:(r.top-s0.top)/k,w:r.width/k,h:r.height/k}; };
+  const place=()=>{ const o=q('#kbOct'), kb=q('#kb'); if(!o||!kb) return; const a=Rs(o), k=Rs(kb), bk=q('#kb .bk2'), bh=bk?Rs(bk).h:Math.round(k.h*0.46);
+    Object.assign(kbx.style,{left:(a.l-118)+'px',top:k.t+'px',width:'110px',height:bh+'px'}); };
+  place(); new MutationObserver(place).observe(q('#kb'),{childList:true}); addEventListener('resize',()=>setTimeout(place,60));
+  const _lf=layoutFor; layoutFor=function(H){ _lf.apply(this,arguments); fitCss.textContent+=`\n#stage #bShift{width:135px!important}\n#stage div.abs:has(>#bUndo){left:455px!important;width:135px!important}\n#stage #bSel{left:313px!important;width:134px!important;top:${H-58}px!important;height:38px!important}`; setTimeout(place,0); };
+  try{ fitStage(); }catch(_){} }
 fitStage();
 
 if(lastPad==null&&pads.some(Boolean)) lastPad=pads.findIndex(Boolean);
