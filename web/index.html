@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.14">
+<meta name="mps16-web-build" content="2.15">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93, WEB 2.07 is the branch web-2.07. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel; 2.08 tried the WHAT, HOW, WHERE pad model; 2.09 is 2.07 again (branch web-2.09); 2.10 goes back to basics. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -972,7 +972,7 @@ body.seqOn #bSel,body.kitBank #bSel{visibility:hidden!important}
 #tStrip .tsFl{position:absolute;left:0;right:0;bottom:0;background:repeating-linear-gradient(to top,#7EB3D2 0 10px,rgba(126,179,210,.35) 10px 16px);box-shadow:0 0 22px #7EB3D2,inset 0 0 12px rgba(255,255,255,.35);border-radius:0 0 16px 16px}
 #tStrip.off{opacity:.45}
 body.seqOn #tStrip{display:none}
-body:not(.seqOn) #fxs.b212{display:grid!important;grid-template-columns:1fr 1fr!important;grid-auto-rows:minmax(0,1fr)!important;gap:8px!important;height:calc(100% - 34px)!important;align-items:stretch}
+body:not(.seqOn) #fxs.b212{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important;gap:8px!important;height:calc(100% - 34px)!important;align-items:stretch}
 #fxs.b212 button{border-radius:10px;border:2px solid #57556F;background:#313043;color:#FFFFFF;font:700 12px 'Space Grotesk',sans-serif;letter-spacing:.1em;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:0;padding:2px}
 #fxs.b212 button.sty.on{background:#ADCFDE;color:#313043;border-color:#ADCFDE}
 #fxs.b212 button.fn small{font:700 11px 'JetBrains Mono',monospace;color:#ADCFDE;letter-spacing:.04em}
@@ -988,6 +988,8 @@ body.seqOn #stage #bSel{visibility:visible!important;opacity:.35;pointer-events:
 #kbKeyBox{position:absolute;display:flex;flex-direction:column;gap:6px;z-index:6}
 #kbKeyBox #bwKey{flex:1;display:flex;align-items:center;justify-content:center;margin:0!important;border-radius:8px;background:#7C5D48;color:#FFFFFF;font:700 12px 'JetBrains Mono',monospace;white-space:nowrap;overflow:hidden;padding:0 6px}
 #kbKeyBox #bAcc{flex:1;margin:0!important;border-radius:8px;height:auto!important;width:auto!important}
+#fxs.b212 button.sty{grid-column:span 2}
+#fxs.b212 button.fn{grid-column:span 3}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
 </head>
@@ -1089,7 +1091,7 @@ body.seqOn #stage #bSel{visibility:visible!important;opacity:.35;pointer-events:
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.14</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.15</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -4153,8 +4155,12 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   /* WEB 2.12: PLAYBACK is buttons. CHORD or STRUM, then STRUM, SWING, HUMANIZE, LENGTH and VELOCITY, each with its value; the lit one
      is what the big touch strip on the left moves. With SELECT, it moves every picked pad */
   const STF={label:'STRUM',min:5,max:200,step:5,get:p=>fxg(p,'sms',40),set:(t,v)=>{ t.fx.sms=v; if(fxg(t,'play','chord')!=='strum') t.fx.play='strum'; syncFx(t); },fmt:v=>v+' MS'};
+  /* WEB 2.15: ARP is back as the third style. While a pad is on ARP, the first function is RATE (1/4 to 1/32) instead of STRUM */
+  const RTF={label:'RATE',list:[1,0.5,0.25,0.125],names:['1/4','1/8','1/16','1/32'],get:p=>fxg(p,'rate',0.25),set:(t,v)=>{ t.fx.rate=v; syncFx(t); }};
+  const isArp=p=>!!p&&fxg(p,'play','chord')==='arp';
   const FN=[['strum','STRUM'],['swing','SWING'],['humanize','HUMANIZE'],['len','LENGTH'],['vel','VELOCITY']];
-  const fnDef=(k,p)=>k==='strum'?STF:k==='swing'?FD.swing:k==='len'?(p&&p.type==='chord'?BF.lenC:BF.lenP):BF[k];
+  const fnL=(k,p)=>k==='strum'&&isArp(p)?'RATE':FN.find(x=>x[0]===k)[1];
+  const fnDef=(k,p)=>k==='strum'&&isArp(p)?RTF:k==='strum'?STF:k==='swing'?FD.swing:k==='len'?(p&&p.type==='chord'?BF.lenC:BF.lenP):BF[k];
   const steps=f=>f.list?f.list.length-1:Math.round((f.max-f.min)/f.step);
   const posOf=(f,v)=>f.list?Math.max(0,f.list.indexOf(v))/steps(f):(v-f.min)/(f.max-f.min);
   const fmtOf=(f,v)=>f.list?(f.names?f.names[Math.max(0,f.list.indexOf(v))]:String(v)):(f.fmt?f.fmt(v):String(v));
@@ -4164,20 +4170,22 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   const _rs10=renderStrip; renderStrip=function(){ const box=q('#fxs'); if(!box) return _rs10.apply(this,arguments);
     box.innerHTML=''; box.className='b212'; const p=P(); const n=T().length;
     q('#fxWho').textContent=p?(n>1?'· '+n+' PADS':'· PAD '+(lastPad+1)+(p.hold?' · LOCKED':'')):'· PLAY A PAD';
-    const play=p?fxg(p,'play','chord'):'chord', sty=play==='strum'?'strum':'chord';
+    const play=p?fxg(p,'play','chord'):'chord', sty=play==='strum'?'strum':play==='arp'?'arp':'chord';
     const mk=(html,cls,probe,fn)=>{ const b=document.createElement('button'); b.className=cls; b.innerHTML=html; b.dataset.probe=probe; b.onclick=()=>{ if(probing()) return; fn(); }; box.appendChild(b); return b; };
     const needP=f=>()=>{ if(!P()){ needPad(); return; } snap(); f(); save(); renderPads(); renderStrip(); try{ drawTrim(); }catch(_){} };
     mk('CHORD','sty'+(p&&sty==='chord'?' on':''),'CHORD: the notes play as they were made.',needP(()=>T().forEach(t=>{ t.fx=t.fx||{}; t.fx.play='chord'; syncFx(t); })));
     mk('STRUM'+(p&&sty==='strum'?' <span class="ad">'+SDIR[fxg(p,'sdir','up')]+'</span>':''),'sty'+(p&&sty==='strum'?' on':''),'STRUM: the notes roll in. Tap it again: up, down or alternating.',needP(()=>{ const L=['up','down','alt'], cur=fxg(P(),'sdir','up');
       T().forEach(t=>{ t.fx=t.fx||{}; if(sty==='strum') t.fx.sdir=L[(L.indexOf(cur)+1)%3]; else t.fx.play='strum'; syncFx(t); }); }));
-    FN.forEach(([k,l])=>{ const f=fnDef(k,p); const v=p&&f?fmtOf(f,f.get(p)):'-';
+    mk('ARP'+(p&&sty==='arp'?' <span class="ad">'+ADIR[fxg(p,'adir','up')]+'</span>':''),'sty'+(p&&sty==='arp'?' on':''),'ARP: one note at a time. Tap it again: up, down, or up and down. RATE sets how fast.',needP(()=>{ const L=['up','down','updown'], cur=fxg(P(),'adir','up');
+      T().forEach(t=>{ t.fx=t.fx||{}; if(sty==='arp') t.fx.adir=L[(L.indexOf(cur)+1)%3]; else t.fx.play='arp'; syncFx(t); }); }));
+    FN.forEach(([k])=>{ const l=fnL(k,p), f=fnDef(k,p); const v=p&&f?fmtOf(f,f.get(p)):'-';
       mk(`<b>${l}</b><small>${v}</small>`,'fn'+(fnK===k?' on':''),l+': light it, then slide the big strip on the left.',()=>{ fnK=k; renderStrip(); }); });
     tsShow(); };
   { const h=q('#fxStrip')&&q('#fxStrip').firstElementChild&&q('#fxStrip').firstElementChild.firstElementChild; if(h&&h.firstChild&&!document.body.classList.contains('seqOn')) h.firstChild.textContent='PLAYBACK '; }
   /* the touch strip */
   const jg=q('#jogU'); let ts=null;
   if(jg){ ts=document.createElement('div'); ts.id='tStrip'; ts.innerHTML='<div class="tsLab"></div><div class="tsVal"></div><div class="tsTr"><div class="tsFl"></div></div>'; jg.appendChild(ts); }
-  const tsShow=()=>{ if(!ts) return; const p=P(), f=fnDef(fnK,p), l=FN.find(x=>x[0]===fnK)[1];
+  const tsShow=()=>{ if(!ts) return; const p=P(), f=fnDef(fnK,p), l=fnL(fnK,p);
     ts.querySelector('.tsLab').textContent=l; ts.classList.toggle('off',!p);
     const v=p?f.get(p):null; ts.querySelector('.tsVal').textContent=p?fmtOf(f,v):'-'; ts.querySelector('.tsFl').style.height=(p?clamp(posOf(f,v),0,1)*100:0)+'%'; };
   if(ts){ const tr=ts.querySelector('.tsTr'); let down=false, lastTap=0, lastFn=null, t0=null; /* a double tap (two quick taps, no slide) resets */
@@ -4991,7 +4999,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refit();
   const sh=q('#bShift'); if(sh) sh.dataset.probe='SHIFT: tap it, then STOP clears the pads, dragging a pad copies it, INFO turns on ANALYZE.'; }
 
 /* WEB 2.14: SELECT sits between SHIFT and UNDO; the scale and SHARPS OR FLATS sit left of OCT */
-{ const sb=q('#bSel'), st=q('#stage'), sh=q('#bShift'); if(sb&&st&&sh){ sb.className='abs'; st.appendChild(sb); }
+{ const sb=q('#bSel'), st=q('#stage'), sh=q('#bShift'); if(sb&&st&&sh){ sb.className='abs'; st.appendChild(sb); const cs=getComputedStyle(sh); sb.style.font=cs.font; sb.style.letterSpacing=cs.letterSpacing; }
   const kbx=document.createElement('div'); kbx.id='kbKeyBox'; st.appendChild(kbx); const ky=q('#bwKey'), ac=q('#bAcc'); if(ky) kbx.appendChild(ky); if(ac) kbx.appendChild(ac);
   const Rs=el=>{ const r=el.getBoundingClientRect(), s0=st.getBoundingClientRect(), k=s0.width/1366||1; return {l:(r.left-s0.left)/k,t:(r.top-s0.top)/k,w:r.width/k,h:r.height/k}; };
   const place=()=>{ const o=q('#kbOct'), kb=q('#kb'); if(!o||!kb) return; const a=Rs(o), k=Rs(kb), bk=q('#kb .bk2'), bh=bk?Rs(bk).h:Math.round(k.h*0.46);
