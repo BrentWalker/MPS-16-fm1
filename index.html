@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.21">
+<meta name="mps16-web-build" content="2.22">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93, WEB 2.07 is the branch web-2.07. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel; 2.08 tried the WHAT, HOW, WHERE pad model; 2.09 is 2.07 again (branch web-2.09); 2.10 goes back to basics. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -1117,7 +1117,7 @@ body:not(.seqOn) #fxs.b212{margin-top:14px!important;height:calc(100% - 50px)!im
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.21</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.22</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -5138,7 +5138,7 @@ try{ goPage(4); }catch(e){ console.error(e); }
   const targets=()=>{ const p=P(); if(!p) return []; return groupTargets(p).filter(x=>x&&!x.hold); };
   const apply=fn=>{ const p=P(); if(!p){ needPad(); return; } if(p.hold){ heldStop(); return; } const T=targets(); if(!T.length) return; snap();
     T.forEach(t=>{ t._lib=t._lib||{}; fn(t); regen(t); try{ segCache.delete(t); }catch(_){} if(t.fx){ try{ syncFx(t); }catch(_){} } });
-    save(); renderPads(); refresh(); try{ drawTrim(); }catch(_){} try{ audio(); preview(P()); }catch(_){} show(); if(menu.classList.contains('on')) openMenu(openK); };
+    save(); renderPads(); refresh(); try{ drawTrim(); }catch(_){} show(); if(menu.classList.contains('on')) openMenu(openK); };
   const sampled=p=>!!p&&!isProg(p)&&!(p._lib0?p._lib0.type==='chord':p.type==='chord');
   const val=(k,p)=>{ if(!p) return '-'; const L=p._lib||{}, g=genOf(p);
     if(k==='g'){ if(!g) return 'NONE'; const ex=isProg(p)?examples(g[0]).length:0; return g[0]+(ex?' '+((L.gx||0)%ex+1)+'/'+ex:''); }
