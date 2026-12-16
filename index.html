@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.32">
+<meta name="mps16-web-build" content="2.33">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93, WEB 2.07 is the branch web-2.07. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel; 2.08 tried the WHAT, HOW, WHERE pad model; 2.09 is 2.07 again (branch web-2.09); 2.10 goes back to basics; WEB 2.23 is the branch web-2.23 (PLAYBACK buttons, SUSTAIN, SAMPLE slicing, the library under the edit window). -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -755,6 +755,11 @@ body.seqOn #modeCol #bLoad{background:#424C60!important;color:#FFFFFF!important;
 #seqLayer .sqP b{font:700 24px 'Space Grotesk',sans-serif;line-height:1}
 #seqLayer .sqP small{font:700 9px 'JetBrains Mono',monospace;letter-spacing:.04em;color:#ADCFDE;white-space:nowrap;overflow:hidden;max-width:100%}
 #seqLayer .sqP.lit{border-color:#ADCFDE;box-shadow:0 0 0 3px #ADCFDE}
+#seqLayer .sqP{position:relative;padding-right:34px!important}
+#seqLayer .sqP .sqM{position:absolute;right:0;top:0;bottom:0;width:32px;display:flex;align-items:center;justify-content:center;border-left:2px solid #57556F;font:700 12px 'JetBrains Mono',monospace;color:#FFFFFF;border-radius:0 8px 8px 0;background:#424C60}
+#seqLayer .sqP.muted{opacity:.5}#seqLayer .sqP.muted .sqM{background:#DC7B78;color:#313043;opacity:1}
+#seqLayer .sqP.quiet{opacity:.5}
+#seqLayer .sqP.solo .sqM{background:#ADCFDE;color:#313043}
 #seqLayer .sqP.stop{border-color:#7EB3D2}
 #seqLayer .sqP.armed{animation:sqBlink .6s ease-in-out infinite;border-color:#DC7B78}@keyframes sqBlink{50%{background:#57556F}}
 #seqLayer .sqP.rec,#seqLayer .sqP.dub{background:#DC7B78;border-color:#DC7B78;color:#313043}#seqLayer .sqP.rec small,#seqLayer .sqP.dub small{color:#313043}
@@ -1131,7 +1136,7 @@ body.seqOn #stage #bSel{visibility:visible!important;opacity:.35;pointer-events:
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.32</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.33</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -4500,6 +4505,17 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     else return null;
     s.hits.push(ev); draw(); keep(); return ev; };
   const hit=(i,vel=110)=>{ const c=audio(), now=c.currentTime, b=bank(); hitAt(b,i,vel,now); flash(i); rec({p:i,v:vel,b}); };
+  /* WEB 2.33: THE 8 SEQUENCES ARE TRACKS OF ONE SEQUENCE. They share one clock and always line up (each can be its own length).
+     The SEQ window turns recording on and off for the lit track; recording always overdubs. Tapping a track lights it, and if anything
+     is recording, recording moves to it right there (during the very first loop, that tap closes the loop first). PLAY starts and
+     stops every track together. Each track's right edge is MUTE: tap to mute, hold to solo */
+  const hasMaster=()=>SQ.master>=0&&SQ.seqs[SQ.master]&&SQ.seqs[SQ.master].len>0;
+  const syncNew=(i,now)=>{ const s=SQ.seqs[i], r=run[i], M=SQ.seqs[SQ.master]; pushUndo();
+    if(!(s.len>0&&s.hits.length)){ s.hits=[]; s.len=s.lenSet?s.lenSet*4:M.len; s.anchor=anc(SQ.master); s.lenSet=0; }
+    const b=trB(now); r.st='dub'; r.snapPass=-1; r.startB=ph(i,b); r.untilB=b; r.autoB=null; };
+  const startAll=now=>{ const a=mAnc(); trStart(now+0.03,a); run.forEach((r,j)=>{ const s=SQ.seqs[j]; if(s.len&&s.hits.length){ r.st='play'; r.startB=ph(j,a); r.untilB=a; } }); };
+  const recOff=k=>{ const r=run[k]; if(r.st==='dub') r.st='play'; else if(r.st==='armed'){ r.st=SQ.seqs[k].hits.length&&SQ.seqs[k].len?'stop':'idle'; r.autoB=null; r.newSync=false; } };
+  const recStart=(i,now)=>{ run.forEach((x,j)=>{ if(j!==i) recOff(j); }); if(!TR.on||!run.some(playing)) startAll(now); syncNew(i,now); };
   /* play a pad from any bank, the way it plays now (startPad), and let go after the held time */
   let fromSeq=false;
   const padAt=(b,i,dur,vf=1)=>{ const swap=b!==bank(), keepP=pads, arr=banksNow()[b]; if(!arr||!arr[i]) return;
@@ -4534,14 +4550,14 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   const LA=0.12;
   setInterval(()=>{ if(!ctx) return; const now=ctx.currentTime, to=now+LA, bl=B(); if(TR.on) rebase(TR.c,now,bl);
     run.forEach((r,i)=>{ const s=SQ.seqs[i];
-      if(r.st==='armed'&&r.autoB!=null&&TR.on&&trB(now)>=r.autoB-1e-3){ const a=r.autoB; r.autoB=null; begin(i,now,a); draw(); }
+      if(r.st==='armed'&&r.autoB!=null&&TR.on&&trB(now)>=r.autoB-1e-3&&(!r.newSync||SQ.master>=0)){ const a=r.autoB; r.autoB=null; if(r.newSync){ r.newSync=false; syncNew(i,now); } else begin(i,now,a); draw(); }
       if(r.st==='rec'&&!r.free){ const b=trB(now); if(!r.endB&&b-r.startB>=64) r.endB=r.startB+64; if(r.endB&&b>=r.endB-1e-3){ finish(i); } else return; }
       if(!playing(r)||!(s.len>0)) return; const toB=trB(to); let from=r.untilB;
       if(from<r.startB){ if(r.startB>=toB){ r.untilB=r.startB; return; } from=r.startB; }
       while(from<toB){ const rel=from-r.startB, k=Math.floor(rel/s.len+1e-9), cs=r.startB+k*s.len, ce=Math.min(cs+s.len,toB); if(r.st==='once'&&k>0){ stopSeq(i); draw(); break; }
         if(ce<=from){ from=cs+s.len; continue; }
-        const ctr=ctrOf(s), lf=lenF(s), vf=velF(s);
-        s.hits.forEach(h=>{ const hb=cs+effT(s,h,ctr); if(!(hb>=from-1e-6&&hb<ce)) return;  const ht=tAt(TR.c,hb);
+        const ctr=ctrOf(s), lf=lenF(s), vf=velF(s), muted=(SQ.solo!=null&&SQ.solo>=0)?SQ.solo!==i:!!s.mute;
+        s.hits.forEach(h=>{ if(muted) return; const hb=cs+effT(s,h,ctr); if(!(hb>=from-1e-6&&hb<ce)) return;  const ht=tAt(TR.c,hb);
           if(!h.k) hitAt(h.b,h.p,(h.v||110)*vf,ht,lf);
           else { const ms=Math.max(0,(ht-ctx.currentTime)*1000), d=(h.d||0.25)*lf; if(h.k==='pad') setTimeout(()=>padAt(h.b,h.p,d,vf),ms); else if(h.k==='key') setTimeout(()=>keyAt(h,lf,vf),ms); else if(h.k==='seq'&&h.s!==i) setTimeout(()=>launch(h.s,d,hb),ms); } });
         from=ce; }
@@ -4555,7 +4571,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   const L=document.createElement('div'); L.id='seqLayer'; st.appendChild(L);
   L.innerHTML=`<div id="sqView"><div class="sqHead"><b id="sqName">SEQ 1</b><div id="sqQ" data-probe="QUANTIZE: slide right to pull the lit sequence's hits toward 1/16. OFF at the left, 100% snaps every hit. Double tap: OFF."><small>QUANTIZE</small><div class="qt"><div class="qf"></div></div><b class="qv">OFF</b></div><span class="sqSeg" id="sqLen"></span><span class="sqEnd"><button class="sqB" id="sqClear">CLEAR</button></span></div>
     <div class="sqBody"><canvas id="sqCanvas"></canvas><canvas id="sqLine"></canvas></div></div>
-    <div id="sqRight"><div id="sqSeqs">${Array.from({length:NS},(_,i)=>`<button class="sqP" data-s="${i}"><b>${i+1}</b><small></small></button>`).join('')}</div><div id="sqCtl"><div class="sqMet" id="sqMet"><svg viewBox="0 0 100 120" aria-hidden="true"><path class="mBody" d="M30 112h40L60 14H40z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M34 92h32" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><g class="mArm"><path d="M50 92V22" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><rect x="42" y="40" width="16" height="11" rx="3" fill="currentColor"/></g></svg><b>METRONOME</b></div>
+    <div id="sqRight"><div id="sqSeqs">${Array.from({length:NS},(_,i)=>`<button class="sqP" data-s="${i}"><b>${i+1}</b><small></small><span class="sqM" data-probe="MUTE: tap to mute this track, hold to solo it (hold again to unsolo).">M</span></button>`).join('')}</div><div id="sqCtl"><div class="sqMet" id="sqMet"><svg viewBox="0 0 100 120" aria-hidden="true"><path class="mBody" d="M30 112h40L60 14H40z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M34 92h32" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><g class="mArm"><path d="M50 92V22" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><rect x="42" y="40" width="16" height="11" rx="3" fill="currentColor"/></g></svg><b>METRONOME</b></div>
       <button class="sqBig" id="sqPlay" aria-label="Play or pause"></button>
       <div class="sqUR"><button class="sqBig" id="sqUndo">UNDO</button><button class="sqBig" id="sqRedo">REDO</button></div>
       <div id="sqMPanel"></div></div></div>
@@ -4626,16 +4642,16 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     const any=run.some(playing); $('#sqPlay').innerHTML=any?PAUSE_IC:PLAY_IC; $('#sqPlay').classList.toggle('on',any);
     $('#sqUndo').classList.toggle('dim',!undoS.length); $('#sqRedo').classList.toggle('dim',!redoS.length);
     drawKit(); $('#sqView').classList.toggle('recRim',r.st==='armed'||r.st==='rec'||r.st==='dub');
-    L.querySelectorAll('.sqP').forEach(p=>{ const j=+p.dataset.s, rr=run[j], ss=SQ.seqs[j]; p.className='sqP'+(j===SQ.lit?' lit':'')+' '+rr.st;
+    L.querySelectorAll('.sqP').forEach(p=>{ const j=+p.dataset.s, rr=run[j], ss=SQ.seqs[j]; p.className='sqP'+(j===SQ.lit?' lit':'')+' '+rr.st+(ss.mute&&!(SQ.solo!=null&&SQ.solo>=0)?' muted':'')+(SQ.solo===j?' solo':'')+(SQ.solo!=null&&SQ.solo>=0&&SQ.solo!==j?' quiet':''); const mz=p.querySelector('.sqM'); if(mz) mz.textContent=SQ.solo===j?'S':'M';
       p.querySelector('small').textContent=rr.st==='armed'?'ARMED':rr.st==='rec'?'REC':rr.st==='dub'?'OVERDUB':ss.hits.length?(''+(ss.len/4).toFixed(ss.len%4?2:0).replace(/\.?0+$/,'')+(ss.len===4?' BAR':' BARS')):'EMPTY'; });
     /* bars: pick 1, 2, 4 or 8 to close the next recording at that length (tap the lit one again for tap-to-close). On a recorded
        sequence it also sets its length (cuts or adds silence). × doubles the sequence (repeats it), ÷ halves it (keeps the first half) */
     L.querySelectorAll('[data-l]').forEach(x=>x.onpointerdown=e=>{ e.preventDefault(); e.stopPropagation(); const sq=SQ.seqs[SQ.lit], v=+x.dataset.l; sq.lenSet=(sq.lenSet===v)?0:v;
-      if(sq.lenSet&&sq.hits.length&&run[SQ.lit].st!=='rec'){ sq.len=sq.lenSet*4; sq.hits=sq.hits.filter(h=>h.t<sq.len); sq.lenSet=0; } keep(); draw(); });
+      if(sq.lenSet&&sq.hits.length&&run[SQ.lit].st!=='rec'){ sq.len=sq.lenSet*4; sq.hits=sq.hits.filter(h=>h.t<sq.len); sq.lenSet=0; const rr=run[SQ.lit]; if(playing(rr)) rr.startB=ph(SQ.lit,rr.untilB); } keep(); draw(); });
     L.querySelectorAll('[data-x]').forEach(x=>x.onpointerdown=e=>{ e.preventDefault(); e.stopPropagation(); const sq=SQ.seqs[SQ.lit]; if(!sq.len||run[SQ.lit].st==='rec') return; const f=+x.dataset.x;
       if(f===2){ if(sq.len*2>64) return; sq.hits=sq.hits.concat(sq.hits.map(h=>Object.assign({},h,{t:h.t+sq.len}))); sq.len*=2; }
       else { if(sq.len/2<0.25) return; sq.len/=2; sq.hits=sq.hits.filter(h=>h.t<sq.len); }
-      sq.lenSet=0; keep(); draw(); });
+      sq.lenSet=0; { const rr=run[SQ.lit]; if(playing(rr)) rr.startB=ph(SQ.lit,rr.untilB); } keep(); draw(); });
     drawTrack(); };
   const drawTrack=()=>{ const c=$('#sqCanvas'); const W=c.clientWidth, H=c.clientHeight; if(!W||!H) return; const dpr=(window.devicePixelRatio||1)*K(); c.width=Math.round(W*dpr); c.height=Math.round(H*dpr); const g=c.getContext('2d'); g.setTransform(c.width/W,0,0,c.height/H,0,0); g.clearRect(0,0,W,H);
     const s=SQ.seqs[SQ.lit], r=run[SQ.lit], rec=r.st==='rec', el=rec?recEl(r):0, len=s.len||(rec?(r.endB?r.endB-r.startB:Math.max(4,Math.ceil(el/4)*4)):4), rh=H/16, tb=h=>rec&&r.free?h.t/B():h.t;
@@ -4663,25 +4679,20 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
      stopped with something on it: if anything is playing, it starts looping on the next bar line; if nothing is playing, it plays while held.
      while another sequence is recording: holding a filled sequence plays it and records that hold into the one recording.
      Tap the player window to stop or start the lit sequence on its own */
-  L.querySelectorAll('.sqP').forEach(p=>{ const i=+p.dataset.s;
-    let launchEv=null, launchT=0, holding=false;
-    p.addEventListener('pointerdown',e=>{ e.preventDefault(); audio(); ensureSaved(); const r=run[i], s=SQ.seqs[i], now=ctx.currentTime;
-      const k=recIdx(); if(k>=0&&k!==i&&s.len&&(run[k].st==='armed'||run[k].st==='rec'||run[k].st==='dub')){ launchEv=rec({k:'seq',s:i,d:0.25},i); launchT=now; r.resume=playing(r)&&r.st!=='hold'; playSeq(i,'hold',TR.on?trB(now):undefined); holding=true; draw(); return; }
-      SQ.lit=i;
-      if(r.st==='idle'){ run.forEach((x,j)=>{ if(j!==i&&x.st==='armed'){ x.st=SQ.seqs[j].hits.length?'stop':'idle'; x.autoB=null; } }); r.st='armed'; r.autoB=null;
-        /* count-in: with nothing playing the clock restarts, so you hear exactly one bar; with loops playing, recording starts at their next bar line */
-        if(SQ.metro){ if(SQ.mCount){ if(!run.some(playing)){ trStart(now+0.03); r.autoB=4; } else r.autoB=nextBar(now); } else if(!TR.on) trStart(now+0.03); } }
-      else if(r.st==='armed'){ r.st=s.hits.length?'stop':'idle'; r.autoB=null; }
-      else if(r.st==='rec'){ if(r.free||!r.endB) close(i,now); else r.noMore=true; }
-      else if(r.st==='dub'){ r.st='play'; }
-      else if(r.st==='play'||r.st==='once'){ stopSeq(i); }
-      /* WEB 1.73: with LATCH on, a stopped sequence starts as a loop and keeps going until you tap it again (nothing playing: it starts at its top right away) */
-      else if(r.st==='stop'&&(typeof latchOn!=='undefined'&&latchOn)){ if(run.some(playing)) playSeq(i,'play'); else { const a=anc(i); trStart(now+0.01,a); r.st='play'; r.startB=ph(i,a); r.untilB=a; } }
-      else if(r.st==='hold'&&(typeof latchOn!=='undefined'&&latchOn)){ holding=false; r.st='play'; }
-      else if(r.st==='stop'){ if(run.some(playing)) playSeq(i,'play'); else { trStart(now+0.01); playSeq(i,'hold',0); holding=true; } }
+  L.querySelectorAll('.sqP').forEach(p=>{ const i=+p.dataset.s; let mt=null, mHeld=false;
+    p.addEventListener('pointerdown',e=>{ e.preventDefault(); audio(); ensureSaved(); const now=ctx.currentTime;
+      /* the MUTE zone: tap mutes, hold solos */
+      if(e.target.closest('.sqM')){ mHeld=false; clearTimeout(mt); mt=setTimeout(()=>{ mt=null; mHeld=true; SQ.solo=SQ.solo===i?-1:i; keep(); draw(); say('SEQ '+(i+1),SQ.solo===i?'SOLO':'SOLO OFF'); },450); return; }
+      const k=recIdx(); SQ.lit=i;
+      if(k>=0&&k!==i){ const rk=run[k];
+        if(rk.st==='rec'&&rk.free){ close(k,now); recStart(i,now); }
+        else if(rk.st==='rec'){ close(k,now); rk.noMore=true; run.forEach((x,j)=>{ if(j!==i&&j!==k) recOff(j); }); const r=run[i]; r.st='armed'; r.newSync=true; r.autoB=rk.endB||nextBar(now); }
+        else if(rk.st==='armed'&&!hasMaster()){ recOff(k); const r=run[i]; r.st='armed'; r.autoB=rk.autoB; }
+        else if(hasMaster()) recStart(i,now);
+        else recOff(k); }
       keep(); draw(); });
-    const up=()=>{ const r=run[i]; if(launchEv){ launchEv.d=Math.max(0.05,ctx.currentTime-launchT); launchEv=null; keep(); } if(holding){ holding=false; if(r.st==='hold'){ stopSeq(i); if(r.resume){ r.resume=false; playSeq(i,'play'); } draw(); } } };
-    p.addEventListener('pointerup',up); p.addEventListener('pointercancel',up); p.addEventListener('pointerleave',up); });
+    const mUp=e=>{ if(mt){ clearTimeout(mt); mt=null; if(!mHeld){ const s=SQ.seqs[i]; s.mute=!s.mute; keep(); draw(); say('SEQ '+(i+1),s.mute?'MUTED':'ON'); } } mHeld=false; };
+    p.addEventListener('pointerup',mUp); p.addEventListener('pointercancel',()=>{ clearTimeout(mt); mt=null; mHeld=false; }); });
   /* WEB 1.54: the player window is the record button for the lit sequence: recording, a tap closes the loop (it plays);
      playing, a tap turns overdub on; overdubbing, a tap goes back to play only. Empty: a tap arms it. Stopped: a tap starts it.
      A lit Fire rim shows while it is armed, recording or overdubbing. The sequence pads just play: tap to start or stop */
@@ -4693,6 +4704,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
       if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){ SQ.lit=(SQ.lit+(dx<0?1:-1)+NS)%NS; keep(); draw(); const c=$('#sqCanvas'); if(c.animate) c.animate([{transform:`translateX(${dx<0?40:-40}px)`,opacity:.2},{transform:'none',opacity:1}],{duration:220,easing:'ease-out'}); return; }
       tapRec(); }); }
   const tapRec=()=>{ audio(); ensureSaved(); const i=SQ.lit, r=run[i], s=SQ.seqs[i], now=ctx.currentTime;
+    if(hasMaster()&&r.st!=='rec'){ if(r.st==='dub'||r.st==='armed') recOff(i); else recStart(i,now); keep(); draw(); return; }
     if(r.st==='armed'){ r.st=s.hits.length?'stop':'idle'; r.autoB=null; } /* WEB 1.59: armed: a tap cancels the arm; nothing else stops */
     else if(r.st==='rec'){ if(r.free||!r.endB) close(i,now); else r.noMore=true; } /* its length is set: recording stops now, the loop closes at its length and plays */
     else if(r.st==='play'||r.st==='once'||r.st==='hold'){ r.st='dub'; r.snapPass=-1; }
