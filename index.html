@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.33">
+<meta name="mps16-web-build" content="2.34">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93, WEB 2.07 is the branch web-2.07. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel; 2.08 tried the WHAT, HOW, WHERE pad model; 2.09 is 2.07 again (branch web-2.09); 2.10 goes back to basics; WEB 2.23 is the branch web-2.23 (PLAYBACK buttons, SUSTAIN, SAMPLE slicing, the library under the edit window). -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -1136,7 +1136,7 @@ body.seqOn #stage #bSel{visibility:visible!important;opacity:.35;pointer-events:
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.33</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.34</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -3396,6 +3396,12 @@ function kbColor(force){ const p=P(), box=q('#kb'); if(!box) return; let seg=nul
     if(role){ d.classList.add(role); if(mute) d.classList.add('kMute'); }
     d.dataset.probe=pcName(pc)+(role==='kBass'?': the bass'+(x===seg.root?' and the root':'')+(mute?', muted by the TYPE dial. It is still the note to play under this chord.':'.'):role==='kRoot'?': the root of this chord'+(mute?', muted by the TYPE dial.':'.'):role?': in this chord.':d.classList.contains('sOff')?': not in the key, so it is off.':': in the key.'); }); }
 
+/* WEB 2.34: in SEQ the pad keyboard follows the chord the sequence is playing (any bank), unless you are holding a pad yourself */
+{ const _kbc=kbColor; const paint=(seg,sh)=>{ qa('#kb [data-pc]').forEach(d=>{ d.classList.remove('kBass','kRoot','kTone','kMute','kAlso'); if(!seg||d.classList.contains('sOff')) return; const pc=+d.dataset.pc, x=PCx(pc-sh); let role=null, mute=false;
+      if(x===seg.bass){ role='kBass'; mute=!seg.bassOn; if(x===seg.root) d.classList.add('kAlso'); } else if(x===seg.root){ role='kRoot'; mute=!seg.rootOn; } else if(seg.pcs&&seg.pcs.has(x)) role='kTone';
+      if(role){ d.classList.add(role); if(mute) d.classList.add('kMute'); } }); };
+  kbColor=function(force){ const sk=window.__seqKb; if(document.body.classList.contains('seqOn')&&sk&&!window.__userHeld&&performance.now()<sk.end+120){ const it=sk.it, sg=padSegs(it); if(sg.length){ const [a,b]=win(it), el=(performance.now()-sk.t0)/beatMs()*padTp(it), pos=it.type==='chord'?a:Math.min(b,a+el), seg=segAt(sg,pos); if(force||seg!==kbSeg){ kbSeg=seg; paint(seg,it.tune||0); } return; } } return _kbc.apply(this,arguments); };
+  setInterval(()=>{ if(document.body.classList.contains('seqOn')&&window.__seqKb) try{ kbColor(); }catch(_){} },90); }
 /* the playhead in the pad edit window, and the keyboard following the chord under it */
 let headRaf=0, headLen={p:null,len:0};
 function headEl(){ let h=q('#padHead'); const c=q('#trimCv'); if(!c) return null; if(!h){ h=document.createElement('div'); h.id='padHead'; c.parentElement.appendChild(h); if(getComputedStyle(c.parentElement).position==='static') c.parentElement.style.position='relative'; } return h; }
@@ -4521,12 +4527,12 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   const padAt=(b,i,dur,vf=1)=>{ const swap=b!==bank(), keepP=pads, arr=banksNow()[b]; if(!arr||!arr[i]) return;
     const go=fn=>{ fromSeq=true; if(swap) pads=arr; try{ fn(); }catch(_){} finally{ if(swap) pads=keepP; fromSeq=false; } };
     /* VELOCITY: the pad plays at its own level scaled, just for this hit */
-    window.__padBank=b; go(()=>{ const it=arr[i], l0=it.level; if(vf!==1) it.level=Math.round((l0==null?100:l0)*vf); try{ startPad(i); } finally{ window.__padBank=undefined; if(vf!==1){ if(l0==null) delete it.level; else it.level=l0; } } }); setTimeout(()=>go(()=>releasePad(i)),Math.max(60,dur*1000)); };
+    window.__padBank=b; { const it0=arr[i]; window.__seqKb={it:it0,t0:performance.now(),end:performance.now()+Math.max(60,dur*1000)}; } go(()=>{ const it=arr[i], l0=it.level; if(vf!==1) it.level=Math.round((l0==null?100:l0)*vf); try{ startPad(i); } finally{ window.__padBank=undefined; if(vf!==1){ if(l0==null) delete it.level; else it.level=l0; } } }); setTimeout(()=>go(()=>releasePad(i)),Math.max(60,dur*1000)); };
   /* a sequence pad launched from a sequence: ONCE, or HOLD for as long as it was held (LOOP plays as ONCE), starting right there */
   const launch=(j,dur,atB)=>{ const s=SQ.seqs[j]; if(!s||!s.len) return; const rj=run[j]; if(rj.st==='play'||rj.st==='dub'||rj.st==='rec') return; playSeq(j,'hold',atB); setTimeout(()=>{ if(run[j].st==='hold'){ stopSeq(j); draw(); } },Math.max(60,dur*1000)); draw(); };
   { const _sp=startPad, _rp=releasePad, held={};
-    startPad=function(i){ const r=_sp.apply(this,arguments); if(!fromSeq&&on()){ const ev=rec({k:'pad',p:i,b:bank(),d:0.25}); if(ev) held[i]={ev,t:ctx.currentTime}; } return r; };
-    const up=i=>{ const h=held[i]; if(h&&!fromSeq){ h.ev.d=Math.max(0.05,(ctx.currentTime-h.t)); delete held[i]; keep(); } }; window.__seqPadUp=up; /* WEB 2.32: SUSTAIN's release path reports here too */
+    startPad=function(i){ const r=_sp.apply(this,arguments); if(!fromSeq) window.__userHeld=1; if(!fromSeq&&on()){ const ev=rec({k:'pad',p:i,b:bank(),d:0.25}); if(ev) held[i]={ev,t:ctx.currentTime}; } return r; };
+    const up=i=>{ if(!fromSeq) window.__userHeld=0; const h=held[i]; if(h&&!fromSeq){ h.ev.d=Math.max(0.05,(ctx.currentTime-h.t)); delete held[i]; keep(); } }; window.__seqPadUp=up; /* WEB 2.32: SUSTAIN's release path reports here too */
     releasePad=function(i){ const r=_rp.apply(this,arguments); up(i); return r; }; }
   /* WEB 1.57: the pad keyboard records too: each key with the notes it played and how long it was held */
   { const held={};
@@ -4536,7 +4542,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
       const ev=rec({k:'key',n:ns,c:roles[pc]?'C':'B',r:pc,d:0.25}); if(ev) held[e.pointerId]={ev,t:ctx.currentTime}; },true);
     const end=e=>{ const h=held[e.pointerId]; if(!h) return; h.ev.d=Math.max(0.05,ctx.currentTime-h.t); delete held[e.pointerId]; keep(); draw(); };
     addEventListener('pointerup',end,true); addEventListener('pointercancel',end,true); }
-  const keyAt=(h,lf=1,vf=1)=>{ let hs=[]; let mc0=null; try{ mc0=midiCtx; midiCtx={g:'padKb',k:'padKb:seq'}; }catch(_){}
+  const keyAt=(h,lf=1,vf=1)=>{ if(h.r!=null){ const kd=document.querySelector(`#kb [data-pc="${h.r}"]`); if(kd){ kd.classList.add('on'); setTimeout(()=>kd.classList.remove('on'),Math.max(60,(h.d||0.25)*lf*1000)); } } let hs=[]; let mc0=null; try{ mc0=midiCtx; midiCtx={g:'padKb',k:'padKb:seq'}; }catch(_){}
     try{ hs=h.n.map(n=>noteOn(n,Math.max(1,Math.min(127,Math.round(100*vf))),h.c||'B')); }catch(_){} finally{ try{ midiCtx=mc0; }catch(_){} }
     setTimeout(()=>hs.forEach(x=>{ try{ noteOff(x); }catch(_){} }),Math.max(60,(h.d||0.25)*lf*1000)); };
   /* the metronome click: three sounds, a volume, louder on the first beat of the bar */
