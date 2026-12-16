@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.27">
+<meta name="mps16-web-build" content="2.28">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93, WEB 2.07 is the branch web-2.07. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel; 2.08 tried the WHAT, HOW, WHERE pad model; 2.09 is 2.07 again (branch web-2.09); 2.10 goes back to basics; WEB 2.23 is the branch web-2.23 (PLAYBACK buttons, SUSTAIN, SAMPLE slicing, the library under the edit window). -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -995,8 +995,18 @@ body.seqOn #bSel,body.kitBank #bSel{visibility:hidden!important}
 #tStrip .tsTr::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(to top,rgba(173,207,222,.08) 0 10px,transparent 10px 16px)}
 #tStrip .tsFl{position:absolute;left:0;right:0;bottom:0;background:repeating-linear-gradient(to top,#7EB3D2 0 10px,rgba(126,179,210,.35) 10px 16px);box-shadow:0 0 22px #7EB3D2,inset 0 0 12px rgba(255,255,255,.35);border-radius:0 0 16px 16px}
 #tStrip.off{opacity:.45}
-body.seqOn #tStrip{display:none}
-body:not(.seqOn) #fxs.b212{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important;gap:8px!important;height:calc(100% - 34px)!important;align-items:stretch}
+body.seqOn #tStrip .tsLab,body.seqOn #tStrip .tsVal{display:none}
+#tStrip .tsV{display:none;position:absolute;left:0;right:0;top:8px;writing-mode:vertical-rl;font:700 10px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#FFFFFF;z-index:2;pointer-events:none;align-items:center;white-space:nowrap}
+body.seqOn #tStrip .tsV{display:flex}
+body.seqOn #tStrip{gap:0}
+#sqView .sqHead{grid-template-columns:auto minmax(150px,240px) 1fr auto!important}
+#sqView .sqHead #sqLen{justify-self:end}
+#sqQ{display:flex;align-items:center;gap:8px;min-width:0;touch-action:none;cursor:ew-resize}
+#sqQ small{font:700 9px 'JetBrains Mono',monospace;letter-spacing:.08em;color:#ADCFDE}
+#sqQ .qt{position:relative;flex:1;height:22px;border-radius:8px;background:#313043;box-shadow:inset 0 0 0 2px #57556F;overflow:hidden}
+#sqQ .qf{position:absolute;left:0;top:0;bottom:0;background:#DC7B78;opacity:.85}
+#sqQ b.qv{font:700 11px 'JetBrains Mono',monospace!important;color:#FFFFFF!important;min-width:34px;text-align:right}
+#fxs.b212{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important;gap:8px!important;height:calc(100% - 34px)!important;align-items:stretch}
 #fxs.b212 button{border-radius:10px;border:2px solid #57556F;background:#313043;color:#FFFFFF;font:700 12px 'Space Grotesk',sans-serif;letter-spacing:.1em;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:0;padding:2px}
 #fxs.b212 button.sty.on{background:#ADCFDE;color:#313043;border-color:#ADCFDE}
 #fxs.b212 button.fn small{font:700 11px 'JetBrains Mono',monospace;color:#ADCFDE;letter-spacing:.04em}
@@ -1015,7 +1025,7 @@ body.seqOn #stage #bSel{visibility:visible!important;opacity:.35;pointer-events:
 #fxs.b212 button.sty{grid-column:span 2}
 #fxs.b212 button.fn{grid-column:span 3}
 /* WEB 2.17: playback buttons sit lower, clear of the title; edit title uses the full row now that TAB and SNAP are parked */
-body:not(.seqOn) #fxs.b212{margin-top:14px!important;height:calc(100% - 50px)!important}
+#fxs.b212{margin-top:14px!important;height:calc(100% - 50px)!important}
 #lowIn div.pnRow:has(>#pName){padding-right:0!important}
 #pName{max-width:100%!important}
 #pInfo{padding-right:0!important}
@@ -1120,7 +1130,7 @@ body:not(.seqOn) #fxs.b212{margin-top:14px!important;height:calc(100% - 50px)!im
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.27</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.28</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -4537,11 +4547,11 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     if(clicking()){ const tb=trB(to); if(mNext==null||mNext<Math.ceil(trB(now)-1e-6)) mNext=Math.ceil(trB(now)-1e-6); while(mNext<tb){ click(tAt(TR.c,mNext),((mNext%4)+4)%4===0); mNext++; } } else mNext=null;
   },25);
   /* the play line in the player window, and the metronome's swing */
-  const lineLoop=()=>{ requestAnimationFrame(lineLoop); if(!on()) return; drawLine(); swing(); }; requestAnimationFrame(lineLoop);
+  const lineLoop=()=>{ requestAnimationFrame(lineLoop); if(!on()) return; drawLine(); swing(); try{ window.__sqQShow&&window.__sqQShow(); }catch(_){} }; requestAnimationFrame(lineLoop);
   /* ---------- screens ---------- */
   const on=()=>document.body.classList.contains('seqOn');
   const L=document.createElement('div'); L.id='seqLayer'; st.appendChild(L);
-  L.innerHTML=`<div id="sqView"><div class="sqHead"><b id="sqName">SEQ 1</b><span class="sqSeg" id="sqLen"></span><span class="sqEnd"><button class="sqB" id="sqClear">CLEAR</button></span></div>
+  L.innerHTML=`<div id="sqView"><div class="sqHead"><b id="sqName">SEQ 1</b><div id="sqQ" data-probe="QUANTIZE: slide right to pull the lit sequence's hits toward 1/16. OFF at the left, 100% snaps every hit. Double tap: OFF."><small>QUANTIZE</small><div class="qt"><div class="qf"></div></div><b class="qv">OFF</b></div><span class="sqSeg" id="sqLen"></span><span class="sqEnd"><button class="sqB" id="sqClear">CLEAR</button></span></div>
     <div class="sqBody"><canvas id="sqCanvas"></canvas><canvas id="sqLine"></canvas></div></div>
     <div id="sqRight"><div id="sqSeqs">${Array.from({length:NS},(_,i)=>`<button class="sqP" data-s="${i}"><b>${i+1}</b><small></small></button>`).join('')}</div><div id="sqCtl"><div class="sqMet" id="sqMet"><svg viewBox="0 0 100 120" aria-hidden="true"><path class="mBody" d="M30 112h40L60 14H40z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M34 92h32" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><g class="mArm"><path d="M50 92V22" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><rect x="42" y="40" width="16" height="11" rx="3" fill="currentColor"/></g></svg><b>METRONOME</b></div>
       <button class="sqBig" id="sqPlay" aria-label="Play or pause"></button>
@@ -4549,12 +4559,21 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
       <div id="sqMPanel"></div></div></div>
     <input type="file" id="sqFile" accept="audio/*,.wav,.mp3,.m4a,.aif,.aiff,.caf" multiple style="display:none">`;
   const $=s=>L.querySelector(s);
-  const place=()=>{ const big=q('#bigGlass'), kb=q('#kb'); if(!big||!kb) return; const a=R(big);
+  const place=()=>{ const big=q('#bigGlass'), kb=q('#kb'); if(!big||!kb) return; const a=R(big); window.__sqPlace=place;
     const bz=big.closest('.bezel'), A=bz?R(bz):a; Object.assign($('#sqView').style,{left:A.l+'px',top:A.t+'px',width:A.w+'px',height:A.h+'px'});
     /* WEB 1.58: one panel from the top of the jog to the bottom of the dials: sequence pads fill the top, the looper controls sit below */
     const ds=['#jogU','#dl0','#dl1','#dl2'].map(x=>q(x)).filter(e=>e&&e.getClientRects().length); /* WEB 2.10: the dials are parked */ if(ds.length){ const rs=ds.map(R), l=Math.min(...rs.map(r=>r.l)), t=Math.min(...rs.map(r=>r.t)), rr=Math.max(...rs.map(r=>r.l+r.w)), bb=Math.max(...rs.map(r=>r.t+r.h)), dH=rs.length>1?(bb-rs[1].t):400;
-      Object.assign($('#sqRight').style,{left:l+'px',top:t+'px',width:(rr-l)+'px',height:(bb-t)+'px'}); $('#sqCtl').style.height=Math.round(dH*0.84)+'px'; }
+      const e=(window.__sx||0)/43, tw=(1-e)*120+e*27, sl=Math.round(l+10+tw+6*e); Object.assign($('#sqRight').style,{left:sl+'px',top:t+'px',width:Math.max(0,rr-sl)+'px',height:(bb-t)+'px',opacity:String(Math.min(1,e*1.5)),overflow:'hidden'}); $('#sqCtl').style.height=Math.round(dH*0.84)+'px'; }
     draw(); };
+  /* WEB 2.28: QUANTIZE in the SEQ window, for the lit sequence */
+  { const qq=$('#sqQ'), qt=qq.querySelector('.qt'), qf=qq.querySelector('.qf'), qv=qq.querySelector('.qv'); let dn=false, lastT=0;
+    const cur=()=>fxOf(SQ.seqs[SQ.lit]).q;
+    const qShow=()=>{ const v=cur(); qf.style.width=v+'%'; qv.textContent=v?v+'%':'OFF'; };
+    const setQ=v=>{ fxOf(SQ.seqs[SQ.lit]).q=Math.max(0,Math.min(100,Math.round(v))); keep(); qShow(); try{ draw(); }catch(_){} };
+    const from=e=>{ const r=qt.getBoundingClientRect(); setQ((e.clientX-r.left)/r.width*100); };
+    qq.addEventListener('pointerdown',e=>{ if(typeof probing==='function'&&probing()) return; e.preventDefault(); const t=performance.now(); if(t-lastT<320){ setQ(0); lastT=0; return; } lastT=t; dn=true; try{ qq.setPointerCapture(e.pointerId); }catch(_){} from(e); });
+    qq.addEventListener('pointermove',e=>{ if(dn) from(e); }); ['pointerup','pointercancel'].forEach(x=>qq.addEventListener(x,()=>{ dn=false; }));
+    window.__sqQShow=qShow; }
   /* the KIT layer on screen: drum pads over the pads, whenever the bank you are on is a KIT BANK */
   const KL=document.createElement('div'); KL.id='kitLayer'; st.appendChild(KL);
   const placeKit=()=>{ KL.querySelectorAll('.sqD').forEach(d=>{ const pd=q(`#pads .pad[data-i="${d.dataset.i}"]`); if(!pd) return; const r=R(pd); Object.assign(d.style,{left:r.l+'px',top:r.t+'px',width:r.w+'px',height:r.h+'px'}); }); };
@@ -4790,7 +4809,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
       d.addEventListener('pointermove',e=>{ if(!down) return; const r=tr.getBoundingClientRect(); setV(v0+(y0-e.clientY)/r.height*(mx-mn)); });
       ['pointerup','pointercancel'].forEach(x=>d.addEventListener(x,()=>{ down=false; }));
       d._show=show; box.appendChild(d); requestAnimationFrame(show); show(); }); { const emp=!(s.len>0&&s.hits.length); box.querySelectorAll('.fx1').forEach(x=>x.classList.toggle('off',emp)); } };
-  { const _rsS=renderStrip; renderStrip=function(){ const box=q('#fxs'); if(box&&on()){ seqStrip(); return; } if(box) box.classList.remove('sqFx'); window.__sqStrip=-1; return _rsS.apply(this,arguments); }; }
+  { const _rsS=renderStrip; renderStrip=function(){ const box=q('#fxs'); /* WEB 2.28: PLAYBACK stays the pad's PLAYBACK in SEQ */ if(box) box.classList.remove('sqFx'); window.__sqStrip=-1; return _rsS.apply(this,arguments); }; }
   { let was=on(); new MutationObserver(()=>{ const n=on(); if(n!==was){ was=n; try{ renderStrip(); }catch(_){} } keDraw(); }).observe(document.body,{attributes:true,attributeFilter:['class']}); }
   KL.querySelectorAll('.sqD').forEach(d=>d.addEventListener('pointerdown',e=>{ e.preventDefault(); ensureSaved(); kitSel=+d.dataset.i; hit(+d.dataset.i); keDraw(); }));
   /* METRONOME: tap turns it on or off; hold for VOLUME, COUNT-IN, SOUND and CLICK IN PLAYBACK */
@@ -4945,7 +4964,7 @@ const fitCss=document.createElement('style'); fitCss.id='fitCss'; document.head.
 const sap=document.createElement('div'); sap.style.cssText='position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none'; document.body.appendChild(sap);
 function layoutFor(H){ const m=20, bot=H-20, r=Math.round; /* WEB 1.1: outer margin, inner margin and every gap are 10 */
   /* WEB 2.12: the right column moved to the left edge as a 140 wide strip; everything else starts L to the right and runs to 1336 */
-  const W=140, L=W+10, JH=326, rx=m, R=1336, dz=m+JH+10, slot=(bot-dz+10)/3, dh=r(slot-10), ks=Math.max(56,Math.min(90,dh-76)); /* WEB 1.2: right column 200 wide, nothing scaled so text keeps its size */
+  const SX=window.__sx||0, W=140, L=W+10+SX, JH=326, rx=m, R=1336, dz=m+JH+10, slot=(bot-dz+10)/3, dh=r(slot-10), ks=Math.max(56,Math.min(90,dh-76)); /* WEB 1.2: right column 200 wide, nothing scaled so text keeps its size */
   const oldTop=r(clamp(300-(1024-H)*0.45,210,300)), topH=r(clamp(250-(1024-H)*0.35,200,250)), gain=Math.max(0,oldTop-topH), kbH=86+gain, y0=m+topH+10, avail=bot-y0;
   const pnH=r(clamp((topH-119)*0.5,40,74)), stH=topH-119-pnH; /* WEB 1.5: SEED fills the space the tabs left, shared between the piano and the chord strip */
   const fh=r(clamp((avail-58)*0.5,170,330)), eh=avail-58-fh, /* WEB 1.85: PLAYBACK FX gets the room the shorter bottom row and the gone OCT left: longer faders */ pw=R-450-L, ph=bot-y0-kbH-16;
@@ -4953,7 +4972,7 @@ function layoutFor(H){ const m=20, bot=H-20, r=Math.round; /* WEB 1.1: outer mar
   fitCss.textContent=`
 .unit{left:10px!important;top:10px!important;width:1346px!important;height:${H-20}px!important}
 #trkLane{left:${20+L}px!important;top:${m}px!important}
-#jogU{left:${rx}px!important;top:${m}px!important;width:${W}px!important;height:${JH}px!important;transform:none!important;border-radius:20px!important}
+#jogU{left:${rx}px!important;top:${m}px!important;width:${W+SX}px!important;height:${JH}px!important;transform:none!important;border-radius:20px!important}
 #jLedW{left:10px!important;right:10px!important;top:10px!important;height:48px!important;border-radius:9px!important}
 #jLed,#jLed.two{left:0!important;right:0!important;top:0!important;height:48px!important;padding:0!important;display:block!important;border-radius:9px!important;background:#313043!important}
 #jMode,#jLed.two #jMode{position:absolute;left:10px;top:5px;right:8px;font:700 10px 'JetBrains Mono',monospace!important;letter-spacing:.12em!important;color:rgba(255,255,255,.6)!important;text-shadow:none!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -5049,7 +5068,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refit();
   const place=()=>{ const o=q('#kbOct'), kb=q('#kb'); if(!o||!kb) return; const a=Rs(o), k=Rs(kb), bk=q('#kb .bk2'), bh=bk?Rs(bk).h:Math.round(k.h*0.46);
     Object.assign(kbx.style,{left:(a.l-118)+'px',top:k.t+'px',width:'110px',height:bh+'px'}); };
   place(); new MutationObserver(place).observe(q('#kb'),{childList:true}); addEventListener('resize',()=>setTimeout(place,60));
-  const _lf=layoutFor; layoutFor=function(H){ _lf.apply(this,arguments); fitCss.textContent+=`\n#stage #bShift{width:135px!important}\n#stage div.abs:has(>#bUndo){left:455px!important;width:135px!important}\n#stage #bSel{left:313px!important;width:134px!important;top:${H-58}px!important;height:38px!important}`; setTimeout(place,0); };
+  const _lf=layoutFor; layoutFor=function(H){ _lf.apply(this,arguments); const SX=window.__sx||0; fitCss.textContent+=`\n#stage #bShift{width:135px!important}\n#stage div.abs:has(>#bUndo){left:${455+SX}px!important;width:135px!important}\n#stage #bSel{left:${313+SX}px!important;width:134px!important;top:${H-58}px!important;height:38px!important}`; setTimeout(place,0); };
   try{ fitStage(); }catch(_){} }
 fitStage();
 
@@ -5188,6 +5207,21 @@ window.__susPing=()=>{ window.__susT=performance.now(); if(window.__susRaf) retu
   const fit=()=>{ const box=q('#lowIn'), cv2=q('#trimCv'); if(!box||!cv2) return; const gap=cv2.offsetTop+cv2.offsetHeight; const top=row.offsetTop-gap; const h=Math.round(box.clientHeight-row.offsetTop-top); if(h>20) row.querySelectorAll('button').forEach(b=>b.style.height=Math.min(h,90)+"px"); };
   addEventListener('resize',()=>setTimeout(fit,150)); setTimeout(fit,300); setTimeout(fit,1200); window.__libFit=fit;
   show(); window.__lib={regen,GEN}; }
+/* WEB 2.28: entering SEQ, the touch strip narrows to about a quarter and the sequence strip slides in beside it; everything on the
+   right moves over (the pads and keyboard narrow a little). Leaving SEQ runs it backwards */
+{ const ts=()=>q('#tStrip');
+  const vert=()=>{ const t=ts(); if(!t) return; let v=t.querySelector('.tsV'); if(!v){ v=document.createElement('div'); v.className='tsV'; t.appendChild(v); }
+    const a=t.querySelector('.tsLab'), b=t.querySelector('.tsVal'); const tx=(a?a.textContent:'')+'  '+(b?b.textContent:''); if(v.textContent!==tx) v.textContent=tx; };
+  const setW=()=>{ const t=ts(); if(!t) return; const e=(window.__sx||0)/43; if(e<=0){ t.style.width=''; t.style.right=''; return; } t.style.right='auto'; t.style.width=Math.round((1-e)*120+e*27)+'px'; };
+  const frame=()=>{ try{ fitStage(); }catch(_){} setW(); try{ window.__sqPlace&&window.__sqPlace(); }catch(_){} };
+  let anim=0;
+  const go=on=>{ cancelAnimationFrame(anim); const a0=window.__sx||0, a1=on?43:0, t0=performance.now(), D=300;
+    const step=()=>{ const k=Math.min(1,(performance.now()-t0)/D), ez=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; window.__sx=a0+(a1-a0)*ez; frame();
+      if(k<1) anim=requestAnimationFrame(step); else { anim=0; try{ refresh(); }catch(_){} try{ dispatchEvent(new Event('resize')); }catch(_){} } };
+    anim=requestAnimationFrame(step); };
+  let was=document.body.classList.contains('seqOn'); window.__sx=was?43:0; if(was) frame();
+  new MutationObserver(()=>{ const n=document.body.classList.contains('seqOn'); if(n!==was){ was=n; go(n); } }).observe(document.body,{attributes:true,attributeFilter:['class']});
+  const t=ts(); if(t){ vert(); const mo=new MutationObserver(vert); ['.tsLab','.tsVal'].forEach(k=>{ const el=t.querySelector(k); if(el) mo.observe(el,{subtree:true,childList:true,characterData:true}); }); } }
 window.__boot=1; try{ sessionStorage.removeItem('mps16-reset'); }catch(e){}
 
 })();
