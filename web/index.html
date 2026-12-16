@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.16">
+<meta name="mps16-web-build" content="2.17">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93, WEB 2.07 is the branch web-2.07. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel; 2.08 tried the WHAT, HOW, WHERE pad model; 2.09 is 2.07 again (branch web-2.09); 2.10 goes back to basics. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -990,7 +990,7 @@ body.seqOn #stage #bSel{visibility:visible!important;opacity:.35;pointer-events:
 #kbKeyBox #bAcc{flex:1;margin:0!important;border-radius:8px;height:auto!important;width:auto!important}
 #fxs.b212 button.sty{grid-column:span 2}
 #fxs.b212 button.fn{grid-column:span 3}
-/* WEB 2.16: playback buttons sit lower, clear of the title; edit title uses the full row now that TAB and SNAP are parked */
+/* WEB 2.17: playback buttons sit lower, clear of the title; edit title uses the full row now that TAB and SNAP are parked */
 body:not(.seqOn) #fxs.b212{margin-top:14px!important;height:calc(100% - 50px)!important}
 #lowIn div.pnRow:has(>#pName){padding-right:0!important}
 #pName{max-width:100%!important}
@@ -1096,7 +1096,7 @@ body:not(.seqOn) #fxs.b212{margin-top:14px!important;height:calc(100% - 50px)!im
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.16</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.17</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -1383,10 +1383,13 @@ function runArp(notes,v,st){ let base=[]; for(let o=0;o<S.arpOct;o++) notes.forE
 
 const swung=s=>{ const sw=(S.swing==null?50:S.swing); const f=(s*2)%2; return Math.abs(f-1)<0.03? s+(sw-50)/100 : s; };
 const PAD_SK=['gate','strum','strumDir','humTime','humVel','swing','arp','arpRate','arpOct','_voice','vel','fileVel','trans','oct','inv','bass'];
+/* WEB 2.17: LENGTH never runs a note into the next note of the same pitch; the last one keeps growing */
+function nextSame(ns){ const out=ns.map(()=>Infinity); const by={}; ns.map((n,k)=>k).sort((x,y)=>ns[x].s-ns[y].s).forEach(k=>{ const q0=ns[k].p, pk=by[q0]; if(pk!=null) out[pk]=Math.max(0.03,ns[k].s-ns[pk].s); by[q0]=k; }); return out; }
 function playPhrase(item,st,i){ const bm=beatMs(); st.p0=performance.now(); if(!st._S){ st._S={}; PAD_SK.forEach(k=>st._S[k]=S[k]); }
-  item.notes.forEach(n=>{ const vv=hV((S.fileVel?n.v:S.vel)*(item.level==null?100:item.level)/100), pp=n.p+S.trans+12*S.oct+(item.tune||0)+12*(item.oct||0), gt=S.gate; later(st,swung(n.s)*bm+hT(),()=>{ const h=noteOn(bridged(keyed(pp)),vv); st.handles.push(h); st.timers.push(setTimeout(()=>noteOff(h),Math.max(20,n.d*bm*gt))); }); });
+  const nxS=nextSame(item.notes);
+  item.notes.forEach((n,nk)=>{ const vv=hV((S.fileVel?n.v:S.vel)*(item.level==null?100:item.level)/100), pp=n.p+S.trans+12*S.oct+(item.tune||0)+12*(item.oct||0), gt=S.gate; later(st,swung(n.s)*bm+hT(),()=>{ const h=noteOn(bridged(keyed(pp)),vv); st.handles.push(h); st.timers.push(setTimeout(()=>noteOff(h),Math.max(20,Math.min(n.d*gt,nxS[nk])*bm))); }); });
   st.timers.push(setTimeout(()=>{ if(active[i]!==st) return;
-    if(pmode(item)==='loop'||pmode(item)==='hold'||(window.padKeep&&window.padKeep(i))){ st.timers=[]; st.looped=1; st.handles=st.handles.filter(h=>!h.off); const keep={}; PAD_SK.forEach(k=>{ keep[k]=S[k]; S[k]=st._S[k]; }); try{ const nw=pads[i]; if(nw&&st._pad&&nw!==st._pad&&nw.type==='phrase'){ st._pad=nw; playPhrase(nw,st,i); } else PP0(item,st,i); } finally{ PAD_SK.forEach(k=>S[k]=keep[k]); } }
+    if(pmode(item)==='loop'||pmode(item)==='hold'||(window.padKeep&&window.padKeep(i))){ st.timers=[]; st.looped=1; st.handles=st.handles.filter(h=>!h.off); const keep={}; PAD_SK.forEach(k=>{ keep[k]=S[k]; S[k]=st._S[k]; }); try{ const nw=pads[i]; if(nw&&st._pad&&nw!==st._pad&&nw.type==='phrase'){ st._pad=nw; playPhrase(nw,st,i); } else if(nw&&nw===st._pad&&nw.type==='phrase'&&window.__fxS){ window.__fxS(nw.fx); playPhrase(nw,st,i); } else PP0(item,st,i); } finally{ PAD_SK.forEach(k=>S[k]=keep[k]); } }
     else { active[i]=null; padEl(i).classList.remove('on'); } }, item.len*bm));}
 
 const PP0=playPhrase;
@@ -2136,6 +2139,8 @@ function renderStrip(){ const box=q('#fxs'); box.innerHTML='';
 q('#fxPad').onclick=()=>{ if(probing()) return; fxMode='pad'; q('#fxPad').classList.add('on'); q('#fxAll').classList.remove('on'); if(lastPad==null) say('PLAY A PAD','THEN SHAPE IT'); refresh(); };
 q('#fxAll').onclick=()=>{ if(probing()) return; fxMode='all'; q('#fxAll').classList.add('on'); q('#fxPad').classList.remove('on'); refresh(); };
 /* a pad with its own FX plays with them; the rest with ALL PADS */
+/* WEB 2.17: a looping pad takes its current PLAYBACK settings each time around */
+window.__fxS=o=>{ if(!o) return; if(o.timing!=null) S.humTime=o.timing; if(o.velocity!=null) S.humVel=o.velocity; if(o.length!=null) S.gate=o.length; if(o.swing!=null) S.swing=o.swing; if(o.humanize!=null){ S.humTime=Math.round(o.humanize*0.3); S.humVel=Math.round(o.humanize*0.2); } };
 const _sp=startPad; startPad=function(i){ lastPad=i; const p=pads[i], o=p&&p.fx, save0={strum:S.strum,humTime:S.humTime,humVel:S.humVel,gate:S.gate,swing:S.swing,arp:S.arp,_voice:S._voice};
   S._voice=S._voiceAll?S._voiceAll:null;
   if(o){ if(o.strum!=null) S.strum=o.strum; if(o.timing!=null) S.humTime=o.timing; if(o.velocity!=null) S.humVel=o.velocity; if(o.length!=null) S.gate=o.length; if(o.swing!=null) S.swing=o.swing; if(o.arp!=null) S.arp=o.arp; if(o.voicing!=null) S._voice=o.voicing; if(o.humanize!=null){ S.humTime=Math.round(o.humanize*0.3); S.humVel=Math.round(o.humanize*0.2); } }
@@ -2373,7 +2378,9 @@ function drawTrim(){ const c=q('#trimCv'); if(!c) return; const dpr=window.devic
   const len=s.len||1, a=p.src?p.a:0, b=p.src?p.b:len, ns=s.notes||[]; if(!ns.length) return;
   const lo=Math.min(...ns.map(n=>n.p)), hi=Math.max(...ns.map(n=>n.p))+1, sp=Math.max(12,hi-lo), X=t=>t/len*W, Y=pp=>H-8-(pp-lo)/sp*(H-16);
   g.fillStyle='#313043'; g.fillRect(X(a),0,X(b)-X(a),H);
-  const cols=['#7EB3D2','#DC7B78','#ADCFDE']; ns.forEach(n=>{ const inn=inSlice(n,a,b); g.fillStyle=inn?cols[((n.p%12)+12)%3]:'#57556F'; g.fillRect(X(n.s),Y(n.p)-2,Math.max(3,X(n.s+n.d)-X(n.s)-1),4); }); g.fillStyle='rgba(87,85,111,.35)'; g.fillRect(0,0,X(a),H); g.fillRect(X(b),0,W-X(b),H);
+  const nxS=nextSame(ns), cols=['#7EB3D2','#DC7B78','#ADCFDE'], gate=fxg(p,'length',S.gate), sw=fxg(p,'swing',S.swing==null?50:S.swing), hu=fxg(p,'humanize',0)/100, lv=(p.level==null?100:p.level)/100;
+  ns.forEach((n,k)=>{ const inn=inSlice(n,a,b); let s0=n.s, d0=n.d, th=4, al=1; if(inn){ const fr=((n.s-a)*2)%2; if(Math.abs(fr-1)<0.03) s0+=(sw-50)/100; if(hu){ const r=Math.sin((k+1)*12.9898+n.p*78.233)*43758.5453; s0+=((r-Math.floor(r))-0.5)*hu*0.12; } d0=Math.min(n.d*gate,nxS[k]); const v=clamp(((n.v==null?100:n.v)/127)*lv,0.08,1.2); th=Math.max(2,Math.round(2+v*4)); al=clamp(0.35+v*0.65,0.35,1); }
+    g.globalAlpha=al; g.fillStyle=inn?cols[((n.p%12)+12)%3]:'#57556F'; g.fillRect(X(s0),Y(n.p)-th/2,Math.max(3,X(s0+d0)-X(s0)-1),th); g.globalAlpha=1; }); g.fillStyle='rgba(87,85,111,.35)'; g.fillRect(0,0,X(a),H); g.fillRect(X(b),0,W-X(b),H);
   const xa=Math.max(0,X(a)-1), xb=Math.min(W-4,X(b)-2); g.fillStyle='#ADCFDE'; g.fillRect(xa,0,4,H); g.fillRect(xa,0,18,24); g.fillStyle='#DC7B78'; g.fillRect(xb,0,4,H); g.fillRect(xb-14,H-24,18,24); }
 
 /* the track lane: the file's parts. Tap: on / off. Hold: solo (hold again: all on) */
@@ -2785,7 +2792,7 @@ const _dt=drawTrim; drawTrim=function(){ const p=P(); if(!isBuild(p)) return _dt
   const c=q('#trimCv'); if(!c) return; const dpr=window.devicePixelRatio||1, W=c.clientWidth||396, H=c.clientHeight||62; c.width=W*dpr; c.height=H*dpr; const g=c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
   const gate=fxg(p,'length',S.gate), chord=p.type==='chord', L=padLen(p), [a,b]=win(p);
   let ns=chord?(p.pitches||[]).map(x=>({p:x,s:0,d:(p.fx&&p.fx.clen)||L,v:100})):JSON.parse(JSON.stringify(p.notes||[]));
-  ns=perform(p,ns); if(!chord&&!(p.fx&&p.fx.arp&&p.fx.arp!=='off')) ns=ns.map(n=>({...n,d:n.d*gate})); if(!ns.length) return;
+  ns=perform(p,ns); if(!chord){ const nx=nextSame(ns); ns=ns.map((n,k)=>({...n,d:Math.min(n.d*gate,nx[k])})); } if(!ns.length) return;
   /* WEB 2.13: the window shows every PLAYBACK change as it happens: SWING moves the off beats, HUMANIZE nudges each note (the same
      nudge every time, so it doesn't jitter), VELOCITY makes the notes thicker and brighter */
   { const sw=fxg(p,'swing',S.swing==null?50:S.swing), hu=fxg(p,'humanize',0)/100, lv=(p.level==null?100:p.level)/100;
@@ -2798,6 +2805,7 @@ const _dt=drawTrim; drawTrim=function(){ const p=P(); if(!isBuild(p)) return _dt
   ghosts.forEach(c=>{ const x0=X(c.s)+1, x1=X(c.e)-2, y=Y(c.bp)-2; if(x1>x0){ g.strokeStyle=ROLE_C.bass; g.lineWidth=2; g.strokeRect(x0+1,y,x1-x0-2,4); } });
   ns.forEach(n=>{ const x0=X(n.s), x1=Math.max(x0+3,X(n.s+n.d)-1), th=n._v==null?4:Math.max(2,Math.round(2+n._v*4)), y=Y(n.p)-th/2; g.fillStyle='#57556F'; g.fillRect(x0,y,x1-x0,th);
     const i0=Math.max(x0,XA), i1=Math.min(x1,XB); if(i1>i0){ g.globalAlpha=n._v==null?1:clamp(0.35+n._v*0.65,0.35,1); g.fillStyle=ROLE_C[noteRole(sg,n)]; g.fillRect(i0,y,i1-i0,th); g.globalAlpha=1; } });
+  if(chord&&!(p.fx&&p.fx.arp&&p.fx.arp!=='off')){ const cl=(p.fx&&p.fx.clen)||0; if(!cl||cl>b-a+1e-6){ g.fillStyle='#FFFFFF'; ns.forEach(n=>{ const y=Y(n.p); g.beginPath(); g.moveTo(XB-16,y-5); g.lineTo(XB-8,y); g.lineTo(XB-16,y+5); g.fill(); }); g.fillStyle='rgba(255,255,255,.8)'; g.font="700 9px 'JetBrains Mono',monospace"; g.textAlign='right'; g.fillText(cl?(CHN[CHL.indexOf(cl)]||''):'HOLD',XB-22,12); g.textAlign='left'; } }
   g.fillStyle='rgba(87,85,111,.35)'; g.fillRect(0,0,XA,H); g.fillRect(XB,0,W-XB,H);
   const xa=Math.max(0,X(a)-1), xb=Math.min(W-4,X(b)-2); g.fillStyle='#ADCFDE'; g.fillRect(xa,0,4,H); g.fillRect(xa,0,18,24); g.fillStyle='#DC7B78'; g.fillRect(xb,0,4,H); g.fillRect(xb-14,H-24,18,24);
   if(p.hold){ g.fillStyle='rgba(173,207,222,.85)'; g.font="700 9px 'JetBrains Mono',monospace"; g.fillText('LOCKED',W-48,12); } };
@@ -4160,7 +4168,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   /* WEB 2.12: PLAYBACK is buttons. CHORD or STRUM, then STRUM, SWING, HUMANIZE, LENGTH and VELOCITY, each with its value; the lit one
      is what the big touch strip on the left moves. With SELECT, it moves every picked pad */
   const STF={label:'STRUM',min:5,max:200,step:5,get:p=>fxg(p,'sms',40),set:(t,v)=>{ t.fx.sms=v; if(fxg(t,'play','chord')!=='strum') t.fx.play='strum'; syncFx(t); },fmt:v=>v+' MS'};
-  /* WEB 2.16: ARP is back as the third style. While a pad is on ARP, the first function is RATE (1/4 to 1/32) instead of STRUM */
+  /* WEB 2.17: ARP is back as the third style. While a pad is on ARP, the first function is RATE (1/4 to 1/32) instead of STRUM */
   const RTF={label:'RATE',list:[1,0.5,0.25,0.125],names:['1/4','1/8','1/16','1/32'],get:p=>fxg(p,'rate',0.25),set:(t,v)=>{ t.fx.rate=v; syncFx(t); }};
   const isArp=p=>!!p&&fxg(p,'play','chord')==='arp';
   const FN=[['strum','STRUM'],['swing','SWING'],['humanize','HUMANIZE'],['len','LENGTH'],['vel','VELOCITY']];
