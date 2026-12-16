@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.20">
+<meta name="mps16-web-build" content="2.21">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93, WEB 2.07 is the branch web-2.07. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel; 2.08 tried the WHAT, HOW, WHERE pad model; 2.09 is 2.07 again (branch web-2.09); 2.10 goes back to basics. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -451,6 +451,24 @@ html,body{overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
 #lowIn span:has(>#pInfo){max-width:100%;overflow:hidden}
 #pInfo{text-align:left!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:396px}
 .padName{line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:396px}
+/* WEB 2.21: the info line sits beside the pad name; GENRE, CHORD TYPE and VOICING sit under the window */
+#lowIn div.pnRow:has(>#pName){align-items:center!important;gap:10px}
+#stage #lowIn .pnRow>span#pInfo:not(#pOct){display:block!important;flex:1;min-width:0;margin:0!important;padding:0!important;text-align:right!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pName{flex:none}
+#trimCv{margin-top:4px!important}
+#libRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+#libRow button{height:34px;border-radius:9px;border:2px solid #57556F;background:#313043;color:#FFFFFF;font:700 11px 'Space Grotesk',sans-serif;letter-spacing:.1em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;padding:0 4px;min-width:0}
+#libRow button small{font:700 9px 'JetBrains Mono',monospace;color:#ADCFDE;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#libRow button.open{border-color:#7EB3D2;box-shadow:0 0 0 2px #7EB3D2}
+#libMenu{position:absolute;z-index:60;background:#313043;border:2px solid #7EB3D2;border-radius:14px;padding:12px;box-shadow:0 12px 40px rgba(49,48,67,.8);display:none}
+#libMenu.on{display:block}
+#libMenu .hd{display:flex;justify-content:space-between;align-items:center;font:700 12px 'Space Grotesk',sans-serif;letter-spacing:.12em;color:#FFFFFF;margin-bottom:10px}
+#libMenu .hd small{font:700 10px 'JetBrains Mono',monospace;color:#ADCFDE;letter-spacing:.04em}
+#libMenu .gr{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#libMenu .gr button{height:38px;border-radius:9px;border:2px solid #57556F;background:#424C60;color:#FFFFFF;font:700 11px 'Space Grotesk',sans-serif;letter-spacing:.08em;cursor:pointer;padding:0 4px}
+#libMenu .gr button.on{background:#ADCFDE;color:#313043;border-color:#ADCFDE}
+#libMenu .ft{display:flex;justify-content:flex-end;margin-top:10px}
+#libMenu .ft button{height:32px;padding:0 18px;border-radius:9px;border:2px solid #57556F;background:#313043;color:#FFFFFF;font:700 11px 'Space Grotesk',sans-serif;letter-spacing:.1em;cursor:pointer}
 #bSlc,#bTo16{display:none;margin-left:4px;padding:0 9px;font-weight:700;letter-spacing:.06em;white-space:nowrap;background:#313043!important;color:#FFFFFF!important;border:1.5px solid #ADCFDE!important}
 #bSlc.on,#bTo16.on{display:inline-block}
 #bTo16{background:#ADCFDE!important;color:#313043!important}
@@ -1099,7 +1117,7 @@ body:not(.seqOn) #fxs.b212{margin-top:14px!important;height:calc(100% - 50px)!im
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.20</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.21</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -1704,12 +1722,12 @@ const PROGS=[[0,4,5,3],[1,4,0,0],[0,5,3,4],[5,3,0,4],[0,3,4,3],[0,5,2,6],[0,3,4,
 function buildLib(){ const {sc}=libScale(), type=$('#ctype').value, rhy=$('#rhythm').value;
   libItems.chords=[0,1,2,3,4,5,6].map(i=>{ let ps=libChord(sc,i,type).slice().sort((x,y)=>x-y); const rt=((degPitch(sc,i)%12)+12)%12, bm=S.bassMode||'bass', cb=ps[0];
     if(bm!=='bass'&&ps.length>2){ ps=ps.slice(1); if(bm==='noroot'){ const q2=ps.filter(x=>((x%12)+12)%12!==rt); if(q2.length>=2) ps=q2; } }
-    const it=chordItem(ps,roman(sc,i)); if(it){ it._deg=i; it._root=rt; it._bm=bm; it._cb=cb; } return it; });
+    const it=chordItem(ps,roman(sc,i)); if(it){ it._deg=i; it._root=rt; it._bm=bm; it._cb=cb; it._ct=type; } return it; });
   const seen=new Set(); libItems.progs=[];
   PROGS.forEach(seq=>{ const title=seq.map(i=>roman(sc,i)).join(' '); if(seen.has(title)) return; seen.add(title);
     let prev=null; const ns=[]; seq.forEach((deg,bar)=>{ const P=nearest(libChord(sc,deg,type==='ninth'?'seventh':type),prev); prev=P; const b=degPitch(sc,deg)-12;
       RHY[rhy](P,b,bar*4).forEach(([p,s,d,v])=>ns.push({p,s,d,v})); });
-    const it=mkItem(ns,seq.length*4,'P',title); if(it){ it._ch=seq.map((deg,bar)=>{ const b=degPitch(sc,deg)-12, pc=((b%12)+12)%12; return {s:bar*4,e:bar*4+4,root:pc,bass:pc,bp:b}; }); it._bm=S.bassMode||'bass'; it._seq=seq.slice(); } libItems.progs.push(it); });
+    const it=mkItem(ns,seq.length*4,'P',title); if(it){ it._ch=seq.map((deg,bar)=>{ const b=degPitch(sc,deg)-12, pc=((b%12)+12)%12; return {s:bar*4,e:bar*4+4,root:pc,bass:pc,bp:b}; }); it._bm=S.bassMode||'bass'; it._seq=seq.slice(); it._rhy=rhy; it._ct=type; } libItems.progs.push(it); });
   libItems.file=fileChords(); renderLib(); }
 function fileChords(){ if(!notes.length) return []; const groups=[]; let g=null;
   notes.forEach(n=>{ if(!g||n.s-g.s>0.06){ g={s:n.s,ns:[]}; groups.push(g);} g.ns.push(n); });
@@ -5059,6 +5077,97 @@ try{ goPage(4); }catch(e){ console.error(e); }
     say('TO 16 PADS','SLICES '+(first+1)+' TO '+Math.min(N,first+16)+(pads.some(p=>p&&p.hold)?' · LOCKED PADS STAY':'')); });
   const _rBs=renderBig; renderBig=function(){ const r=_rBs.apply(this,arguments); try{ show(); }catch(_){} return r; };
   const _rfs=refresh; refresh=function(){ const r=_rfs.apply(this,arguments); try{ show(); }catch(_){} return r; }; show(); }
+/* WEB 2.21: THE LIBRARY UNDER THE WINDOW. GENRE, CHORD TYPE and VOICING reshape the pad you are on (or the SELECTed pads).
+   The key and scale never change. A pad remembers what it was, so every pick is made from the original, and UNDO steps back.
+   GENRE gives the pad that genre's chords, voicing and rhythm; on a progression pad it also swaps in the genre's progression
+   (tap the genre again for its next example). Sampled phrases keep their own rhythm: only their chords change */
+{ const row=document.createElement('div'); row.id='libRow'; const cv=q('#trimCv'); if(cv&&cv.parentNode) cv.parentNode.insertBefore(row,cv.nextSibling);
+  { const pr=q('#pName')&&q('#pName').parentElement, inf=q('#pInfo'); if(pr&&inf) pr.appendChild(inf); }
+  const menu=document.createElement('div'); menu.id='libMenu'; q('#stage').appendChild(menu);
+  const GEN=[['CLASSIC','triad','close','sustain'],['POP','triad','open','pulse'],['SOUL','seventh','open','halves'],['NEO SOUL','ninth','cluster','swell'],['R AND B','ninth','spread','push'],
+    ['JAZZ','ninth','shell','swing8'],['GOSPEL','seventh','spread','walk'],['BLUES','seventh','close','shuffle'],['LO-FI','seventh','cluster','dotted'],['MINOR / TRAP','triad','spread','halves'],
+    ['DRILL','triad','open','dotted'],['HOUSE','seventh','close','off8'],['LATIN','triad','close','clave'],['CINEMATIC','add9','spread','swell'],['MODAL','sus2','quartal','sustain'],['VAMPS','seventh','smooth','skank']];
+  const TY=['asis','triad','seventh','ninth','sus2','sus4','add9'], TYN={asis:'AS PLAYED',triad:'TRIADS',seventh:'7THS',ninth:'9THS',sus2:'SUS2',sus4:'SUS4',add9:'ADD9'};
+  const VO=['asis','close','open','spread','shell','quartal','cluster','smooth'], VON={asis:'AS PLAYED',close:'CLOSE',open:'OPEN',spread:'SPREAD',shell:'SHELL',quartal:'QUARTAL',cluster:'CLUSTER',smooth:'SMOOTH'};
+  const styleIdx=nm=>SEQ_STYLES.findIndex(x=>x.n===nm);
+  const examples=nm=>{ const si=styleIdx(nm); return si<0?[]:seqSets(si).flat(); };
+  const seedSc=()=>libScale().sc;
+  const isProg=p=>!!(p&&(p._lib0?p._lib0._seq:p._seq));
+  const orig=p=>{ if(!p._lib0) p._lib0=JSON.parse(JSON.stringify({type:p.type,pitches:p.pitches||null,notes:p.notes||null,len:p.len,_ch:p._ch||null,_seq:p._seq||null,_rhy:p._rhy||null,_ct:p._ct||null,_deg:p._deg,title:p.title||null})); return p._lib0; };
+  /* scale degree of a pitch class in the SEED key, or -1 */
+  const degOf=(sc,pc)=>{ for(let i=0;i<sc.length;i++) if(PCx(degPitch(sc,i))===pc) return i; return -1; };
+  /* the notes of a chord on degree di: type offsets, then the voicing */
+  const offs=(t,v)=>{ const base=CTYPES[t]||CTYPES.triad, ext=base.filter(k=>k>6);
+    if(v==='shell') return [0,2,6,...ext]; if(v==='quartal') return base.length>=4?[0,3,6,9]:[0,3,6]; if(v==='cluster') return [0,1,2,4,...(base.includes(6)?[6]:[]),...ext]; return base; };
+  const voice=(ps,v,prev)=>{ let a=ps.slice().sort((x,y)=>x-y);
+    if(v==='open'&&a.length>=3){ const k=a.length-2; a[k]-=12; a.sort((x,y)=>x-y); }
+    if(v==='spread') a=a.map((x,j)=>x+(j%2?12:0)).sort((x,y)=>x-y);
+    if(v==='smooth'&&prev) a=nearest(a,prev).slice().sort((x,y)=>x-y);
+    return a; };
+  const seedChord=(sc,di,t,v,prev)=>voice(offs(t,v).map(k=>degPitch(sc,di+k)),v,prev);
+  /* a chord on a pitch-class scale (sampled files): root pitch rp, degree di of scl */
+  const fileChord=(scl,di,rp,t,v,prev)=>voice(offs(t,v).map(k=>{ const st=di+k; return rp+PCx(scl[st%scl.length]-scl[di])+12*Math.floor(k/scl.length); }),v,prev);
+  const genOf=p=>p._lib&&p._lib.g!=null?GEN[p._lib.g]:null;
+  /* rebuild a pad from its original and its picks */
+  const regen=p=>{ const o=orig(p), L=p._lib||{}, g=genOf(p);
+    const t=L.t||(g&&g[1])||null, v=L.v||(g&&g[2])||null;
+    const keep=['pitches','notes','_ch','_seq','title']; keep.forEach(k=>delete p[k]);
+    if(!t&&!v&&!g){ Object.assign(p,JSON.parse(JSON.stringify({type:o.type,len:o.len}))); if(o.pitches) p.pitches=o.pitches.slice(); if(o.notes) p.notes=JSON.parse(JSON.stringify(o.notes)); if(o._ch) p._ch=JSON.parse(JSON.stringify(o._ch)); if(o._seq) p._seq=o._seq.slice(); if(o.title) p.title=o.title; return; }
+    const sc=seedSc();
+    /* a progression or a SEED chord: rebuilt from its chords and a rhythm */
+    let degs=null; if(o._seq) degs=(g&&L.gx!=null?(examples(g[0])[L.gx%Math.max(1,examples(g[0]).length)]||o._seq):o._seq).slice();
+    else if(o.type==='chord'&&o.pitches&&o.pitches.length){ const ps=o.pitches.slice().sort((a,b)=>a-b), rt=o._deg!=null?PCx(degPitch(sc,o._deg)):findRoot(new Set(ps.map(PCx)),PCx(ps[0])), di=o._deg!=null?o._deg:degOf(sc,rt); if(di>=0) degs=[di]; }
+    if(degs){ const tt=t||o._ct||'triad', vv=v||(o._seq?'smooth':'close'), rhy=g?g[3]:(o._seq?(o._rhy||'sustain'):null); let prev=null; const ns=[];
+      if(!o._seq&&(!rhy||rhy==='sustain')){ let P=seedChord(sc,degs[0],tt,vv,null); const lo0=Math.min(...o.pitches); while(P[0]>lo0+6) P=P.map(x=>x-12); while(P[0]<lo0-6) P=P.map(x=>x+12); p.type='chord'; p.pitches=P; p.len=o.len||4; return; }
+      degs.forEach((deg,bar)=>{ const P=seedChord(sc,deg,tt==='ninth'&&rhy&&rhy.startsWith('arp')?'seventh':tt,vv,prev); prev=P; const b=degPitch(sc,deg)-12; (RHY[rhy]||RHY.sustain)(P,b,bar*4).forEach(([pp,s0,d,vel])=>ns.push({p:pp,s:s0,d,v:vel})); });
+      p.type='phrase'; p.notes=ns; p.len=degs.length*4; p._ch=degs.map((deg,bar)=>{ const b=degPitch(sc,deg)-12, pc=PCx(b); return {s:bar*4,e:bar*4+4,root:pc,bass:pc,bp:b}; });
+      if(o._seq){ p._seq=degs; p.title=degs.map(i=>roman(sc,i)).join(' '); } return; }
+    /* a sampled phrase: each chord hit is rebuilt in place, its rhythm kept */
+    const ns0=JSON.parse(JSON.stringify(o.notes||[])); const len=o.len||4; p.type='phrase'; p.len=len; if(o._ch) p._ch=JSON.parse(JSON.stringify(o._ch));
+    const sg=padSegs({type:'phrase',notes:ns0,len,_ch:o._ch}); if(!sg.length){ p.notes=ns0; return; }
+    const scl=kScale().map(x=>PCx(x+(omKey.root||0))); const srt=ns0.slice().sort((a,b)=>a.s-b.s||a.p-b.p), gs=[]; srt.forEach(n=>{ const gg=gs[gs.length-1]; if(gg&&n.s-gg.last<0.09){ gg.ns.push(n); gg.last=n.s; } else gs.push({s:n.s,last:n.s,ns:[n]}); });
+    const out=[]; let prev=null;
+    gs.forEach(gg=>{ gg.ns.sort((a,b)=>a.p-b.p); const c=segAt(sg,gg.s); let bass=null, up=gg.ns.slice(); const lo=up[0]; if(up.length>=3||lo.p<=c.bp+2){ bass=lo; up=up.slice(1); }
+      let mel=null; if(up.length>=3&&up[up.length-1].p-up[up.length-2].p>=7){ mel=up[up.length-1]; up=up.slice(0,-1); }
+      if(up.length>=2){ const di=scl.indexOf(c.root), n0=up[0]; let rp=n0.p-PCx(n0.p-c.root); if(rp<n0.p-6) rp+=12; const vel=Math.round(up.reduce((a,n)=>a+n.v,0)/up.length), ons=up.map(n=>n.s).sort((a,b)=>a-b), end=Math.max(...up.map(n=>n.s+n.d));
+        let P=null; if(t&&t!=='asis'&&di>=0) P=fileChord(scl,di,rp,t,v&&v!=='asis'?v:'close',prev);
+        else if(v&&v!=='asis'){ if(['shell','quartal','cluster'].includes(v)&&di>=0) P=fileChord(scl,di,rp,up.length>=4?'seventh':'triad',v,prev); else P=voice(up.map(n=>n.p),v,prev); }
+        if(P){ prev=P; up=P.map((pp,j)=>({p:pp,s:ons[Math.min(j,ons.length-1)],d:Math.max(0.05,end-ons[Math.min(j,ons.length-1)]),v:vel})); } else prev=up.map(n=>n.p); }
+      if(bass) out.push(bass); up.forEach(n=>out.push(n)); if(mel) out.push(mel); });
+    p.notes=out.length?out:ns0; };
+  const targets=()=>{ const p=P(); if(!p) return []; return groupTargets(p).filter(x=>x&&!x.hold); };
+  const apply=fn=>{ const p=P(); if(!p){ needPad(); return; } if(p.hold){ heldStop(); return; } const T=targets(); if(!T.length) return; snap();
+    T.forEach(t=>{ t._lib=t._lib||{}; fn(t); regen(t); try{ segCache.delete(t); }catch(_){} if(t.fx){ try{ syncFx(t); }catch(_){} } });
+    save(); renderPads(); refresh(); try{ drawTrim(); }catch(_){} try{ audio(); preview(P()); }catch(_){} show(); if(menu.classList.contains('on')) openMenu(openK); };
+  const sampled=p=>!!p&&!isProg(p)&&!(p._lib0?p._lib0.type==='chord':p.type==='chord');
+  const val=(k,p)=>{ if(!p) return '-'; const L=p._lib||{}, g=genOf(p);
+    if(k==='g'){ if(!g) return 'NONE'; const ex=isProg(p)?examples(g[0]).length:0; return g[0]+(ex?' '+((L.gx||0)%ex+1)+'/'+ex:''); }
+    if(k==='t') return L.t?TYN[L.t]:(g?TYN[g[1]]:(sampled(p)?'AS PLAYED':TYN[(p._lib0||p)._ct]||'AS MADE'));
+    return L.v?VON[L.v]:(g?VON[g[2]]:(sampled(p)?'AS PLAYED':'AS MADE')); };
+  const B={}; [['g','GENRE'],['t','CHORD TYPE'],['v','VOICING']].forEach(([k,l])=>{ const b=document.createElement('button'); b.dataset.k=k; b.innerHTML=`<b>${l}</b><small>-</small>`;
+    b.dataset.probe=k==='g'?'GENRE: the pad takes a genre\'s chords, voicing and rhythm. On a progression it swaps in the genre\'s progression; tap the genre again for the next one. The key never changes.':k==='t'?'CHORD TYPE: triads, 7ths, 9ths, sus or add9 on the same chords, in the same key.':'VOICING: how the notes stack. CLOSE, OPEN, SPREAD, SHELL, QUARTAL, CLUSTER, or SMOOTH (each chord moves as little as it can).';
+    b.onclick=()=>{ if(probing()) return; if(!P()){ needPad(); return; } if(menu.classList.contains('on')&&openK===k){ closeMenu(); return; } openMenu(k); }; row.appendChild(b); B[k]=b; });
+  let openK=null;
+  const closeMenu=()=>{ menu.classList.remove('on'); openK=null; Object.values(B).forEach(b=>b.classList.remove('open')); };
+  const openMenu=k=>{ const p=P(); if(!p){ closeMenu(); return; } openK=k; Object.values(B).forEach(b=>b.classList.toggle('open',b.dataset.k===k)); const L=p._lib||{};
+    let items, cur, title;
+    if(k==='g'){ title='GENRE'; items=GEN.map((x,i)=>[i,x[0]]).concat([[-1,'NONE']]); cur=L.g==null?-1:L.g; }
+    else if(k==='t'){ title='CHORD TYPE'; items=TY.filter(x=>x!=='asis'||sampled(p)).map(x=>[x,TYN[x]]); if(!sampled(p)) items.unshift(['','AS MADE']); cur=L.t||''; if(!L.t&&sampled(p)) cur='asis'; }
+    else { title='VOICING'; items=VO.filter(x=>x!=='asis'||sampled(p)).map(x=>[x,VON[x]]); if(!sampled(p)) items.unshift(['','AS MADE']); cur=L.v||''; if(!L.v&&sampled(p)) cur='asis'; }
+    menu.innerHTML=`<div class="hd"><span>${title} · PAD ${lastPad+1}</span><small>${val(k,p)}</small></div><div class="gr"></div><div class="ft"><button data-x="1">CLOSE</button></div>`;
+    const gr=menu.querySelector('.gr'); items.forEach(([v0,l])=>{ const b=document.createElement('button'); b.textContent=l; if(String(v0)===String(cur)) b.classList.add('on');
+      b.onclick=()=>{ if(k==='g') apply(t=>{ if(v0<0){ delete t._lib.g; delete t._lib.gx; return; } if(t._lib.g===v0&&isProg(t)) t._lib.gx=(t._lib.gx||0)+1; else { t._lib.g=v0; t._lib.gx=0; } delete t._lib.t; delete t._lib.v; });
+        else if(k==='t') apply(t=>{ if(!v0||v0==='asis') delete t._lib.t; else t._lib.t=v0; });
+        else apply(t=>{ if(!v0||v0==='asis') delete t._lib.v; else t._lib.v=v0; });
+        say(title,l); }; gr.appendChild(b); });
+    menu.querySelector('[data-x]').onclick=closeMenu;
+    /* over the pad window */
+    const host=q('#lowIn').closest('.bezel'); if(host){ menu.style.left=host.offsetLeft+'px'; menu.style.top=host.offsetTop+'px'; menu.style.width=(host.offsetWidth-28)+'px'; }
+    menu.classList.add('on'); };
+  const show=()=>{ const p=P(); Object.entries(B).forEach(([k,b])=>{ b.querySelector('small').textContent=val(k,p); }); };
+  const _rfL=refresh; refresh=function(){ const r=_rfL.apply(this,arguments); try{ show(); if(menu.classList.contains('on')&&openK&&!P()) closeMenu(); }catch(_){} return r; };
+  addEventListener('pointerdown',e=>{ if(!menu.classList.contains('on')) return; if(e.target.closest('#libMenu,#libRow,#pads')) return; closeMenu(); },true);
+  show(); window.__lib={regen,GEN}; }
 window.__boot=1; try{ sessionStorage.removeItem('mps16-reset'); }catch(e){}
 
 })();
