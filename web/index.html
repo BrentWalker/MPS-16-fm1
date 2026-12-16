@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.17">
+<meta name="mps16-web-build" content="2.18">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93, WEB 2.07 is the branch web-2.07. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel; 2.08 tried the WHAT, HOW, WHERE pad model; 2.09 is 2.07 again (branch web-2.09); 2.10 goes back to basics. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -1096,7 +1096,7 @@ body:not(.seqOn) #fxs.b212{margin-top:14px!important;height:calc(100% - 50px)!im
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.17</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.18</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -2141,7 +2141,7 @@ q('#fxAll').onclick=()=>{ if(probing()) return; fxMode='all'; q('#fxAll').classL
 /* a pad with its own FX plays with them; the rest with ALL PADS */
 /* WEB 2.17: a looping pad takes its current PLAYBACK settings each time around */
 window.__fxS=o=>{ if(!o) return; if(o.timing!=null) S.humTime=o.timing; if(o.velocity!=null) S.humVel=o.velocity; if(o.length!=null) S.gate=o.length; if(o.swing!=null) S.swing=o.swing; if(o.humanize!=null){ S.humTime=Math.round(o.humanize*0.3); S.humVel=Math.round(o.humanize*0.2); } };
-const _sp=startPad; startPad=function(i){ lastPad=i; const p=pads[i], o=p&&p.fx, save0={strum:S.strum,humTime:S.humTime,humVel:S.humVel,gate:S.gate,swing:S.swing,arp:S.arp,_voice:S._voice};
+const _sp=startPad; startPad=function(i){ lastPad=i; const p=pads[i], o=p&&p.fx, save0={strum:S.strum,humTime:S.humTime,humVel:S.humVel,gate:S.gate,swing:S.swing,arp:S.arp,_voice:S._voice}; if(p&&p.type==='chord') S.gate=1;
   S._voice=S._voiceAll?S._voiceAll:null;
   if(o){ if(o.strum!=null) S.strum=o.strum; if(o.timing!=null) S.humTime=o.timing; if(o.velocity!=null) S.humVel=o.velocity; if(o.length!=null) S.gate=o.length; if(o.swing!=null) S.swing=o.swing; if(o.arp!=null) S.arp=o.arp; if(o.voicing!=null) S._voice=o.voicing; if(o.humanize!=null){ S.humTime=Math.round(o.humanize*0.3); S.humVel=Math.round(o.humanize*0.2); } }
   const inv=S.inv; if(S._voice>=1&&S._voice<=3) S.inv=S._voice; if(S._voice===0) S.inv=0;
@@ -2786,13 +2786,13 @@ const _pp=playPhrase; playPhrase=function(item,st,i){ if(!item||!isBuild(item)) 
   const tp=(f.bpm||PROG_BPM())/(S.bpm||80); if(Math.abs(tp-1)>1e-6){ ns=ns.map(n=>({...n,s:n.s/tp,d:n.d/tp})); len=len/tp; }
   if(ns===item.notes&&len===item.len) return _pp(item,st,i); return _pp({...item,notes:ns,len},st,i); };
 const _sp5=startPad; startPad=function(i){ const r=_sp5(i); const p=pads[i]; if(p&&isBuild(p)&&p.type==='chord'&&active[i]){ const st=active[i]; const [a,b]=win(p);
-  const ring=(p.fx&&p.fx.clen)?Math.min(p.fx.clen,winned(p)?b-a:1e9):(winned(p)?b-a:0); if(ring) st.timers.push(setTimeout(()=>{ if(active[i]===st) stopPad(i); },ring*beatMs())); } return r; };
+  let ring=(p.fx&&p.fx.clen)?Math.min(p.fx.clen,winned(p)?b-a:1e9):(winned(p)?b-a:0); const gt=fxg(p,'length',1); if(gt<1&&!(p.fx&&p.fx.arp&&p.fx.arp!=='off')){ const base=(p.fx&&p.fx.clen)||(winned(p)?b-a:padLen(p)); ring=Math.min(ring||1e9,base*gt); } if(ring) st.timers.push(setTimeout(()=>{ if(active[i]===st) stopPad(i); },ring*beatMs())); } return r; };
 /* the pad screen shows the faders */
 const _dt=drawTrim; drawTrim=function(){ const p=P(); if(!isBuild(p)) return _dt();
   const c=q('#trimCv'); if(!c) return; const dpr=window.devicePixelRatio||1, W=c.clientWidth||396, H=c.clientHeight||62; c.width=W*dpr; c.height=H*dpr; const g=c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
-  const gate=fxg(p,'length',S.gate), chord=p.type==='chord', L=padLen(p), [a,b]=win(p);
+  const chord=p.type==='chord', gate=fxg(p,'length',chord?1:S.gate), L=padLen(p), [a,b]=win(p);
   let ns=chord?(p.pitches||[]).map(x=>({p:x,s:0,d:(p.fx&&p.fx.clen)||L,v:100})):JSON.parse(JSON.stringify(p.notes||[]));
-  ns=perform(p,ns); if(!chord){ const nx=nextSame(ns); ns=ns.map((n,k)=>({...n,d:Math.min(n.d*gate,nx[k])})); } if(!ns.length) return;
+  const arpOn=!!(p.fx&&p.fx.arp&&p.fx.arp!=='off'); ns=perform(p,ns); if(chord&&!arpOn) ns=ns.map(n=>({...n,d:n.d*Math.min(gate,1)})); else { const nx=nextSame(ns); ns=ns.map((n,k)=>({...n,d:Math.min(n.d*(chord?gate/0.9:gate),nx[k])})); } if(!ns.length) return;
   /* WEB 2.13: the window shows every PLAYBACK change as it happens: SWING moves the off beats, HUMANIZE nudges each note (the same
      nudge every time, so it doesn't jitter), VELOCITY makes the notes thicker and brighter */
   { const sw=fxg(p,'swing',S.swing==null?50:S.swing), hu=fxg(p,'humanize',0)/100, lv=(p.level==null?100:p.level)/100;
@@ -2805,7 +2805,7 @@ const _dt=drawTrim; drawTrim=function(){ const p=P(); if(!isBuild(p)) return _dt
   ghosts.forEach(c=>{ const x0=X(c.s)+1, x1=X(c.e)-2, y=Y(c.bp)-2; if(x1>x0){ g.strokeStyle=ROLE_C.bass; g.lineWidth=2; g.strokeRect(x0+1,y,x1-x0-2,4); } });
   ns.forEach(n=>{ const x0=X(n.s), x1=Math.max(x0+3,X(n.s+n.d)-1), th=n._v==null?4:Math.max(2,Math.round(2+n._v*4)), y=Y(n.p)-th/2; g.fillStyle='#57556F'; g.fillRect(x0,y,x1-x0,th);
     const i0=Math.max(x0,XA), i1=Math.min(x1,XB); if(i1>i0){ g.globalAlpha=n._v==null?1:clamp(0.35+n._v*0.65,0.35,1); g.fillStyle=ROLE_C[noteRole(sg,n)]; g.fillRect(i0,y,i1-i0,th); g.globalAlpha=1; } });
-  if(chord&&!(p.fx&&p.fx.arp&&p.fx.arp!=='off')){ const cl=(p.fx&&p.fx.clen)||0; if(!cl||cl>b-a+1e-6){ g.fillStyle='#FFFFFF'; ns.forEach(n=>{ const y=Y(n.p); g.beginPath(); g.moveTo(XB-16,y-5); g.lineTo(XB-8,y); g.lineTo(XB-16,y+5); g.fill(); }); g.fillStyle='rgba(255,255,255,.8)'; g.font="700 9px 'JetBrains Mono',monospace"; g.textAlign='right'; g.fillText(cl?(CHN[CHL.indexOf(cl)]||''):'HOLD',XB-22,12); g.textAlign='left'; } }
+  if(chord&&!arpOn&&gate>=1){ const cl=(p.fx&&p.fx.clen)||0; if(!cl||cl>b-a+1e-6){ g.fillStyle='#FFFFFF'; ns.forEach(n=>{ const y=Y(n.p); g.beginPath(); g.moveTo(XB-16,y-5); g.lineTo(XB-8,y); g.lineTo(XB-16,y+5); g.fill(); }); g.fillStyle='rgba(255,255,255,.8)'; g.font="700 9px 'JetBrains Mono',monospace"; g.textAlign='right'; g.fillText(cl?(CHN[CHL.indexOf(cl)]||''):'HOLD',XB-22,12); g.textAlign='left'; } }
   g.fillStyle='rgba(87,85,111,.35)'; g.fillRect(0,0,XA,H); g.fillRect(XB,0,W-XB,H);
   const xa=Math.max(0,X(a)-1), xb=Math.min(W-4,X(b)-2); g.fillStyle='#ADCFDE'; g.fillRect(xa,0,4,H); g.fillRect(xa,0,18,24); g.fillStyle='#DC7B78'; g.fillRect(xb,0,4,H); g.fillRect(xb-14,H-24,18,24);
   if(p.hold){ g.fillStyle='rgba(173,207,222,.85)'; g.font="700 9px 'JetBrains Mono',monospace"; g.fillText('LOCKED',W-48,12); } };
@@ -4171,9 +4171,14 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   /* WEB 2.17: ARP is back as the third style. While a pad is on ARP, the first function is RATE (1/4 to 1/32) instead of STRUM */
   const RTF={label:'RATE',list:[1,0.5,0.25,0.125],names:['1/4','1/8','1/16','1/32'],get:p=>fxg(p,'rate',0.25),set:(t,v)=>{ t.fx.rate=v; syncFx(t); }};
   const isArp=p=>!!p&&fxg(p,'play','chord')==='arp';
-  const FN=[['strum','STRUM'],['swing','SWING'],['humanize','HUMANIZE'],['len','LENGTH'],['vel','VELOCITY']];
+  const FN=[['strum','STRUM'],['swing','SWING'],['humanize','HUMANIZE'],['len','LENGTH'],['vel','VELOCITY'],['sus','SUSTAIN']];
+  /* WEB 2.18: LENGTH is note length (10% to 200%) on every pad. SUSTAIN is how long the pad plays: HOLD (while your finger is down)
+     or a set time. Chords start on HOLD; phrases start on FULL (the whole phrase, as before) */
+  const LNF={label:'LENGTH',min:10,max:200,step:10,get:p=>Math.round(fxg(p,'length',p&&p.type==='chord'?1:S.gate)*100),set:(t,v)=>{ t.fx.length=v/100; },fmt:v=>v+'%'};
+  const SUC={label:'SUSTAIN',list:CHL,names:CHN,get:p=>fxg(p,'clen',0),set:(t,v)=>{ if(t.type==='chord') t.fx.clen=v; else t.fx.psus=v===0?0:v; }};
+  const SUP={label:'SUSTAIN',list:[-1,...CHL],names:['FULL',...CHN],get:p=>fxg(p,'psus',-1),set:(t,v)=>{ if(t.type==='chord') t.fx.clen=v<0?0:v; else t.fx.psus=v; }};
   const fnL=(k,p)=>k==='strum'&&isArp(p)?'RATE':FN.find(x=>x[0]===k)[1];
-  const fnDef=(k,p)=>k==='strum'&&isArp(p)?RTF:k==='strum'?STF:k==='swing'?FD.swing:k==='len'?(p&&p.type==='chord'?BF.lenC:BF.lenP):BF[k];
+  const fnDef=(k,p)=>k==='strum'&&isArp(p)?RTF:k==='strum'?STF:k==='swing'?FD.swing:k==='len'?LNF:k==='sus'?(p&&p.type==='chord'?SUC:SUP):BF[k];
   const steps=f=>f.list?f.list.length-1:Math.round((f.max-f.min)/f.step);
   const posOf=(f,v)=>f.list?Math.max(0,f.list.indexOf(v))/steps(f):(v-f.min)/(f.max-f.min);
   const fmtOf=(f,v)=>f.list?(f.names?f.names[Math.max(0,f.list.indexOf(v))]:String(v)):(f.fmt?f.fmt(v):String(v));
@@ -5025,6 +5030,11 @@ fitStage();
 if(lastPad==null&&pads.some(Boolean)) lastPad=pads.findIndex(Boolean);
 refresh();
 try{ goPage(4); }catch(e){ console.error(e); }
+/* WEB 2.18: SUSTAIN on phrase pads. HOLD plays while the pad is held; a set time stops it after that long; FULL is as before */
+{ const _spS=startPad, _rpS=releasePad;
+  startPad=function(i){ const r=_spS.apply(this,arguments); const p=pads[i], st=active[i]; if(p&&p.type!=='chord'&&st){ const v=fxg(p,'psus',-1); clearTimeout(st._susT);
+      if(v>0) st._susT=setTimeout(()=>{ if(active[i]===st&&!latched[i]) stopPad(i); },Math.max(10,v*beatMs()-8)); } return r; };
+  releasePad=function(i){ const p=pads[i]; if(p&&p.type!=='chord'&&active[i]&&!latched[i]&&fxg(p,'psus',-1)===0){ held[i]=0; stopPad(i); return; } return _rpS.apply(this,arguments); }; }
 window.__boot=1; try{ sessionStorage.removeItem('mps16-reset'); }catch(e){}
 
 })();
