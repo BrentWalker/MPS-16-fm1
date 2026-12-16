@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.24">
+<meta name="mps16-web-build" content="2.25">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93, WEB 2.07 is the branch web-2.07. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel; 2.08 tried the WHAT, HOW, WHERE pad model; 2.09 is 2.07 again (branch web-2.09); 2.10 goes back to basics; WEB 2.23 is the branch web-2.23 (PLAYBACK buttons, SUSTAIN, SAMPLE slicing, the library under the edit window). -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -455,7 +455,9 @@ html,body{overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
 #lowIn div.pnRow:has(>#pName){align-items:center!important;gap:10px}
 #stage #lowIn .pnRow>span#pInfo:not(#pOct){display:block!important;flex:1;min-width:0;margin:0!important;padding:0!important;text-align:right!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pName{flex:none}
-#trimCv{margin-top:4px!important}
+#trimCv{margin-top:2px!important}
+#lowIn div.pnRow:has(>#pName){height:18px!important;min-height:18px!important}
+#lowIn{padding-top:6px!important}
 #libRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 #libRow button{height:34px;border-radius:9px;border:2px solid #57556F;background:#313043;color:#FFFFFF;font:700 11px 'Space Grotesk',sans-serif;letter-spacing:.1em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;padding:0 4px;min-width:0}
 #libRow button small{font:700 9px 'JetBrains Mono',monospace;color:#ADCFDE;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -1117,7 +1119,7 @@ body:not(.seqOn) #fxs.b212{margin-top:14px!important;height:calc(100% - 50px)!im
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.24</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.25</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -5169,6 +5171,9 @@ window.__susPing=()=>{ window.__susT=performance.now(); if(window.__susRaf) retu
   const show=()=>{ const p=P(); Object.entries(B).forEach(([k,b])=>{ b.querySelector('small').textContent=val(k,p); }); };
   const _rfL=refresh; refresh=function(){ const r=_rfL.apply(this,arguments); try{ show(); if(menu.classList.contains('on')&&openK){ if(!P()) closeMenu(); else if(lastPad!==menuPad) openMenu(openK); } }catch(_){} return r; };
   addEventListener('pointerdown',e=>{ if(!menu.classList.contains('on')) return; if(e.target.closest('#libMenu,#libRow,#pads')) return; closeMenu(); },true);
+  /* WEB 2.24: the buttons grow to fill the panel, with the same gap under them as above them */
+  const fit=()=>{ const box=q('#lowIn'), cv2=q('#trimCv'); if(!box||!cv2) return; const gap=cv2.offsetTop+cv2.offsetHeight; const top=row.offsetTop-gap; const h=Math.round(box.clientHeight-row.offsetTop-top); if(h>20) row.querySelectorAll('button').forEach(b=>b.style.height=Math.min(h,90)+"px"); };
+  addEventListener('resize',()=>setTimeout(fit,150)); setTimeout(fit,300); setTimeout(fit,1200); window.__libFit=fit;
   show(); window.__lib={regen,GEN}; }
 window.__boot=1; try{ sessionStorage.removeItem('mps16-reset'); }catch(e){}
 
