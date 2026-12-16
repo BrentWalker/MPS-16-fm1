@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.28">
+<meta name="mps16-web-build" content="2.29">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93, WEB 2.07 is the branch web-2.07. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel; 2.08 tried the WHAT, HOW, WHERE pad model; 2.09 is 2.07 again (branch web-2.09); 2.10 goes back to basics; WEB 2.23 is the branch web-2.23 (PLAYBACK buttons, SUSTAIN, SAMPLE slicing, the library under the edit window). -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -1130,7 +1130,7 @@ body.seqOn #stage #bSel{visibility:visible!important;opacity:.35;pointer-events:
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.28</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.29</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -4563,7 +4563,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     const bz=big.closest('.bezel'), A=bz?R(bz):a; Object.assign($('#sqView').style,{left:A.l+'px',top:A.t+'px',width:A.w+'px',height:A.h+'px'});
     /* WEB 1.58: one panel from the top of the jog to the bottom of the dials: sequence pads fill the top, the looper controls sit below */
     const ds=['#jogU','#dl0','#dl1','#dl2'].map(x=>q(x)).filter(e=>e&&e.getClientRects().length); /* WEB 2.10: the dials are parked */ if(ds.length){ const rs=ds.map(R), l=Math.min(...rs.map(r=>r.l)), t=Math.min(...rs.map(r=>r.t)), rr=Math.max(...rs.map(r=>r.l+r.w)), bb=Math.max(...rs.map(r=>r.t+r.h)), dH=rs.length>1?(bb-rs[1].t):400;
-      const e=(window.__sx||0)/43, tw=(1-e)*120+e*27, sl=Math.round(l+10+tw+6*e); Object.assign($('#sqRight').style,{left:sl+'px',top:t+'px',width:Math.max(0,rr-sl)+'px',height:(bb-t)+'px',opacity:String(Math.min(1,e*1.5)),overflow:'hidden'}); $('#sqCtl').style.height=Math.round(dH*0.84)+'px'; }
+      const e=1, tw=27, sl=Math.round(l+10+tw+6*e); Object.assign($('#sqRight').style,{left:sl+'px',top:t+'px',width:Math.max(0,rr-sl)+'px',height:(bb-t)+'px',opacity:String(Math.min(1,e*1.5)),overflow:'hidden'}); $('#sqCtl').style.height=Math.round(dH*0.84)+'px'; }
     draw(); };
   /* WEB 2.28: QUANTIZE in the SEQ window, for the lit sequence */
   { const qq=$('#sqQ'), qt=qq.querySelector('.qt'), qf=qq.querySelector('.qf'), qv=qq.querySelector('.qv'); let dn=false, lastT=0;
@@ -4964,7 +4964,7 @@ const fitCss=document.createElement('style'); fitCss.id='fitCss'; document.head.
 const sap=document.createElement('div'); sap.style.cssText='position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none'; document.body.appendChild(sap);
 function layoutFor(H){ const m=20, bot=H-20, r=Math.round; /* WEB 1.1: outer margin, inner margin and every gap are 10 */
   /* WEB 2.12: the right column moved to the left edge as a 140 wide strip; everything else starts L to the right and runs to 1336 */
-  const SX=window.__sx||0, W=140, L=W+10+SX, JH=326, rx=m, R=1336, dz=m+JH+10, slot=(bot-dz+10)/3, dh=r(slot-10), ks=Math.max(56,Math.min(90,dh-76)); /* WEB 1.2: right column 200 wide, nothing scaled so text keeps its size */
+  const SX=43, W=140, L=W+10+SX, JH=326, rx=m, R=1336, dz=m+JH+10, slot=(bot-dz+10)/3, dh=r(slot-10), ks=Math.max(56,Math.min(90,dh-76)); /* WEB 1.2: right column 200 wide, nothing scaled so text keeps its size */
   const oldTop=r(clamp(300-(1024-H)*0.45,210,300)), topH=r(clamp(250-(1024-H)*0.35,200,250)), gain=Math.max(0,oldTop-topH), kbH=86+gain, y0=m+topH+10, avail=bot-y0;
   const pnH=r(clamp((topH-119)*0.5,40,74)), stH=topH-119-pnH; /* WEB 1.5: SEED fills the space the tabs left, shared between the piano and the chord strip */
   const fh=r(clamp((avail-58)*0.5,170,330)), eh=avail-58-fh, /* WEB 1.85: PLAYBACK FX gets the room the shorter bottom row and the gone OCT left: longer faders */ pw=R-450-L, ph=bot-y0-kbH-16;
@@ -5068,7 +5068,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refit();
   const place=()=>{ const o=q('#kbOct'), kb=q('#kb'); if(!o||!kb) return; const a=Rs(o), k=Rs(kb), bk=q('#kb .bk2'), bh=bk?Rs(bk).h:Math.round(k.h*0.46);
     Object.assign(kbx.style,{left:(a.l-118)+'px',top:k.t+'px',width:'110px',height:bh+'px'}); };
   place(); new MutationObserver(place).observe(q('#kb'),{childList:true}); addEventListener('resize',()=>setTimeout(place,60));
-  const _lf=layoutFor; layoutFor=function(H){ _lf.apply(this,arguments); const SX=window.__sx||0; fitCss.textContent+=`\n#stage #bShift{width:135px!important}\n#stage div.abs:has(>#bUndo){left:${455+SX}px!important;width:135px!important}\n#stage #bSel{left:${313+SX}px!important;width:134px!important;top:${H-58}px!important;height:38px!important}`; setTimeout(place,0); };
+  const _lf=layoutFor; layoutFor=function(H){ _lf.apply(this,arguments); const SX=43; fitCss.textContent+=`\n#stage #bShift{width:135px!important}\n#stage div.abs:has(>#bUndo){left:${455+SX}px!important;width:135px!important}\n#stage #bSel{left:${313+SX}px!important;width:134px!important;top:${H-58}px!important;height:38px!important}`; setTimeout(place,0); };
   try{ fitStage(); }catch(_){} }
 fitStage();
 
@@ -5207,19 +5207,23 @@ window.__susPing=()=>{ window.__susT=performance.now(); if(window.__susRaf) retu
   const fit=()=>{ const box=q('#lowIn'), cv2=q('#trimCv'); if(!box||!cv2) return; const gap=cv2.offsetTop+cv2.offsetHeight; const top=row.offsetTop-gap; const h=Math.round(box.clientHeight-row.offsetTop-top); if(h>20) row.querySelectorAll('button').forEach(b=>b.style.height=Math.min(h,90)+"px"); };
   addEventListener('resize',()=>setTimeout(fit,150)); setTimeout(fit,300); setTimeout(fit,1200); window.__libFit=fit;
   show(); window.__lib={regen,GEN}; }
-/* WEB 2.28: entering SEQ, the touch strip narrows to about a quarter and the sequence strip slides in beside it; everything on the
-   right moves over (the pads and keyboard narrow a little). Leaving SEQ runs it backwards */
+/* WEB 2.29: the layout is always the SEQ layout: the left strip is 183 wide and everything else sits where it does in SEQ.
+   Outside SEQ the touch strip fills the whole left strip; entering SEQ only the touch strip moves: it narrows to about a quarter
+   and the sequence strip slides in beside it. Nothing else moves */
+window.__sx=43;
 { const ts=()=>q('#tStrip');
   const vert=()=>{ const t=ts(); if(!t) return; let v=t.querySelector('.tsV'); if(!v){ v=document.createElement('div'); v.className='tsV'; t.appendChild(v); }
     const a=t.querySelector('.tsLab'), b=t.querySelector('.tsVal'); const tx=(a?a.textContent:'')+'  '+(b?b.textContent:''); if(v.textContent!==tx) v.textContent=tx; };
-  const setW=()=>{ const t=ts(); if(!t) return; const e=(window.__sx||0)/43; if(e<=0){ t.style.width=''; t.style.right=''; return; } t.style.right='auto'; t.style.width=Math.round((1-e)*120+e*27)+'px'; };
-  const frame=()=>{ try{ fitStage(); }catch(_){} setW(); try{ window.__sqPlace&&window.__sqPlace(); }catch(_){} };
-  let anim=0;
-  const go=on=>{ cancelAnimationFrame(anim); const a0=window.__sx||0, a1=on?43:0, t0=performance.now(), D=300;
-    const step=()=>{ const k=Math.min(1,(performance.now()-t0)/D), ez=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; window.__sx=a0+(a1-a0)*ez; frame();
-      if(k<1) anim=requestAnimationFrame(step); else { anim=0; try{ refresh(); }catch(_){} try{ dispatchEvent(new Event('resize')); }catch(_){} } };
-    anim=requestAnimationFrame(step); };
-  let was=document.body.classList.contains('seqOn'); window.__sx=was?43:0; if(was) frame();
+  const wFor=on=>on?27:163;
+  const setW=on=>{ const t=ts(); if(!t) return; t.style.right='auto'; t.style.width=wFor(on)+'px'; };
+  try{ fitStage(); }catch(_){}
+  let was=document.body.classList.contains('seqOn'); setW(was);
+  const go=on=>{ const t=ts(); if(!t) return; const w0=t.getBoundingClientRect().width; setW(on); const w1=t.getBoundingClientRect().width;
+    const E='cubic-bezier(.2,.9,.3,1)', D=380;
+    if(t.animate&&w0&&w1){ const k=(q('#stage').getBoundingClientRect().width/1366)||1; t.animate([{width:(w0/k)+'px'},{width:wFor(on)+'px'}],{duration:D,easing:E}); }
+    try{ window.__sqPlace&&window.__sqPlace(); }catch(_){}
+    const sr=q('#sqRight'); if(on&&sr&&sr.animate) sr.animate([{opacity:0,transform:'translateX(-60px)'},{opacity:1,transform:'none'}],{duration:D,delay:60,easing:E,fill:'backwards'});
+    setTimeout(()=>{ try{ refresh(); }catch(_){} },D+30); };
   new MutationObserver(()=>{ const n=document.body.classList.contains('seqOn'); if(n!==was){ was=n; go(n); } }).observe(document.body,{attributes:true,attributeFilter:['class']});
   const t=ts(); if(t){ vert(); const mo=new MutationObserver(vert); ['.tsLab','.tsVal'].forEach(k=>{ const el=t.querySelector(k); if(el) mo.observe(el,{subtree:true,childList:true,characterData:true}); }); } }
 window.__boot=1; try{ sessionStorage.removeItem('mps16-reset'); }catch(e){}
