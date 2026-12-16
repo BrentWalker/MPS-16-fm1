@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.22">
+<meta name="mps16-web-build" content="2.23">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93, WEB 2.07 is the branch web-2.07. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel; 2.08 tried the WHAT, HOW, WHERE pad model; 2.09 is 2.07 again (branch web-2.09); 2.10 goes back to basics. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -1117,7 +1117,7 @@ body:not(.seqOn) #fxs.b212{margin-top:14px!important;height:calc(100% - 50px)!im
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.22</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.23</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -5147,7 +5147,7 @@ try{ goPage(4); }catch(e){ console.error(e); }
   const B={}; [['g','GENRE'],['t','CHORD TYPE'],['v','VOICING']].forEach(([k,l])=>{ const b=document.createElement('button'); b.dataset.k=k; b.innerHTML=`<b>${l}</b><small>-</small>`;
     b.dataset.probe=k==='g'?'GENRE: the pad takes a genre\'s chords, voicing and rhythm. On a progression it swaps in the genre\'s progression; tap the genre again for the next one. The key never changes.':k==='t'?'CHORD TYPE: triads, 7ths, 9ths, sus or add9 on the same chords, in the same key.':'VOICING: how the notes stack. CLOSE, OPEN, SPREAD, SHELL, QUARTAL, CLUSTER, or SMOOTH (each chord moves as little as it can).';
     b.onclick=()=>{ if(probing()) return; if(!P()){ needPad(); return; } if(menu.classList.contains('on')&&openK===k){ closeMenu(); return; } openMenu(k); }; row.appendChild(b); B[k]=b; });
-  let openK=null;
+  let openK=null, menuPad=null;
   const closeMenu=()=>{ menu.classList.remove('on'); openK=null; Object.values(B).forEach(b=>b.classList.remove('open')); };
   const openMenu=k=>{ const p=P(); if(!p){ closeMenu(); return; } openK=k; Object.values(B).forEach(b=>b.classList.toggle('open',b.dataset.k===k)); const L=p._lib||{};
     let items, cur, title;
@@ -5162,10 +5162,10 @@ try{ goPage(4); }catch(e){ console.error(e); }
         say(title,l); }; gr.appendChild(b); });
     menu.querySelector('[data-x]').onclick=closeMenu;
     /* over the pad window */
-    const host=q('#lowIn').closest('.bezel'); if(host){ menu.style.left=host.offsetLeft+'px'; menu.style.top=host.offsetTop+'px'; menu.style.width=(host.offsetWidth-28)+'px'; }
+    const host=q('#lowIn').closest('.bezel'); if(host){ menu.style.left=host.offsetLeft+'px'; menu.style.top=(host.offsetTop+host.offsetHeight+6)+'px'; menu.style.width=(host.offsetWidth-28)+'px'; } menuPad=lastPad;
     menu.classList.add('on'); };
   const show=()=>{ const p=P(); Object.entries(B).forEach(([k,b])=>{ b.querySelector('small').textContent=val(k,p); }); };
-  const _rfL=refresh; refresh=function(){ const r=_rfL.apply(this,arguments); try{ show(); if(menu.classList.contains('on')&&openK&&!P()) closeMenu(); }catch(_){} return r; };
+  const _rfL=refresh; refresh=function(){ const r=_rfL.apply(this,arguments); try{ show(); if(menu.classList.contains('on')&&openK){ if(!P()) closeMenu(); else if(lastPad!==menuPad) openMenu(openK); } }catch(_){} return r; };
   addEventListener('pointerdown',e=>{ if(!menu.classList.contains('on')) return; if(e.target.closest('#libMenu,#libRow,#pads')) return; closeMenu(); },true);
   show(); window.__lib={regen,GEN}; }
 window.__boot=1; try{ sessionStorage.removeItem('mps16-reset'); }catch(e){}
