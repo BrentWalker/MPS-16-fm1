@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.18">
+<meta name="mps16-web-build" content="2.19">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93, WEB 2.07 is the branch web-2.07. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel; 2.08 tried the WHAT, HOW, WHERE pad model; 2.09 is 2.07 again (branch web-2.09); 2.10 goes back to basics. -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -451,6 +451,9 @@ html,body{overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
 #lowIn span:has(>#pInfo){max-width:100%;overflow:hidden}
 #pInfo{text-align:left!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:396px}
 .padName{line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:396px}
+#bSlc,#bTo16{display:none;margin-left:4px;padding:0 9px;font-weight:700;letter-spacing:.06em;white-space:nowrap;background:#313043!important;color:#FFFFFF!important;border:1.5px solid #ADCFDE!important}
+#bSlc.on,#bTo16.on{display:inline-block}
+#bTo16{background:#ADCFDE!important;color:#313043!important}
 #bEject{background:#DC7B78!important;color:#313043!important;font-weight:700;letter-spacing:.06em;white-space:nowrap}
 .bezel:has(#bigGlass) button,.bezel:has(#bigGlass) .hbtn{white-space:nowrap}
 .bezel.hasfile #sfDemo{display:none}
@@ -1010,7 +1013,7 @@ body:not(.seqOn) #fxs.b212{margin-top:14px!important;height:calc(100% - 50px)!im
         <button class="tab on" data-src="lib" data-probe="SEED: pick a few notes, choose a scale, and it grows 8 chords and 8 progressions on the pads. Drag any chord from the library onto a pad.">SEED</button>
         <button class="tab" data-src="file" data-probe="SAMPLE: drop in a MIDI file and chop it into slices. Tap one to hear it, drag it onto any pad.">SAMPLE</button>
         <span id="bwFile" style="color:rgba(255,255,255,.75);margin-left:8px">NO FILE</span>
-        <button class="hbtn" id="bPlayF" aria-label="Play the whole file" data-probe="PLAY: plays the whole file from the start, with a playhead across the slices. Tap again to stop."><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path class="pl" d="M2.5 1.5v9l8-4.5z" fill="currentColor"/><rect class="sq" x="2" y="2" width="8" height="8" rx="1.2" fill="currentColor"/></svg></button><button class="hbtn" id="bLoad" data-probe="LOAD a MIDI file: its slices fill this window and the A pads.">LOAD</button><button class="hbtn" id="bEject" data-probe="EJECT: takes the file out of the player. Your pads stay as they are.">EJECT</button>
+        <button class="hbtn" id="bPlayF" aria-label="Play the whole file" data-probe="PLAY: plays the whole file from the start, with a playhead across the slices. Tap again to stop."><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path class="pl" d="M2.5 1.5v9l8-4.5z" fill="currentColor"/><rect class="sq" x="2" y="2" width="8" height="8" rx="1.2" fill="currentColor"/></svg></button><button class="hbtn" id="bLoad" data-probe="LOAD a MIDI file: its slices fill this window and the A pads.">LOAD</button><button class="hbtn" id="bEject" data-probe="EJECT: takes the file out of the player. Your pads stay as they are.">EJECT</button><button class="hbtn smpOnly" id="bSlc" data-probe="SLICE: tap to switch how the file is sliced, CHORDS (one per chord change) or EQUAL (16 even pieces). Your pads only change when you tap TO 16 PADS.">CHORDS</button><button class="hbtn smpOnly" id="bTo16" data-probe="TO 16 PADS: the slice you picked and the next 15 go onto pads 1 to 16. Near the end it reaches back so you still get 16. Locked pads stay.">TO 16 PADS</button>
         <span id="demoHost"></span>
       </span>
       <span style="display:flex;gap:4px;align-items:center" id="cutBox">
@@ -1096,7 +1099,7 @@ body:not(.seqOn) #fxs.b212{margin-top:14px!important;height:calc(100% - 50px)!im
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.18</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.19</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -5035,6 +5038,18 @@ try{ goPage(4); }catch(e){ console.error(e); }
   startPad=function(i){ const r=_spS.apply(this,arguments); const p=pads[i], st=active[i]; if(p&&p.type!=='chord'&&st){ const v=fxg(p,'psus',-1); clearTimeout(st._susT);
       if(v>0) st._susT=setTimeout(()=>{ if(active[i]===st&&!latched[i]) stopPad(i); },Math.max(10,v*beatMs()-8)); } return r; };
   releasePad=function(i){ const p=pads[i]; if(p&&p.type!=='chord'&&active[i]&&!latched[i]&&fxg(p,'psus',-1)===0){ held[i]=0; stopPad(i); return; } return _rpS.apply(this,arguments); }; }
+/* WEB 2.19: SAMPLE. SLICE switches CHORDS and EQUAL; TO 16 PADS puts the picked slice and the next 15 on the pads */
+{ const bS=q('#bSlc'), b16=q('#bTo16');
+  const show=()=>{ const on=!!notes.length&&src==='file'; bS.classList.toggle('on',on); b16.classList.toggle('on',on); bS.textContent=OM.smode==='chords'?'CHORDS':OM.smode==='even'?'EQUAL':String(OM.smode||'EQUAL').toUpperCase(); };
+  bS.addEventListener('click',()=>{ if(probing()||!notes.length) return; try{ panic(); }catch(_){}
+    if(OM.smode==='chords'){ OM.evN=16; smpSet(evenB(16),'even'); say('EQUAL',omSlices.length+' SLICES · PADS CHANGE WITH TO 16 PADS'); }
+    else { const cb=chordB(); if(!cb||cb.length<3){ say('NO CHORD CHANGES','STAYING ON EQUAL'); return; } OM.chN=cb.length-1; OM.chCount=OM.chN; smpSet(cb,'chords'); say('CHORDS',omSlices.length+' SLICES · PADS CHANGE WITH TO 16 PADS'); }
+    cur=0; save(); renderBig(); refresh(); show(); });
+  b16.addEventListener('click',()=>{ if(probing()) return; if(!notes.length){ say('NO FILE','DROP A MIDI FILE IN'); return; } const N=omSlices.length; if(!N) return;
+    snap(); const first=clamp(cur||0,0,Math.max(0,N-16)); OM.start=first; OM.mut='off'; OM.fromSel=0; omFill(); lastPad=clamp((cur||0)-first,0,15); save(); renderPads(); refresh();
+    say('TO 16 PADS','SLICES '+(first+1)+' TO '+Math.min(N,first+16)+(pads.some(p=>p&&p.hold)?' · LOCKED PADS STAY':'')); });
+  const _rBs=renderBig; renderBig=function(){ const r=_rBs.apply(this,arguments); try{ show(); }catch(_){} return r; };
+  const _rfs=refresh; refresh=function(){ const r=_rfs.apply(this,arguments); try{ show(); }catch(_){} return r; }; show(); }
 window.__boot=1; try{ sessionStorage.removeItem('mps16-reset'); }catch(e){}
 
 })();
