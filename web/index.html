@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.29">
+<meta name="mps16-web-build" content="2.30">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93, WEB 2.07 is the branch web-2.07. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel; 2.08 tried the WHAT, HOW, WHERE pad model; 2.09 is 2.07 again (branch web-2.09); 2.10 goes back to basics; WEB 2.23 is the branch web-2.23 (PLAYBACK buttons, SUSTAIN, SAMPLE slicing, the library under the edit window). -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -1130,7 +1130,7 @@ body.seqOn #stage #bSel{visibility:visible!important;opacity:.35;pointer-events:
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.29</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.30</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -3960,7 +3960,7 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
       if(Math.abs(dx)+Math.abs(dy)>1) cut.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'translate(0,0)'}],{duration:560,easing:'cubic-bezier(.22,1.2,.36,1)',fill:'backwards'}); }
     pass(seed,done,t0,my); const mo=new MutationObserver(()=>pass(seed,done,t0,my)); mo.observe(glass,{subtree:true,childList:true,attributes:true,characterData:true});
     let n=0; const more=()=>{ pass(seed,done,t0,my); if(++n<6&&my===gen) requestAnimationFrame(more); else { mo.disconnect(); snap(); } }; requestAnimationFrame(more); };
-  new MutationObserver(()=>{ const now=document.body.classList.contains('seed'); if(now===was) return; was=now; if(!ready) return; run(now); }).observe(document.body,{attributes:true,attributeFilter:['class']}); }
+  new MutationObserver(()=>{ const now=document.body.classList.contains('seed'); if(now===was) return; was=now; if(!ready) return; run(now); }).observe(document.body,{attributes:true,attributeFilter:['class']}); window.__bwRun=s=>{ if(ready) run(s); }; }
 /* WEB 1.38 / 1.43: SOUND DESIGN (its own button in SETUP since 1.43; ASSIGN SOUND is back in MIDI EDIT with 10 sounds and 5 KIT slots). It opens a big box from MIDI EDIT down to the bottom of the screen:
    10 sound slots on top (WEB 1.39: the USER row is gone, any of the 10 can be reshaped, renamed or copied over), a simple synth in the middle (OSC, FILTER, AMP, FX),
    and SETUP · HELP · REC · STOP slid down over the bottom row. The synth edits the lit slot; any slot can be overwritten.
@@ -5222,6 +5222,11 @@ window.__sx=43;
     const E='cubic-bezier(.2,.9,.3,1)', D=380;
     if(t.animate&&w0&&w1){ const k=(q('#stage').getBoundingClientRect().width/1366)||1; t.animate([{width:(w0/k)+'px'},{width:wFor(on)+'px'}],{duration:D,easing:E}); }
     try{ window.__sqPlace&&window.__sqPlace(); }catch(_){}
+    /* WEB 2.30: the SEQ window comes in like SEED and SAMPLE do: the header rises in, left to right, the grid fades in; leaving SEQ replays SEED's or SAMPLE's */
+    if(on){ const hd=[...document.querySelectorAll('#sqView .sqHead #sqName, #sqView .sqHead #sqQ, #sqView .sqHead #sqLen>*, #sqView .sqHead #sqClear')].filter(e=>e.offsetParent).sort((a,b)=>a.getBoundingClientRect().left-b.getBoundingClientRect().left);
+      hd.forEach((e,i)=>{ if(e.animate) e.animate([{opacity:0,transform:'translateY(10px) scale(.85)'},{opacity:1,transform:'none'}],{duration:320,delay:120+Math.min(i,14)*18,easing:E,fill:'backwards'}); });
+      const bd=q('#sqView .sqBody'); if(bd&&bd.animate) bd.animate([{opacity:0},{opacity:1}],{duration:320,delay:60,easing:'ease-out',fill:'backwards'}); }
+    else { try{ window.__bwRun&&window.__bwRun(document.body.classList.contains('seed')); }catch(_){} }
     const sr=q('#sqRight'); if(on&&sr&&sr.animate) sr.animate([{opacity:0,transform:'translateX(-60px)'},{opacity:1,transform:'none'}],{duration:D,delay:60,easing:E,fill:'backwards'});
     setTimeout(()=>{ try{ refresh(); }catch(_){} },D+30); };
   new MutationObserver(()=>{ const n=document.body.classList.contains('seqOn'); if(n!==was){ was=n; go(n); } }).observe(document.body,{attributes:true,attributeFilter:['class']});
