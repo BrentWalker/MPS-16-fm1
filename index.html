@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.38">
+<meta name="mps16-web-build" content="2.39">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93, WEB 2.07 is the branch web-2.07. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel; 2.08 tried the WHAT, HOW, WHERE pad model; 2.09 is 2.07 again (branch web-2.09); 2.10 goes back to basics; WEB 2.23 is the branch web-2.23 (PLAYBACK buttons, SUSTAIN, SAMPLE slicing, the library under the edit window). -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -976,6 +976,8 @@ body.seed #stage #jPM,body.seed #stage #jFill{display:none!important}
 #stage div.abs:has(>#bUndo){left:381px!important;width:209px!important}
 /* WEB 2.37: KIT banks and ASSIGN SOUND are back */
 /* WEB 2.38: DESIGN SOUND, BUILD KIT, ASSIGN MIDI and ASSIGN TRIGGER are back too, for testing */
+/* WEB 2.39: the progression style and set picker is gone from the chord strip (GENRE does that job now) */
+.psPick{display:none!important}
 #sqUndo,#sqRedo,.sqUR{display:none!important}
 body.seed #modeCol #bLoad,body.seqOn #modeCol #bLoad{opacity:1!important;pointer-events:auto!important}
 #bSel{flex:0 0 auto;height:32px;padding:0 10px;border-radius:7px;border:1px solid rgba(255,255,255,.18);background:#313043;color:rgba(255,255,255,.85);font:700 11px 'JetBrains Mono',monospace;letter-spacing:.08em;cursor:pointer}
@@ -1135,7 +1137,7 @@ body.seqOn #stage #bSel{visibility:visible!important;opacity:.35;pointer-events:
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.38</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.39</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -5275,6 +5277,15 @@ window.__sx=43;
     if(sq&&sk&&sk.b!=null&&performance.now()<sk.end+120){ const k=S.bankKey[sk.b]; if(k&&!same(k,getKey())){ if(!view) ownKey(); view=true; setKey(k); } }
     else if(view&&!sq){ view=false; const k=S.bankKey[bk()]; if(k) setKey(k); }
     else if(!view) ownKey(); },150); }
+/* WEB 2.39: half of the empty room under PLAYBACK's last row goes to the edit panel, so GENRE, CHORD TYPE and VOICING get room */
+{ const _lfG=layoutFor; let busy=false;
+  const adjust=()=>{ const st=q('#stage'), fx=q('#fxStrip'), ed=q('.bezel:has(#lowIn)'), pe=q('#stage>#peBar'); if(!st||!fx||!ed) return; const k=(st.getBoundingClientRect().width/1366)||1;
+    const btns=[...document.querySelectorAll('#fxs.b212 button')].filter(b=>b.getClientRects().length); if(!btns.length) return;
+    const fb=fx.getBoundingClientRect(), lb=Math.max(...btns.map(b=>b.getBoundingClientRect().bottom)); const free=(fb.bottom-lb)/k-4; if(free<6) return; const g=Math.floor(free/2);
+    fitCss.textContent+=`\n.bezel:has(#lowIn){height:${ed.offsetHeight+g}px!important}\n#stage>#peBar{top:${(pe?pe.offsetTop:0)+g}px!important}\n#fxStrip{top:${fx.offsetTop+g}px!important;height:${fx.offsetHeight-g}px!important}`;
+    try{ window.__libFit&&window.__libFit(); }catch(_){} };
+  const _fsG=fitStage; fitStage=function(){ const r=_fsG.apply(this,arguments); if(!busy){ busy=true; try{ adjust(); }catch(e){ console.warn(e); } busy=false; } return r; };
+  try{ fitStage(); }catch(_){} setTimeout(()=>{ try{ fitStage(); }catch(_){} },400); }
 window.__boot=1; try{ sessionStorage.removeItem('mps16-reset'); }catch(e){}
 
 })();
