@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.44">
+<meta name="mps16-web-build" content="2.45">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93, WEB 2.07 is the branch web-2.07. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel; 2.08 tried the WHAT, HOW, WHERE pad model; 2.09 is 2.07 again (branch web-2.09); 2.10 goes back to basics; WEB 2.23 is the branch web-2.23 (PLAYBACK buttons, SUSTAIN, SAMPLE slicing, the library under the edit window). -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -1145,7 +1145,7 @@ body.seqOn #stage #bSel{visibility:visible!important;opacity:.35;pointer-events:
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.44</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.45</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -5399,12 +5399,29 @@ window.__sx=43;
       window.__trigShow=show; show();
       sec.querySelectorAll('button[data-t]').forEach(b=>{ const k=b.dataset.t, l=b.textContent; source(b,{kind:'trig',t:'trig',v:k,label:l}); b.addEventListener('click',()=>say(l,'DRAG IT ONTO A PAD SECTION')); });
       sec.querySelectorAll('button[data-m]').forEach(b=>{ const n=+b.dataset.m; source(b,{kind:'trig',t:'mg',v:n,label:n?'MUTE GROUP '+n:'NO MUTE GROUP'}); b.addEventListener('click',()=>say(b.textContent,'DRAG IT ONTO A PAD SECTION')); });
-      const tb=q('#bAsgTrg'); if(tb){ const go=e=>{ e.stopImmediatePropagation(); e.preventDefault(); }; tb.addEventListener('pointerdown',go,true); tb.addEventListener('pointercancel',go,true); tb.addEventListener('pointerup',e=>{ go(e); if(typeof probing==='function'&&probing()) return; show(); openSetup('trig'); },true); }
+      /* WEB 2.45: it opens in the same window as DESIGN SOUND: same size, title and BACK on top, SETUP / INFO / mute under it */
+      const box=document.createElement('div'); box.id='trBox'; box.className='bezel'; st.appendChild(box);
+      box.innerHTML='<div class="glass" id="trGlass"><div class="trTop"><b>ASSIGN TRIGGER</b><button class="mdone" id="trBack">BACK</button></div><div id="trBody"></div></div><div id="trFoot"></div>';
+      const Rr=el=>{ const sr=st.getBoundingClientRect(), k=sr.width/st.offsetWidth||1, r=el.getBoundingClientRect(); return {l:(r.left-sr.left)/k,t:(r.top-sr.top)/k,r:(r.right-sr.left)/k,b:(r.bottom-sr.top)/k}; };
+      const placeT=()=>{ const pe=q('#lowIn'), bz=pe&&pe.closest('.bezel'), shf=q('#bShift'); if(!bz||!shf) return; const a=Rr(bz), b=Rr(shf); Object.assign(box.style,{left:a.l+'px',top:a.t+'px',width:(a.r-a.l)+'px',height:(b.b-a.t)+'px'}); box.style.setProperty('--footH',(b.b-b.t)+'px'); };
+      let pHome=null;
+      const openT=()=>{ try{ closeSetup(); }catch(_){} box.querySelector('#trBody').appendChild(sec); show(); placeT(); box.classList.add('on'); document.body.classList.add('trOn'); const pe=q('#peBar'); if(pe&&!pHome){ pHome={p:pe.parentNode,n:pe.nextSibling}; box.querySelector('#trFoot').appendChild(pe); } if(box.animate) box.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'}); };
+      const closeT=()=>{ if(!box.classList.contains('on')) return; box.classList.remove('on'); document.body.classList.remove('trOn'); const pe=q('#peBar'); if(pe&&pHome){ pHome.p.insertBefore(pe,pHome.n); pHome=null; } if(oldUI) oldUI.appendChild(sec); };
+      window.__trClose=closeT; addEventListener('resize',()=>{ if(box.classList.contains('on')) setTimeout(placeT,200); });
+      box.querySelector('#trBack').addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); closeT(); try{ openSetup('midi'); }catch(_){} });
+      { const pb=q('#bSetup'); if(pb) pb.addEventListener('click',()=>closeT(),true); }
+      const tb=q('#bAsgTrg'); if(tb){ const go=e=>{ e.stopImmediatePropagation(); e.preventDefault(); }; tb.addEventListener('pointerdown',go,true); tb.addEventListener('pointercancel',go,true); tb.addEventListener('pointerup',e=>{ go(e); if(typeof probing==='function'&&probing()) return; openT(); },true); }
       const cs=document.createElement('style'); cs.textContent=`#secTrig .chT{font:700 10px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#ADCFDE;margin:4px 0 8px}#secTrig .chT b{color:#FFFFFF;margin-left:6px}
 #secTrig .chG{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:12px}#secTrig .chG.tg{grid-template-columns:repeat(4,1fr)}
 #secTrig .chG button{height:40px;border-radius:10px;border:2px solid #57556F;background:#424C60;color:#FFFFFF;font:700 12px 'JetBrains Mono',monospace;letter-spacing:.06em;touch-action:none;cursor:grab}
 #secTrig .chG.tg button{background:#313043;border-color:#ADCFDE}#secTrig .chG button.off{background:#313043;color:#ADCFDE}
 #secTrig input[type=range]{width:100%;margin:0 0 12px;accent-color:#ADCFDE}
+#trBox{position:absolute;z-index:40;display:none;flex-direction:column;padding:6px 6px 0;box-sizing:border-box}#trBox.on{display:flex}
+#trGlass{flex:1;min-height:0;display:flex;flex-direction:column;gap:7px;padding:12px 14px;background:#424C60;background-image:none;border-radius:8px;overflow:auto}
+#trBox .trTop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}#trBox .trTop b{font:700 20px 'JetBrains Mono',monospace;letter-spacing:.06em;color:#DC7B78;white-space:nowrap}
+#trBox .mdone{border:0;border-radius:8px;background:#ADCFDE;color:#313043;font:700 12px 'Space Grotesk',sans-serif;letter-spacing:.1em;padding:7px 14px;cursor:pointer}
+#trFoot{flex:0 0 var(--footH,44px);margin:10px -6px 0;display:flex}#trFoot #peBar{position:static!important;flex:1;display:flex;gap:10px;height:var(--footH,44px)}#trFoot #peBar button{height:var(--footH,44px)!important;border-radius:10px!important;font-size:14px!important}
+#trBox #secTrig .chG button{background:#313043}#trBox #secTrig .chG.tg button{border-color:#ADCFDE}#trBox #secTrig .trNow div{border-top-color:#57556F}
 #secTrig .trNow div{display:flex;justify-content:space-between;font:700 11px 'JetBrains Mono',monospace;color:#FFFFFF;padding:6px 0;border-top:1px solid #57556F}#secTrig .trNow span{color:#ADCFDE}`; document.head.appendChild(cs); }
     const mo=q('#bMOut'), tg=q('#bAsgTrg'); if(mo){ mo.textContent='MIDI'; if(tg&&tg.parentNode===mo.parentNode) mo.parentNode.insertBefore(mo,tg); } } }
 window.__boot=1; try{ sessionStorage.removeItem('mps16-reset'); }catch(e){}
