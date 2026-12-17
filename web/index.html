@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.36">
+<meta name="mps16-web-build" content="2.37">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93, WEB 2.07 is the branch web-2.07. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel; 2.08 tried the WHAT, HOW, WHERE pad model; 2.09 is 2.07 again (branch web-2.09); 2.10 goes back to basics; WEB 2.23 is the branch web-2.23 (PLAYBACK buttons, SUSTAIN, SAMPLE slicing, the library under the edit window). -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -974,9 +974,9 @@ body.seed #stage #jPM,body.seed #stage #jFill{display:none!important}
 #stage #bLock,#stage #bLatch,#stage #bTab,#stage #bSave{display:none!important}
 #stage #bShift{width:203px!important}
 #stage div.abs:has(>#bUndo){left:381px!important;width:209px!important}
-#stage #bAsgSnd,#stage #bAsgMidi,#stage #bAsgTrg,#stage #bSndDes,#stage #bBuildKit{display:none!important}
-#bankPop .bpBig[data-p="kit"],#bankPop [data-go="design"]{display:none!important}
-#bankPop .bpTiles{grid-template-columns:repeat(2,1fr)!important}
+/* WEB 2.37: KIT banks and ASSIGN SOUND are back */
+#stage #bAsgMidi,#stage #bAsgTrg,#stage #bSndDes,#stage #bBuildKit{display:none!important}
+#bankPop [data-go="design"]{display:none!important}
 #sqUndo,#sqRedo,.sqUR{display:none!important}
 body.seed #modeCol #bLoad,body.seqOn #modeCol #bLoad{opacity:1!important;pointer-events:auto!important}
 #bSel{flex:0 0 auto;height:32px;padding:0 10px;border-radius:7px;border:1px solid rgba(255,255,255,.18);background:#313043;color:rgba(255,255,255,.85);font:700 11px 'JetBrains Mono',monospace;letter-spacing:.08em;cursor:pointer}
@@ -1136,7 +1136,7 @@ body.seqOn #stage #bSel{visibility:visible!important;opacity:.35;pointer-events:
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.36</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.37</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
