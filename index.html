@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.48">
+<meta name="mps16-web-build" content="2.49">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93, WEB 2.07 is the branch web-2.07. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel; 2.08 tried the WHAT, HOW, WHERE pad model; 2.09 is 2.07 again (branch web-2.09); 2.10 goes back to basics; WEB 2.23 is the branch web-2.23 (PLAYBACK buttons, SUSTAIN, SAMPLE slicing, the library under the edit window). -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -1016,10 +1016,11 @@ body.seqOn #tStrip{gap:0}
 #sqView .sqHead{grid-template-columns:max-content minmax(0,1fr) max-content max-content!important}
 #sqView .sqHead #sqLen{justify-self:end;margin-right:10px;margin-left:14px;gap:4px!important}
 #sqView .sqHead #sqLen button{min-width:0!important;width:32px!important;padding:0!important}
-#sqView .sqHead #sqLen .sqGap{width:8px!important;min-width:0!important}
-#sqQ b.qv{min-width:64px!important}
+#sqView .sqHead #sqLen .sqGap{width:10px!important;min-width:0!important;flex:0 0 10px!important;margin:0!important;padding:0!important}
+#sqQ b.qv{min-width:0!important;width:10ch;flex:none;text-align:left!important;white-space:nowrap}
+#sqQ{gap:6px!important}
 #sqView .sqHead #sqQ{margin-left:20px}
-#sqQ .qb .ql{display:block;line-height:1}#sqQ .qb .pg{display:flex;gap:4px;justify-content:center;margin-top:4px}#sqQ .qb .pg i{width:5px;height:5px;border-radius:50%;background:#57556F}#sqQ .qb .pg i.on{background:#ADCFDE}
+#sqQ .qb .ql{display:block;line-height:1}#sqQ .qb .pg{display:flex;gap:4px;justify-content:center;margin-top:4px}#sqQ .qb .pg i{width:5px;height:5px;border-radius:50%;background:#57556F}#sqQ .qb .pg i.on{background:#ADCFDE}#sqQ .qb .pg i.adj{background:#DC7B78}#sqQ .qb .pg i.on.adj{background:#DC7B78;box-shadow:0 0 0 1.5px #ADCFDE}
 #sqQ .qb{position:relative;height:34px;min-width:104px;padding:4px 10px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;border:2px solid #ADCFDE;background:#313043;color:#FFFFFF;font:700 10px 'JetBrains Mono',monospace;letter-spacing:.08em;cursor:pointer;white-space:nowrap}
 #sqQ .qb .qd{position:absolute;right:-4px;top:-4px;width:9px;height:9px;border-radius:50%;background:#DC7B78;box-shadow:0 0 0 2px #313043}
 #sqQ .qt{cursor:ew-resize;touch-action:none}
@@ -1152,7 +1153,7 @@ body.seqOn #stage #bSel{visibility:visible!important;opacity:.35;pointer-events:
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.48</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.49</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -4616,15 +4617,16 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   /* WEB 2.48: the SEQ window's FX: tap the name for QUANTIZE, SHIFT, SPREAD, LENGTH or VELOCITY; the long slider sets it for the lit
      track; double tap resets it; a Fire dot on the name means this track has something changed */
   { const qq=$('#sqQ'), qt=qq.querySelector('.qt'), qf=qq.querySelector('.qf'), qv=qq.querySelector('.qv'), fb=$('#sqFnB'); let dn=false, lastT=0;
-    const FN=[['q','QUANTIZE',0,100,1,'#DC7B78',v=>v?Math.round(v)+'%':'OFF',0],['shift','SHIFT',-0.125,0.125,0.0025,'#7EB3D2',v=>Math.abs(v)<0.00125?'0':(v<0?'EARLY ':'LATE ')+Math.abs(v).toFixed(3),1],
+    const FN=[['q','QUANTIZE',0,100,1,'#DC7B78',v=>v?Math.round(v)+'%':'OFF',0],['shift','SHIFT',-0.125,0.125,0.0025,'#7EB3D2',v=>Math.abs(v)<0.00125?'0':(v<0?'EARLY ':'LATE ')+Math.abs(v).toFixed(3).slice(1),1],
       ['spread','SPREAD',-100,100,1,'#ADCFDE',v=>v===0?'0':(v>0?'+':'')+(Math.round(v*1.875)/10)+'%',1],['len','LENGTH',-100,100,1,'#ADCFDE',v=>v===0?'0':(v>0?'+':'')+Math.round(v)+'%',1],['vel','VELOCITY',0,150,1,'#7C5D48',v=>Math.round(v)+'%',0]];
     const cur=()=>FN[((S.sqFn|0)%FN.length+FN.length)%FN.length];
     const fx=()=>fxOf(SQ.seqs[SQ.lit]);
     const changed=f=>Math.abs(f.q||0)>0||Math.abs(f.shift||0)>0.00125||Math.abs(f.spread||0)>0||Math.abs(f.len||0)>0||Math.round(f.vel==null?100:f.vel)!==100;
     let shown='';
     const qShow=()=>{ const [k,l,mn,mx,,col,fmt,bi]=cur(), f=fx(), v=f[k];
-      const key=k+'|'+v+'|'+changed(f)+'|'+SQ.lit; if(key===shown) return; shown=key;
-      const ci=FN.findIndex(x=>x[0]===k); fb.innerHTML=`<span class="ql">${l}</span><span class="pg">${FN.map((_,j)=>`<i class="${j===ci?'on':''}"></i>`).join('')}</span>`+(changed(f)?'<i class="qd"></i>':''); qv.textContent=fmt(v); qf.style.background=col;
+      const key=k+'|'+JSON.stringify(f)+'|'+SQ.lit; if(key===shown) return; shown=key;
+      const ci=FN.findIndex(x=>x[0]===k), ch=x=>{ const d=x[0]==='vel'?100:0, w=f[x[0]]||0; return x[0]==='shift'?Math.abs(w)>0.00125:Math.round(w)!==d; }; /* WEB 2.49: a page dot turns Fire when that one is changed */
+      fb.innerHTML=`<span class="ql">${l}</span><span class="pg">${FN.map((x,j)=>`<i class="${j===ci?'on':''} ${ch(x)?'adj':''}"></i>`).join('')}</span>`; qv.textContent=fmt(v); qf.style.background=col;
       if(bi){ const c=50, x=(v-mn)/(mx-mn)*100; qf.style.left=Math.min(c,x)+'%'; qf.style.width=Math.abs(x-c)+'%'; } else { qf.style.left='0'; qf.style.width=((v-mn)/(mx-mn)*100)+'%'; } };
     const setV=v=>{ const [k,,mn,mx,stp]=cur(); v=Math.max(mn,Math.min(mx,Math.round(v/stp)*stp)); fx()[k]=v; keep(); shown=''; qShow(); try{ draw(); }catch(_){} };
     const from=e=>{ const r=qt.getBoundingClientRect(), [,,mn,mx]=cur(); setV(mn+(e.clientX-r.left)/r.width*(mx-mn)); };
