@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.50">
+<meta name="mps16-web-build" content="2.51">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93, WEB 2.07 is the branch web-2.07. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel; 2.08 tried the WHAT, HOW, WHERE pad model; 2.09 is 2.07 again (branch web-2.09); 2.10 goes back to basics; WEB 2.23 is the branch web-2.23 (PLAYBACK buttons, SUSTAIN, SAMPLE slicing, the library under the edit window). -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -1153,7 +1153,7 @@ body.seqOn #stage #bSel{visibility:visible!important;opacity:.35;pointer-events:
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.50</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.51</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -2224,7 +2224,7 @@ window.__varyChord=p=>{ const P=window.__varyP(p), R=Math.random; let ps=(p.pitc
   const all=(bass!=null?[bass]:[]).concat(ps).sort((a,b)=>a-b); return {ps:[...new Set(all)],sf:R()<P?0.6+R()*0.8:null}; };
 window.__humMap=h=>{ h=+h||0; if(h<=70) return [Math.round(h*0.3),Math.round(h*0.2)]; const t=Math.min(1,(h-70)/20); return [Math.round(21+t*9),Math.round(14+t*16)]; };
 window.__fxS=o=>{ if(!o) return; if(o.timing!=null) S.humTime=o.timing; if(o.velocity!=null) S.humVel=o.velocity; if(o.length!=null) S.gate=o.length; if(o.swing!=null) S.swing=o.swing; if(o.humanize!=null){ const hm=window.__humMap(o.humanize); S.humTime=hm[0]; S.humVel=hm[1]; } };
-const _spV=startPad; const _sp=function(i){ const p=pads[i], h=p&&p.fx?+p.fx.humanize||0:0; if(!(p&&p.type==='chord'&&h>90&&window.__varyChord)) return _spV.apply(this,arguments); const ps0=p.pitches, st0=S.strum; const vv=window.__varyChord(p); p.pitches=vv.ps; if(vv.sf!=null&&S.strum) S.strum=Math.round(S.strum*vv.sf); try{ return _spV.apply(this,arguments); } finally{ p.pitches=ps0; S.strum=st0; } };
+const _spV=startPad; const _sp=function(i){ const p=pads[i], h=p&&p.fx?+p.fx.humanize||0:0; if(!(p&&p.type==='chord'&&h>90&&window.__varyChord)) return _spV.apply(this,arguments); const ps0=p.pitches, st0=S.strum; const vv=window.__varyChord(p); p.pitches=vv.ps; if(vv.sf!=null&&S.strum) S.strum=Math.round(S.strum*vv.sf); try{ return _spV.apply(this,arguments); } finally{ p.pitches=ps0; S.strum=st0; (window.__varShow=window.__varShow||{})[i]={p,ps:vv.ps,base:ps0}; setTimeout(()=>{ try{ drawTrim(); }catch(_){} },0); } };
 startPad=function(i){ lastPad=i; const p=pads[i], o=p&&p.fx, save0={strum:S.strum,humTime:S.humTime,humVel:S.humVel,gate:S.gate,swing:S.swing,arp:S.arp,_voice:S._voice}; if(p&&p.type==='chord') S.gate=1;
   S._voice=S._voiceAll?S._voiceAll:null;
   if(o){ if(o.strum!=null) S.strum=o.strum; if(o.timing!=null) S.humTime=o.timing; if(o.velocity!=null) S.humVel=o.velocity; if(o.length!=null) S.gate=o.length; if(o.swing!=null) S.swing=o.swing; if(o.arp!=null) S.arp=o.arp; if(o.voicing!=null) S._voice=o.voicing; if(o.humanize!=null){ const hm=window.__humMap(o.humanize); S.humTime=hm[0]; S.humVel=hm[1]; } }
@@ -2867,7 +2867,7 @@ function perform(p,ns){ const f=p.fx||{}, bm=beatMs(), out=[]; const gs=groupsOf
 const _pp=playPhrase; playPhrase=function(item,st,i){ if(!item||!isBuild(item)) return _pp(item,st,i); const f=item.fx||{};
   let ns=(f.strum||(f.arp&&f.arp!=='off'))?perform(item,item.notes):item.notes; let len=item.len;
   if(winned(item)){ const [a,b]=win(item); ns=windowNotes(ns,a,b); len=b-a; }
-  if((+f.humanize||0)>90&&window.__vary) ns=window.__vary(ns,item);
+  if((+f.humanize||0)>90&&window.__vary){ const ns0=ns; ns=window.__vary(ns,item); /* WEB 2.51: the edit window shows this hit's version while it plays */ if(i!=null){ const A=winned(item)?win(item)[0]:0; (window.__varShow=window.__varShow||{})[i]={p:item,notes:ns,base:ns0,a:A}; try{ drawTrim(); }catch(_){} const tp0=(f.bpm||PROG_BPM())/(S.bpm||80); setTimeout(()=>{ try{ drawTrim(); }catch(_){} },len/tp0*beatMs()+60); } }
   const tp=(f.bpm||PROG_BPM())/(S.bpm||80); if(Math.abs(tp-1)>1e-6){ ns=ns.map(n=>({...n,s:n.s/tp,d:n.d/tp})); len=len/tp; }
   if(ns===item.notes&&len===item.len) return _pp(item,st,i); return _pp({...item,notes:ns,len},st,i); };
 const _sp5=startPad; startPad=function(i){ const r=_sp5(i); const p=pads[i]; if(p&&isBuild(p)&&p.type==='chord'&&active[i]){ const st=active[i]; const [a,b]=win(p);
@@ -2877,7 +2877,11 @@ const _dt=drawTrim; drawTrim=function(){ const p=P(); if(!isBuild(p)) return _dt
   const c=q('#trimCv'); if(!c) return; const dpr=window.devicePixelRatio||1, W=c.clientWidth||396, H=c.clientHeight||62; c.width=W*dpr; c.height=H*dpr; const g=c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
   const chord=p.type==='chord', gate=fxg(p,'length',chord?1:S.gate), L=padLen(p), [a,b]=win(p);
   let ns=chord?(p.pitches||[]).map(x=>({p:x,s:0,d:L,v:100})):JSON.parse(JSON.stringify(p.notes||[]));
-  const arpOn=!!(p.fx&&p.fx.arp&&p.fx.arp!=='off'); ns=perform(p,ns); if(chord&&!arpOn) ns=ns.map(n=>({...n,d:n.d*Math.min(gate,1)})); else { const nx=nextSame(ns); ns=ns.map((n,k)=>({...n,d:Math.min(n.d*(chord?gate/0.9:gate),nx[k])})); } if(!ns.length) return;
+  const arpOn=!!(p.fx&&p.fx.arp&&p.fx.arp!=='off'); ns=perform(p,ns); if(chord&&!arpOn) ns=ns.map(n=>({...n,d:n.d*Math.min(gate,1)})); else { const nx=nextSame(ns); ns=ns.map((n,k)=>({...n,d:Math.min(n.d*(chord?gate/0.9:gate),nx[k])})); }
+  { const vs=window.__varShow&&window.__varShow[lastPad]; if(vs&&vs.p===p&&active[lastPad]){ /* WEB 2.51: this hit's HUMANIZE version, changed notes edged in Fire */
+      if(chord){ let n2=perform(p,vs.ps.map(x=>({p:x,s:0,d:L,v:100}))); if(!arpOn) n2=n2.map(n=>({...n,d:n.d*Math.min(gate,1)})); else { const nx=nextSame(n2); n2=n2.map((n,k)=>({...n,d:Math.min(n.d*gate/0.9,nx[k])})); } ns=n2.map(n=>({...n,_chg:!vs.base.includes(n.p)})); }
+      else { let n2=vs.notes.map(n=>({...n,s:n.s+vs.a})); const nx=nextSame(n2); n2=n2.map((n,k)=>({...n,d:Math.min(n.d*gate,nx[k])})); ns=n2.map(n=>({...n,_chg:!vs.base.some(m=>m.p===n.p&&Math.abs(m.s+vs.a-n.s)<0.02)})); } } }
+  if(!ns.length) return;
   /* WEB 2.13: the window shows every PLAYBACK change as it happens: SWING moves the off beats, HUMANIZE nudges each note (the same
      nudge every time, so it doesn't jitter), VELOCITY makes the notes thicker and brighter */
   { const sw=fxg(p,'swing',S.swing==null?50:S.swing), hu=fxg(p,'humanize',0)/100, lv=(p.level==null?100:p.level)/100;
@@ -2889,7 +2893,7 @@ const _dt=drawTrim; drawTrim=function(){ const p=P(); if(!isBuild(p)) return _dt
   const XA=X(a), XB=X(b);
   ghosts.forEach(c=>{ const x0=X(c.s)+1, x1=X(c.e)-2, y=Y(c.bp)-2; if(x1>x0){ g.strokeStyle=ROLE_C.bass; g.lineWidth=2; g.strokeRect(x0+1,y,x1-x0-2,4); } });
   ns.forEach(n=>{ const x0=X(n.s), x1=Math.max(x0+3,X(n.s+n.d)-1), th=n._v==null?4:Math.max(2,Math.round(2+n._v*4)), y=Y(n.p)-th/2; g.fillStyle='#57556F'; g.fillRect(x0,y,x1-x0,th);
-    const i0=Math.max(x0,XA), i1=Math.min(x1,XB); if(i1>i0){ g.globalAlpha=n._v==null?1:clamp(0.35+n._v*0.65,0.35,1); g.fillStyle=ROLE_C[noteRole(sg,n)]; g.fillRect(i0,y,i1-i0,th); g.globalAlpha=1; } });
+    const i0=Math.max(x0,XA), i1=Math.min(x1,XB); if(i1>i0){ g.globalAlpha=n._v==null?1:clamp(0.35+n._v*0.65,0.35,1); g.fillStyle=ROLE_C[noteRole(sg,n)]; g.fillRect(i0,y,i1-i0,th); g.globalAlpha=1; if(n._chg){ g.strokeStyle='#DC7B78'; g.lineWidth=1.5; g.strokeRect(i0-1,y-1,i1-i0+2,th+2); } } });
   { const age=performance.now()-(window.__susT||-1e9), al=age<2500?1:age<3300?1-(age-2500)/800:0; if(al>0){ g.save(); g.globalAlpha=al; const sv=fxg(p,'hsus',0); g.font="700 9px 'JetBrains Mono',monospace"; g.textAlign='right'; g.fillStyle='rgba(255,255,255,.85)'; g.fillText('SUSTAIN '+(sv<=0?'HOLD':sv>=1?'FULL':Math.round(sv*100)+'%'),XB-22,12); g.textAlign='left';
     if(sv>0&&sv<1){ const xs=X(a+sv*(b-a)); g.strokeStyle='#ADCFDE'; g.lineWidth=2; g.setLineDash([4,4]); g.beginPath(); g.moveTo(xs,16); g.lineTo(xs,H); g.stroke(); g.setLineDash([]); } g.restore(); } }
   g.fillStyle='rgba(87,85,111,.35)'; g.fillRect(0,0,XA,H); g.fillRect(XB,0,W-XB,H);
@@ -5488,6 +5492,8 @@ window.__sx=43;
 #trBox #secTrig .chG button{background:#313043}#trBox #secTrig .chG.tg button{border-color:#ADCFDE}#trBox #secTrig .trNow div{border-top-color:#57556F}
 #secTrig .trNow div{display:flex;justify-content:space-between;font:700 11px 'JetBrains Mono',monospace;color:#FFFFFF;padding:6px 0;border-top:1px solid #57556F}#secTrig .trNow span{color:#ADCFDE}`; document.head.appendChild(cs); }
     const mo=q('#bMOut'), tg=q('#bAsgTrg'); if(mo){ mo.textContent='MIDI'; if(tg&&tg.parentNode===mo.parentNode) mo.parentNode.insertBefore(mo,tg); } } }
+/* WEB 2.51: when a pad stops, the edit window goes back to the pad as made */
+{ const _stV=stopPad; stopPad=function(i){ const r=_stV.apply(this,arguments); if(window.__varShow&&window.__varShow[i]){ delete window.__varShow[i]; if(i===lastPad) setTimeout(()=>{ try{ drawTrim(); }catch(_){} },0); } return r; }; }
 window.__boot=1; try{ sessionStorage.removeItem('mps16-reset'); }catch(e){}
 
 })();
