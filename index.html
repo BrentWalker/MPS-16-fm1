@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.39">
+<meta name="mps16-web-build" content="2.40">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93, WEB 2.07 is the branch web-2.07. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel; 2.08 tried the WHAT, HOW, WHERE pad model; 2.09 is 2.07 again (branch web-2.09); 2.10 goes back to basics; WEB 2.23 is the branch web-2.23 (PLAYBACK buttons, SUSTAIN, SAMPLE slicing, the library under the edit window). -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -1137,7 +1137,7 @@ body.seqOn #stage #bSel{visibility:visible!important;opacity:.35;pointer-events:
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.39</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.40</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -4224,7 +4224,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
      or a set time. Chords start on HOLD; phrases start on FULL (the whole phrase, as before) */
   const LNF={label:'LENGTH',min:10,max:200,step:10,get:p=>Math.round(fxg(p,'length',p&&p.type==='chord'?1:S.gate)*100),set:(t,v)=>{ t.fx.length=v/100; },fmt:v=>v+'%'};
   /* WEB 2.20: SUSTAIN is how much of the pad still plays after you let go: HOLD stops at once, 50% plays on to the middle, FULL plays to the end */
-  const SUS={label:'SUSTAIN',min:0,max:100,step:10,get:p=>Math.round(fxg(p,'hsus',0)*100),set:(t,v)=>{ t.fx.hsus=v/100; delete t.fx.clen; delete t.fx.psus; window.__susPing&&window.__susPing(); },fmt:v=>v<=0?'HOLD':v>=100?'FULL':v+'%'};
+  const SUS={label:'SUSTAIN',min:0,max:100,step:10,get:p=>fxg(p,'hloop',0)?101:Math.round(fxg(p,'hsus',0)*100),set:(t,v)=>{ if(v>100){ t.fx.hsus=1; t.fx.hloop=1; } else { t.fx.hsus=v/100; if(v<100||!window.__keepLoop) delete t.fx.hloop; } delete t.fx.clen; delete t.fx.psus; window.__susPing&&window.__susPing(); },fmt:v=>v<=0?'HOLD':v>100?'LOOP':v>=100?'FULL':v+'%'};
   const fnL=(k,p)=>k==='strum'&&isArp(p)?'RATE':FN.find(x=>x[0]===k)[1];
   const fnDef=(k,p)=>k==='strum'&&isArp(p)?RTF:k==='strum'?STF:k==='swing'?FD.swing:k==='len'?LNF:k==='sus'?SUS:BF[k];
   const steps=f=>f.list?f.list.length-1:Math.round((f.max-f.min)/f.step);
@@ -4255,10 +4255,15 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
     ts.querySelector('.tsLab').textContent=l; ts.classList.toggle('off',!p);
     const v=p?f.get(p):null; ts.querySelector('.tsVal').textContent=p?fmtOf(f,v):'-'; ts.querySelector('.tsFl').style.height=(p?clamp(posOf(f,v),0,1)*100:0)+'%'; };
   if(ts){ const tr=ts.querySelector('.tsTr'); let down=false, lastTap=0, lastFn=null, t0=null; /* a double tap (two quick taps, no slide) resets */
-    const setFrom=e=>{ const p=P(); if(!p) return; const f=fnDef(fnK,p), r=tr.getBoundingClientRect(), v=valAt(f,1-(e.clientY-r.top)/r.height); T().forEach(t=>{ t.fx=t.fx||{}; f.set(t,v); }); save(); tsShow(); try{ drawTrim(); }catch(_){} };
+    let lastY=null; /* WEB 2.40: SUSTAIN past its top is LOOP (hidden past FULL); with LOOP on, any slide down leaves it */
+    const loopZone=(e,p)=>{ if(fnK!=='sus') return false; const r=tr.getBoundingClientRect(), lp=!!fxg(p,'hloop',0);
+      if(r.top-e.clientY>40){ T().forEach(t=>{ t.fx=t.fx||{}; t.fx.hsus=1; t.fx.hloop=1; }); window.__susPing&&window.__susPing(); lastY=e.clientY; save(); tsShow(); renderStrip(); try{ drawTrim(); }catch(_){} return true; }
+      if(lp&&lastY!=null&&e.clientY<=lastY+6&&(1-(e.clientY-r.top)/r.height)>=0.9){ lastY=Math.min(lastY,e.clientY); return true; }
+      return false; };
+    const setFrom=e=>{ const p=P(); if(!p) return; if(loopZone(e,p)) return; lastY=e.clientY; const f=fnDef(fnK,p), r=tr.getBoundingClientRect(), v=valAt(f,1-(e.clientY-r.top)/r.height); T().forEach(t=>{ t.fx=t.fx||{}; f.set(t,v); }); save(); tsShow(); try{ drawTrim(); }catch(_){} };
     tr.addEventListener('pointerdown',e=>{ if(probing()) return; e.preventDefault(); const p=P(); if(!p){ needPad(); return; } snap();
       const now=performance.now(); if(now-lastTap<320&&lastFn===fnK){ const f=fnDef(fnK,p), dv=f.get({type:p.type,fx:{}}); T().forEach(t=>{ t.fx=t.fx||{}; f.set(t,dv); }); save(); tsShow(); renderStrip(); try{ drawTrim(); }catch(_){} lastTap=0; return; } t0={t:now,y:e.clientY};
-      down=true; try{tr.setPointerCapture(e.pointerId);}catch(_){} setFrom(e); });
+      down=true; try{tr.setPointerCapture(e.pointerId);}catch(_){} lastY=e.clientY; setFrom(e); });
     tr.addEventListener('pointermove',e=>{ if(down) setFrom(e); });
     const up=e=>{ if(!down) return; down=false; const now=performance.now(); if(t0&&now-t0.t<260&&Math.abs((e&&e.clientY||t0.y)-t0.y)<8){ lastTap=now; lastFn=fnK; } else lastTap=0; renderStrip(); }; tr.addEventListener('pointerup',up); tr.addEventListener('pointercancel',up); }
   /* SELECT */
@@ -4524,7 +4529,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   const recOff=k=>{ const r=run[k]; if(r.st==='dub') r.st='play'; else if(r.st==='armed'){ r.st=SQ.seqs[k].hits.length&&SQ.seqs[k].len?'stop':'idle'; r.autoB=null; r.newSync=false; } };
   const recStart=(i,now)=>{ run.forEach((x,j)=>{ if(j!==i) recOff(j); }); if(!TR.on||!run.some(playing)) startAll(now); syncNew(i,now); };
   /* play a pad from any bank, the way it plays now (startPad), and let go after the held time */
-  let fromSeq=false;
+  let fromSeq=false; window.__isFromSeq=()=>fromSeq;
   const padAt=(b,i,dur,vf=1)=>{ const swap=b!==bank(), keepP=pads, arr=banksNow()[b]; if(!arr||!arr[i]) return;
     const go=fn=>{ fromSeq=true; if(swap) pads=arr; try{ fn(); }catch(_){} finally{ if(swap) pads=keepP; fromSeq=false; } };
     /* VELOCITY: the pad plays at its own level scaled, just for this hit */
@@ -4532,7 +4537,7 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
   /* a sequence pad launched from a sequence: ONCE, or HOLD for as long as it was held (LOOP plays as ONCE), starting right there */
   const launch=(j,dur,atB)=>{ const s=SQ.seqs[j]; if(!s||!s.len) return; const rj=run[j]; if(rj.st==='play'||rj.st==='dub'||rj.st==='rec') return; playSeq(j,'hold',atB); setTimeout(()=>{ if(run[j].st==='hold'){ stopSeq(j); draw(); } },Math.max(60,dur*1000)); draw(); };
   { const _sp=startPad, _rp=releasePad, held={};
-    startPad=function(i){ const r=_sp.apply(this,arguments); if(!fromSeq) window.__userHeld=1; if(!fromSeq&&on()){ const ev=rec({k:'pad',p:i,b:bank(),d:0.25}); if(ev) held[i]={ev,t:ctx.currentTime}; } return r; };
+    startPad=function(i){ const r=_sp.apply(this,arguments); if(window.__loopRe) return r; if(!fromSeq) window.__userHeld=1; if(!fromSeq&&on()){ const ev=rec({k:'pad',p:i,b:bank(),d:0.25}); if(ev) held[i]={ev,t:ctx.currentTime}; } return r; };
     const up=i=>{ if(!fromSeq) window.__userHeld=0; const h=held[i]; if(h&&!fromSeq){ h.ev.d=Math.max(0.05,(ctx.currentTime-h.t)); delete held[i]; keep(); } }; window.__seqPadUp=up; /* WEB 2.32: SUSTAIN's release path reports here too */
     releasePad=function(i){ const r=_rp.apply(this,arguments); up(i); return r; }; }
   /* WEB 1.57: the pad keyboard records too: each key with the notes it played and how long it was held */
@@ -5286,6 +5291,22 @@ window.__sx=43;
     try{ window.__libFit&&window.__libFit(); }catch(_){} };
   const _fsG=fitStage; fitStage=function(){ const r=_fsG.apply(this,arguments); if(!busy){ busy=true; try{ adjust(); }catch(e){ console.warn(e); } busy=false; } return r; };
   try{ fitStage(); }catch(_){} setTimeout(()=>{ try{ fitStage(); }catch(_){} },400); }
+/* WEB 2.40: LOOP. A pad on SUSTAIN LOOP keeps repeating its window after you let go. Taking SUSTAIN down from the top ends it: the pad
+   finishes the pass it is on and stops. Tapping a looping pad starts it again from the top. In SEQ it records as one hit that lasts
+   until LOOP ends. Pads played by a sequence ignore LOOP */
+{ const loops={}, uDown={}; const _spL=startPad, _rpL=releasePad;
+  const isLoop=p=>!!(p&&p.fx&&p.fx.hloop);
+  const passMs=p=>{ const [a,b]=win(p); let ms=(b-a)*beatMs(); if(p.type!=='chord'&&isBuild(p)){ const tp=((p.fx&&p.fx.bpm)||PROG_BPM())/(S.bpm||80); if(tp>0) ms/=tp; } return Math.max(120,ms); };
+  const endLoop=(i,stop)=>{ const L=loops[i]; if(!L) return; clearTimeout(L.t); delete loops[i]; if(stop&&!uDown[i]&&!latched[i]){ stopPad(i); } try{ window.__seqPadUp&&window.__seqPadUp(i); }catch(_){} };
+  const tick=i=>{ const L=loops[i]; if(!L) return; const p=pads[i];
+    if(!p||p!==L.p||!isLoop(p)){ endLoop(i,true); return; }
+    if(!uDown[i]){ window.__loopRe=1; try{ stopPad(i); startPad(i); }catch(_){} window.__loopRe=0; held[i]=0; }
+    L.t=setTimeout(()=>tick(i),passMs(p)); };
+  startPad=function(i){ const fs=window.__isFromSeq&&window.__isFromSeq(); const r=_spL.apply(this,arguments); const p=pads[i]; if(!fs&&!window.__loopRe) uDown[i]=1;
+    if(!fs&&!window.__loopRe&&isLoop(p)){ if(loops[i]) clearTimeout(loops[i].t); loops[i]={p,t:setTimeout(()=>tick(i),passMs(p))}; }
+    return r; };
+  releasePad=function(i){ const fs=window.__isFromSeq&&window.__isFromSeq(); if(!fs) uDown[i]=0; if(!fs&&loops[i]&&isLoop(pads[i])&&!latched[i]){ held[i]=0; return; } return _rpL.apply(this,arguments); };
+  window.__loops=loops; }
 window.__boot=1; try{ sessionStorage.removeItem('mps16-reset'); }catch(e){}
 
 })();
