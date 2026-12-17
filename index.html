@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.42">
+<meta name="mps16-web-build" content="2.43">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93, WEB 2.07 is the branch web-2.07. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel; 2.08 tried the WHAT, HOW, WHERE pad model; 2.09 is 2.07 again (branch web-2.09); 2.10 goes back to basics; WEB 2.23 is the branch web-2.23 (PLAYBACK buttons, SUSTAIN, SAMPLE slicing, the library under the edit window). -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -980,6 +980,10 @@ body.seed #stage #jPM,body.seed #stage #jFill{display:none!important}
 #stage #bAsgSnd,#stage #bAsgMidi,#stage #bMIn,#sdCopy{display:none!important}
 /* WEB 2.39: the progression style and set picker is gone from the chord strip (GENRE does that job now) */
 /* WEB 2.42: half the dark margin around the top window and the pad edit window; their checkered glass grows into it */
+/* WEB 2.43: DESIGN SOUND: half the dark margin; a type's one-line description sits as close under TYPE as TYPE sits under the sounds; the faders get the room */
+#sdBox{padding:6px 6px 0!important}
+#sdFoot{margin:10px -6px 0!important}
+#sdBox .sdRow.sdDescOnly{min-height:0!important;height:auto!important;line-height:1}
 #stage .bezel:has(>#bigGlass),#stage .bezel:has(>#lowIn){padding:6px!important}
 .psPick{display:none!important}
 #sqUndo,#sqRedo,.sqUR{display:none!important}
@@ -1141,7 +1145,7 @@ body.seqOn #stage #bSel{visibility:visible!important;opacity:.35;pointer-events:
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.42</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.43</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -4100,6 +4104,7 @@ const _rf2=refresh; refresh=function(){ _rf2(); try{ legendShow(); qa('#pads .pa
     const VAR=[['org','ORGAN'],['pluck','PLUCK'],['saw7','SUPERSAW']], vk=VAR.some(x=>x[0]===P.type)?P.type:(S.sdVar||'org'), vl=(VAR.find(x=>x[0]===vk)||VAR[0])[1];
     $('#sdType').innerHTML='<small>TYPE</small>'+[['dual','2 OSC'],['fm','FM'],[vk,vl]].map(([v,l],j)=>`<button class="sdB${P.type===v?' on':''}${j===2?' sdVar':''}" data-ty="${v}"${j===2?' data-probe="Tap for '+l+'. Hold to choose ORGAN, PLUCK or SUPERSAW."':''}>${l}${j===2?'<em class="sdDots">···</em>':''}</button>`).join('');
     const DESC={fm:'FM: ONE SINE WAVE BENDS ANOTHER',org:'ORGAN: THREE SINE WAVES, LIKE DRAWBARS',pluck:'PLUCK: A PLUCKED STRING',saw7:'SUPERSAW: SEVEN SAWS, SPREAD OUT OF TUNE'};
+    $('#sdWave').classList.toggle('sdDescOnly',P.type!=='dual'); /* WEB 2.43 */
     $('#sdWave').innerHTML=P.type==='dual'?['w1','w2'].map((w,j)=>`<small>OSC ${j+1}</small>`+WAVES.map(([v,ic,nm])=>`<button class="sdB sdW${P[w]===v?' on':''}" data-w="${w}" data-v="${v}" aria-label="${nm}">${ic}</button>`).join('')).join(''):`<small>${DESC[P.type]||''}</small>`;
     box.querySelectorAll('[data-ty]').forEach(b=>{ const isVar=b.classList.contains('sdVar'); let ht=null, held=false;
       b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); held=false; if(!isVar){ SOUNDS[lit()].type=b.dataset.ty; keep(); render(); return; }
