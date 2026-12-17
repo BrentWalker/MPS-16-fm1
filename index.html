@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.52">
+<meta name="mps16-web-build" content="2.53">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93, WEB 2.07 is the branch web-2.07. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel; 2.08 tried the WHAT, HOW, WHERE pad model; 2.09 is 2.07 again (branch web-2.09); 2.10 goes back to basics; WEB 2.23 is the branch web-2.23 (PLAYBACK buttons, SUSTAIN, SAMPLE slicing, the library under the edit window). -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -1153,7 +1153,7 @@ body.seqOn #stage #bSel{visibility:visible!important;opacity:.35;pointer-events:
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.52</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.53</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -2893,7 +2893,7 @@ const _dt=drawTrim; drawTrim=function(){ const p=P(); if(!isBuild(p)) return _dt
   const XA=X(a), XB=X(b);
   ghosts.forEach(c=>{ const x0=X(c.s)+1, x1=X(c.e)-2, y=Y(c.bp)-2; if(x1>x0){ g.strokeStyle=ROLE_C.bass; g.lineWidth=2; g.strokeRect(x0+1,y,x1-x0-2,4); } });
   ns.forEach(n=>{ const x0=X(n.s), x1=Math.max(x0+3,X(n.s+n.d)-1), th=n._v==null?4:Math.max(2,Math.round(2+n._v*4)), y=Y(n.p)-th/2; g.fillStyle='#57556F'; g.fillRect(x0,y,x1-x0,th);
-    const i0=Math.max(x0,XA), i1=Math.min(x1,XB); if(i1>i0){ g.globalAlpha=n._v==null?1:clamp(0.35+n._v*0.65,0.35,1); g.fillStyle=ROLE_C[noteRole(sg,n)]; g.fillRect(i0,y,i1-i0,th); g.globalAlpha=1; if(n._chg){ g.fillStyle='#DC7B78'; g.fillRect(i0,y-3,2,th+6); } /* WEB 2.52: a thin Fire line at the start of a changed note */ } });
+    const i0=Math.max(x0,XA), i1=Math.min(x1,XB); if(i1>i0){ g.globalAlpha=n._v==null?1:clamp(0.35+n._v*0.65,0.35,1); g.fillStyle=ROLE_C[noteRole(sg,n)]; g.fillRect(i0,y,i1-i0,th); g.globalAlpha=1; if(n._chg && x0>=XA-1){ g.globalAlpha=1; g.fillStyle='#DC7B78'; g.fillRect(i0,y,Math.min(4,i1-i0),th); } /* WEB 2.53: a Fire band inside the very start of a changed note (none where the note started before the window) */ } });
   { const age=performance.now()-(window.__susT||-1e9), al=age<2500?1:age<3300?1-(age-2500)/800:0; if(al>0){ g.save(); g.globalAlpha=al; const sv=fxg(p,'hsus',0); g.font="700 9px 'JetBrains Mono',monospace"; g.textAlign='right'; g.fillStyle='rgba(255,255,255,.85)'; g.fillText('SUSTAIN '+(sv<=0?'HOLD':sv>=1?'FULL':Math.round(sv*100)+'%'),XB-22,12); g.textAlign='left';
     if(sv>0&&sv<1){ const xs=X(a+sv*(b-a)); g.strokeStyle='#ADCFDE'; g.lineWidth=2; g.setLineDash([4,4]); g.beginPath(); g.moveTo(xs,16); g.lineTo(xs,H); g.stroke(); g.setLineDash([]); } g.restore(); } }
   g.fillStyle='rgba(87,85,111,.35)'; g.fillRect(0,0,XA,H); g.fillRect(XB,0,W-XB,H);
