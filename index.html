@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#313043">
 <link rel="apple-touch-icon" href="mps16-icon-180-v2.png">
 <link rel="manifest" href="manifest-v2.json">
-<meta name="mps16-web-build" content="2.40">
+<meta name="mps16-web-build" content="2.41">
 <!-- TEST BUILDS (see README): WEB 1.37 is the branch web-1.37, WEB 1.46 is the branch web-1.46, WEB 1.93 is the branch web-1.93, WEB 2.07 is the branch web-2.07. Everything after 1.46 starts with the sample player; everything after 1.93 starts after the SEQ looper, kits and the bank panel; 2.08 tried the WHAT, HOW, WHERE pad model; 2.09 is 2.07 again (branch web-2.09); 2.10 goes back to basics; WEB 2.23 is the branch web-2.23 (PLAYBACK buttons, SUSTAIN, SAMPLE slicing, the library under the edit window). -->
 <script>window.__boot=0;addEventListener("error",function(){if(window.__boot)return;try{if(!sessionStorage.getItem("mps16-reset")){sessionStorage.setItem("mps16-reset","1");localStorage.removeItem("mps16-web");location.reload();}}catch(e){}});</script>
 
@@ -976,6 +976,8 @@ body.seed #stage #jPM,body.seed #stage #jFill{display:none!important}
 #stage div.abs:has(>#bUndo){left:381px!important;width:209px!important}
 /* WEB 2.37: KIT banks and ASSIGN SOUND are back */
 /* WEB 2.38: DESIGN SOUND, BUILD KIT, ASSIGN MIDI and ASSIGN TRIGGER are back too, for testing */
+/* WEB 2.41: sounds, kits and MIDI channels are dragged and dropped: ASSIGN SOUND, ASSIGN MIDI, COPY TO and the MIDI IN button go (MIDI is one page) */
+#stage #bAsgSnd,#stage #bAsgMidi,#stage #bMIn,#sdCopy{display:none!important}
 /* WEB 2.39: the progression style and set picker is gone from the chord strip (GENRE does that job now) */
 .psPick{display:none!important}
 #sqUndo,#sqRedo,.sqUR{display:none!important}
@@ -1137,7 +1139,7 @@ body.seqOn #stage #bSel{visibility:visible!important;opacity:.35;pointer-events:
   <button class="abs" id="bLock" data-probe="LOCK: hold it and tap a pad to lock it. A locked pad keeps its sound: no dial, fader or drop changes it. It still follows the scale. Hold LOCK and tap it again to unlock.">LOCK</button>
   <button class="abs" id="bLatch" data-probe="LATCH: tap it, then pads, progressions and sequences keep looping after you let go. Tap one again to stop it. Tap LATCH again to stop the pads.">LATCH</button>
   <button class="abs" id="bShift" data-probe="SHIFT: tap it, then PUSH to jump straight back to the SLICE page.">SHIFT</button>
-  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI OUT</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.40</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
+  <div class="abs" id="setup"><div class="sh"><button class="tab on" data-set="midi">SETUP</button><button class="tab hidden" data-set="out">MIDI</button><button class="tab hidden" data-set="in">MIDI IN</button><button class="tab hidden" data-set="key">KEY</button><button class="tab hidden" data-set="kit">BUILD KIT</button><span style="flex:1"></span><span id="webBuild" style="font:700 10px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#ADCFDE;margin-right:12px">MPS-16 ver WEB 2.41</span><button class="hbtn" id="setClose">CLOSE</button></div><div id="setBody"></div></div>
 </div></div>
 <div id="ghost"></div>
 
@@ -1316,7 +1318,7 @@ body.seqOn #stage #bSel{visibility:visible!important;opacity:.35;pointer-events:
     <select id="midiBase"></select>
   </div>
   <div class="status" id="midiStatus">Connect MIDI, then pick the port.</div>
-  <div class="status scrOut">Each section's channel is set in ASSIGN MIDI: a section on MIDI goes out on its channel with no sound here.</div>
+  <div class="status scrOut">Drag a channel above onto a section: a section on MIDI goes out on its channel with no sound here.</div>
   <div class="status scrIn">Pick the input port. More MIDI IN settings are coming.</div>
   <div class="status scrNote">MIDI needs Chrome or Edge on a computer. Browsers on iPad and iPhone can't use MIDI, so there everything plays through the built-in sounds.</div>
 </section>
@@ -3160,11 +3162,13 @@ let midiCtx=null;
   const GROUPS=[['seedKb','SEED KEYBOARD'],['seedCh','SEED CHORDS'],['padKb','PAD KEYBOARD'],['prog','PAD ROWS 3 AND 4'],['chord','PAD ROWS 1 AND 2']];
   const chOf=(g,k,b)=>{ const m=M(); if(k&&m.it[k]) return m.it[k];
     /* WEB 1.80: a bank's own voice (hold the bank): SYNTH sound or MIDI OUT channel for all its pads */
+    if(g==='chord'||g==='prog'){ const bb=b!=null?b:(window.mpsBanks&&window.mpsBanks.cur?window.mpsBanks.cur():0), sec=S.bankSec&&S.bankSec[bb]; if(sec&&sec[g]!=null) return sec[g]; } /* WEB 2.41: dropped onto pads 1 to 8 or 9 to 16 of a bank */
     if((g==='chord'||g==='prog')&&S.bankVoice){ const bb=b!=null?b:(window.mpsBanks&&window.mpsBanks.cur?window.mpsBanks.cur():0), bv=S.bankVoice[bb]; if(bv&&bv.t==='synth') return -(bv.s+1); if(bv&&bv.t==='midi') return bv.ch; }
     return m.g[g]?m.g[g]:(DEF[g]||-1); };
   /* every note knows where it came from */
-  const _noM=noteOn; noteOn=function(note,vel,grp){ const c=midiCtx||{g:'seedCh'}; const v=chOf(c.g,c.k,c.b); const ch0=S.ch, mo=midiOut, sy=S.synth, cs=curSound;
+  const _noM=noteOn; noteOn=function(note,vel,grp){ const c=midiCtx||{g:'seedCh'}; const v=chOf(c.g,c.k,c.b); if(v==='mute'&&window.__sdForce==null) return {note,ch:0,mute:1}; const ch0=S.ch, mo=midiOut, sy=S.synth, cs=curSound;
     try{ if(window.__sdForce!=null){ midiOut=null; S.synth=true; curSound=window.__sdForce; } else if(v>0){ S.ch=v; S.synth=false; } else { midiOut=null; S.synth=true; curSound=-v-1; } return _noM(note,vel,null); } finally{ S.ch=ch0; midiOut=mo; S.synth=sy; curSound=cs; } };
+  window.__asgAPI={M,DEF,vName,chOf}; /* WEB 2.41 */
   const _lat=later; later=function(st,ms,fn){ const c=midiCtx; return _lat(st,ms,()=>{ const o=midiCtx; midiCtx=c; try{ fn(); } finally{ midiCtx=o; } }); };
   const _ra=runArp; runArp=function(notes,v,st){ const c=midiCtx, si=window.setInterval; window.setInterval=(f,t)=>si(()=>{ const o=midiCtx; midiCtx=c; try{ f(); } finally{ midiCtx=o; } },t); try{ return _ra.apply(this,arguments); } finally{ window.setInterval=si; } };
   const _spM=startPad; startPad=function(i){ const o=midiCtx; midiCtx={g:i<8?'chord':'prog',k:'pad:'+i,b:window.__padBank}; try{ return _spM.apply(this,arguments); } finally{ midiCtx=o; } };
@@ -4948,6 +4952,8 @@ addEventListener('pointerdown',e=>{ try{ if(probing()) return; }catch(_){} const
       if(t.dataset.s!=null){ const s=+t.dataset.s; S.bankVoice[b]={t:'synth',s}; types()[b]='midi'; keep(); flash(b); drawKit(); draw(); try{ refresh(); }catch(_){} say('BANK '+L(b),'SYNTH · '+SOUNDS[s].n); lit(); return; }
       if(t.dataset.c!=null){ const ch=+t.dataset.c; S.bankVoice[b]={t:'midi',ch}; types()[b]='midi'; keep(); flash(b); drawKit(); draw(); try{ refresh(); }catch(_){} say('BANK '+L(b),'MIDI OUT · CHANNEL '+ch); lit(); return; }
       if(t.dataset.k!=null){ const k=t.dataset.k==='built'?'built':+t.dataset.k; if(await pickKit(b,k)){ keep(); flash(b); drawKit(); draw(); try{ refresh(); }catch(_){} say('BANK '+L(b),'KIT · '+(k==='built'?'BUILT-IN':(kits[b]&&kits[b].name)||'KIT '+(k+1))); lit(); } return; } });
+    window.__bankKit=async(b,k)=>{ if(await pickKit(b,k)){ keep(); flash(b); drawKit(); draw(); try{ refresh(); }catch(_){} return true; } return false; };
+    window.__bankSynth=b=>{ types()[b]='midi'; keep(); drawKit(); draw(); try{ refresh(); }catch(_){} };
     addEventListener('pointerdown',e=>{ const x=e.target.closest&&e.target.closest('#bankCol .bankB'); if(pop.classList.contains('on')&&!pop.contains(e.target)) close(); if(!x) return; const b=+x.dataset.b; clearTimeout(ht); ht=setTimeout(()=>{ ht=null; open(b); },450); },true);
     ['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>{ if(ht){ clearTimeout(ht); ht=null; } },true)); }
   /* filling the MIDI layer turns a KIT BANK back into a MIDI BANK, so you see what you filled */
@@ -5307,6 +5313,65 @@ window.__sx=43;
     return r; };
   releasePad=function(i){ const fs=window.__isFromSeq&&window.__isFromSeq(); if(!fs) uDown[i]=0; if(!fs&&loops[i]&&isLoop(pads[i])&&!latched[i]){ held[i]=0; return; } return _rpL.apply(this,arguments); };
   window.__loops=loops; }
+/* WEB 2.41: DRAG AND DROP. Drag a sound from DESIGN SOUND, a kit from BUILD KIT, or a channel chip (1 to 16, OFF, MUTE) from
+   MIDI onto: the top window (SEED or SAMPLE), the pad keyboard, pads 1 to 8 or pads 9 to 16 (a kit: all 16 pads only).
+   Targets pulse while you drag; the one under your finger lights. Pads change only on the bank you are on. UNDO takes it back */
+{ const st=q('#stage'); const lay=document.createElement('div'); lay.id='dropLayer'; st.appendChild(lay);
+  const css=document.createElement('style'); css.textContent=`
+#dropLayer{position:absolute;inset:0;z-index:80;pointer-events:none;display:none}
+#dropLayer.on{display:block}
+#dropLayer .dz{position:absolute;border:3px solid #7EB3D2;border-radius:16px;background:rgba(49,48,67,.35);display:flex;align-items:flex-start;justify-content:center;padding-top:8px;animation:dzP 1s ease-in-out infinite}
+#dropLayer .dz b{font:700 12px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#FFFFFF;background:#313043;border:2px solid #7EB3D2;border-radius:8px;padding:4px 10px}
+#dropLayer .dz.hot{background:rgba(173,207,222,.45);border-color:#ADCFDE;animation:none}
+#dropLayer .dz.hot b{background:#ADCFDE;color:#313043;border-color:#ADCFDE}
+#dropLayer .gh{position:absolute;transform:translate(-50%,-120%);font:700 12px 'Space Grotesk',sans-serif;letter-spacing:.1em;color:#313043;background:#ADCFDE;border-radius:10px;padding:8px 14px;box-shadow:0 8px 24px rgba(49,48,67,.6);white-space:nowrap}
+@keyframes dzP{0%,100%{box-shadow:0 0 0 0 rgba(126,179,210,.0)}50%{box-shadow:0 0 0 6px rgba(126,179,210,.35)}}
+#secChips .chT{font:700 10px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#ADCFDE;margin:4px 0 8px}
+#secChips .chG{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-bottom:12px}
+#secChips .chG button{height:40px;border-radius:10px;border:2px solid #57556F;background:#424C60;color:#FFFFFF;font:700 13px 'JetBrains Mono',monospace;touch-action:none;cursor:grab}
+#secChips .chG button.off{background:#313043;color:#ADCFDE}#secChips .chG button.mute{background:#DC7B78;color:#313043;border-color:#DC7B78}
+#sdSlots .sdSlot,.kbS{touch-action:none}`; document.head.appendChild(css);
+  const R=el=>{ const sr=st.getBoundingClientRect(), k=sr.width/st.offsetWidth||1; const r=el.getBoundingClientRect(); return {l:(r.left-sr.left)/k,t:(r.top-sr.top)/k,w:r.width/k,h:r.height/k}; };
+  const U=els=>{ els=els.filter(e=>e&&e.getClientRects().length); if(!els.length) return null; const rs=els.map(R); const l=Math.min(...rs.map(r=>r.l)), t=Math.min(...rs.map(r=>r.t)), r2=Math.max(...rs.map(r=>r.l+r.w)), b2=Math.max(...rs.map(r=>r.t+r.h)); return {l,t,w:r2-l,h:b2-t}; };
+  const padEls=ix=>ix.map(i=>q(`#pads .pad[data-i="${i}"]`)).concat(document.body.classList.contains('kitBank')?ix.map(i=>q(`#kitLayer .sqD[data-i="${i}"]`)):[]);
+  const targets=kind=>{ const lo=[0,1,2,3,4,5,6,7], hi=[8,9,10,11,12,13,14,15];
+    if(kind==='kit') return [{id:'pads',label:'ALL 16 PADS',r:U(padEls(lo.concat(hi)))}];
+    return [{id:'top',label:document.body.classList.contains('seed')?'SEED':'SAMPLE',r:U([q('#bigGlass')])},{id:'kb',label:'PAD KEYBOARD',r:U([q('#kb')])},{id:'p2',label:'PADS 9 TO 16',r:U(padEls(hi))},{id:'p1',label:'PADS 1 TO 8',r:U(padEls(lo))}].filter(t=>t.r); };
+  const bank=()=>window.mpsBanks?window.mpsBanks.cur():0;
+  const typesB=()=>{ if(!Array.isArray(S.bankType)) S.bankType=['midi','midi','midi','midi']; return S.bankType; };
+  const apply=async(pl,tid)=>{ const A=window.__asgAPI; if(!A) return; const m=A.M(); m.sg=m.sg||{}; snap();
+    if(pl.kind==='kit'){ const ok=window.__bankKit?await window.__bankKit(bank(),pl.v):false; if(ok){ say('BANK '+'ABCD'[bank()],'KIT · '+pl.label); } return; }
+    const v=pl.v; const setG=g=>{ if(v==='off'){ m.g[g]=m.sg[g]||A.DEF[g]||-1; } else { if(typeof v==='number'&&v<0) m.sg[g]=v; else if(m.g[g]!=null&&typeof m.g[g]==='number'&&m.g[g]<0) m.sg[g]=m.g[g]; m.g[g]=v; } Object.keys(m.it).forEach(k=>{ if(k.split(':')[0]===g) delete m.it[k]; }); };
+    if(tid==='top'){ setG('seedKb'); setG('seedCh'); }
+    else if(tid==='kb') setG('padKb');
+    else { const b=bank(), g=tid==='p1'?'chord':'prog'; S.bankSec=S.bankSec||{}; const sec=S.bankSec[b]=S.bankSec[b]||{};
+      if(v==='off') delete sec[g]; else sec[g]=v; if(S.bankVoice&&S.bankVoice[b]) S.bankVoice[b]=null; Object.keys(m.it).forEach(k=>{ if(/^pad:/.test(k)){ const i=+k.split(':')[1]; if((g==='chord')===(i<8)) delete m.it[k]; } });
+      if(typesB()[b]==='kit'&&v!=='mute'&&v!=='off'&&window.__bankSynth) window.__bankSynth(b); }
+    save(); try{ refresh(); }catch(_){}
+    const tl={top:'TOP WINDOW',kb:'PAD KEYBOARD',p1:'PADS 1 TO 8',p2:'PADS 9 TO 16'}[tid];
+    say(tl,v==='mute'?'MUTE · NO SOUND, NO MIDI':v==='off'?'MIDI OFF · BACK TO ITS SOUND':typeof v==='number'&&v>0?'MIDI CHANNEL '+v+' · NO SOUND HERE':'SOUND · '+pl.label); };
+  let drag=null;
+  const begin=(e,pl)=>{ const ts=targets(pl.kind); if(!ts.length) return; lay.innerHTML=''; ts.forEach(t=>{ const d=document.createElement('div'); d.className='dz'; d.style.cssText=`left:${t.r.l-4}px;top:${t.r.t-4}px;width:${t.r.w+8}px;height:${t.r.h+8}px`; d.innerHTML=`<b>DROP · ${t.label}</b>`; lay.appendChild(d); t.el=d; });
+    const gh=document.createElement('div'); gh.className='gh'; gh.textContent=pl.label; lay.appendChild(gh); lay.classList.add('on'); drag={pl,ts,gh,hot:null}; move(e); };
+  const move=e=>{ if(!drag) return; const sr=st.getBoundingClientRect(), k=sr.width/st.offsetWidth||1, x=(e.clientX-sr.left)/k, y=(e.clientY-sr.top)/k; drag.gh.style.left=x+'px'; drag.gh.style.top=y+'px';
+    let hot=null; drag.ts.forEach(t=>{ const inn=x>=t.r.l&&x<=t.r.l+t.r.w&&y>=t.r.t&&y<=t.r.t+t.r.h; if(inn&&!hot) hot=t; }); drag.ts.forEach(t=>t.el.classList.toggle('hot',t===hot)); drag.hot=hot; };
+  const end=e=>{ if(!drag) return; const d=drag; drag=null; lay.classList.remove('on'); lay.innerHTML=''; if(d.hot) apply(d.pl,d.hot.id); };
+  /* any source: press, slide 10 points, and it is a drag; a plain tap still does what it did */
+  const source=(el,pl)=>{ let sx=0, sy=0, pid=null, live=false;
+    el.addEventListener('pointerdown',e=>{ sx=e.clientX; sy=e.clientY; pid=e.pointerId; live=false; },true);
+    el.addEventListener('pointermove',e=>{ if(pid!==e.pointerId) return; if(!live&&Math.hypot(e.clientX-sx,e.clientY-sy)>10){ live=true; try{ el.setPointerCapture(e.pointerId); }catch(_){} begin(e,typeof pl==='function'?pl():pl); el.dispatchEvent(new PointerEvent('pointercancel',{bubbles:false})); } if(live) move(e); });
+    const up=e=>{ if(pid!==e.pointerId) return; pid=null; if(live){ live=false; e.stopImmediatePropagation(); e.preventDefault(); end(e); } };
+    el.addEventListener('pointerup',up,true); el.addEventListener('pointercancel',e=>{ if(e.isTrusted&&live){ live=false; pid=null; drag=null; lay.classList.remove('on'); lay.innerHTML=''; } },true);
+    el.addEventListener('click',e=>{ if(Math.hypot(e.clientX-sx,e.clientY-sy)>10){ e.stopImmediatePropagation(); e.preventDefault(); } },true); };
+  /* DESIGN SOUND's presets (rebuilt on every render) */
+  const sdS=q('#sdSlots'); if(sdS){ const hook=()=>sdS.querySelectorAll('.sdSlot:not([data-dd])').forEach(b=>{ b.dataset.dd=1; const k=+b.dataset.k; source(b,()=>({kind:'sound',v:-k-1,label:(SOUNDS[k]&&SOUNDS[k].n)||'SOUND'})); }); hook(); new MutationObserver(hook).observe(sdS,{childList:true,subtree:true}); }
+  /* BUILD KIT's five kit slots */
+  const kbHook=()=>qa('.kbS:not([data-dd])').forEach(b=>{ b.dataset.dd=1; const n=+b.dataset.s; source(b,()=>({kind:'kit',v:n,label:(S.kitSlots&&S.kitSlots[n]&&S.kitSlots[n].name)||'KIT '+(n+1)})); }); kbHook(); setInterval(kbHook,1000);
+  /* MIDI: one page, channel chips on top of MIDI OUT and MIDI IN */
+  { const so=q('#secOut'); const ch=document.createElement('div'); ch.id='secChips'; ch.innerHTML=`<div class="chT">DRAG A CHANNEL ONTO A SECTION · MUTE: NO SOUND, NO MIDI · OFF: BACK TO ITS SOUND</div><div class="chG">${Array.from({length:16},(_,k)=>`<button data-c="${k+1}">${k+1}</button>`).join('')}<button class="off" data-c="off">OFF</button><button class="mute" data-c="mute">MUTE</button></div>`;
+    if(so&&so.parentNode) so.parentNode.insertBefore(ch,so); SET.out=['#secChips','#secOut']; SET.in=['#secChips','#secOut'];
+    ch.querySelectorAll('button').forEach(b=>{ const c=b.dataset.c; source(b,{kind:'midi',v:c==='off'?'off':c==='mute'?'mute':+c,label:c==='off'?'OFF':c==='mute'?'MUTE':'CH '+c}); b.addEventListener('click',()=>say(b.textContent,'DRAG IT ONTO A SECTION')); });
+    const mo=q('#bMOut'), tg=q('#bAsgTrg'); if(mo){ mo.textContent='MIDI'; if(tg&&tg.parentNode===mo.parentNode) mo.parentNode.insertBefore(mo,tg); } } }
 window.__boot=1; try{ sessionStorage.removeItem('mps16-reset'); }catch(e){}
 
 })();
